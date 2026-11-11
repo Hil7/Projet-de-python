@@ -14,3 +14,4 @@
 
 ## Contributrices
 - RANGASAMY Hillary 21306565
+- BEKARI Janna 21305747
