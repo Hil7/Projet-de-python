@@ -58,8 +58,13 @@ class GameController:
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
-        if player_input['accelerate']:
+        if player_input['freinage']:
+            car.freinage()
+        elif player_input['accelerate']:
             car.accelerate()
+        elif player_input['reculer']:
+            car.reculer()
+
 
     def render(self) -> None:
         self.view.draw(self.model)
