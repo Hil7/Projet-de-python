@@ -15,3 +15,4 @@
 ## Contributrices
 - RANGASAMY Hillary 21306565
 - BEKARI Janna 21305747
+- WANG Vanessa 21301753
