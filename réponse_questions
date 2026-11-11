@@ -1,0 +1,7 @@
+Exercice 1 :
+2. Modèle : car.py, on ajoute les méthodes permettant de freiner et de reculer, car la voiture gère sa propre vitesse et son déplacement.
+   Contrôleur : dans game_controller.py, on ajoute les lignes de code permettant d’effectuer les nouvelles actions du joueur. Dans input_handler.py, on associe les touches du clavbier au freinage et à la marche arrière.	
+On ajoute aussi dans constants.py une constante de freinage .
+
+Exercice 2 :
+
