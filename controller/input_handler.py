@@ -3,6 +3,8 @@ import pygame
 
 MAPPING = {
     pygame.K_UP:     "accelerate",
+    pygame.K_DOWN:     "reculer",
+    pygame.K_SPACE:     "freinage",
 }
 
 
