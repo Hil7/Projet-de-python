@@ -1,7 +1,7 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE,CAR_FREINAGE
 )
 
 
@@ -17,8 +17,18 @@ class Car:
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION
 
+    def freinage(self)->None:
+        if self.speed>0:
+            self.speed=max(0,self.speed-CAR_FREINAGE)
+        elif self.speed<0:
+            self.speed=min(0,self.speed+CAR_FREINAGE)
+
+    def reculer(self)->None:
+        self.speed=max(self.speed-CAR_ACCELERATION,-2.0)
+
     def update_position(self) -> None:
         self.y += self.speed
+        self.y=max(25,min(743,self.y))
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
