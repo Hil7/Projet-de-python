@@ -10,7 +10,8 @@
 
 ## UML 
 
-![Uploading Diagramme UML d’un jeu de course 2D.png…]()
+<img width="1536" height="1024" alt="Diagramme UML d’un jeu de course 2D" src="https://github.com/user-attachments/assets/9af3cb33-bd25-4bca-93d3-800d8f76f6fe" />
+
 
 ## Prérequis
 - Python 3
