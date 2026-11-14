@@ -14,7 +14,14 @@ CAR_HEIGHT = 50
 
 class GameState:
     MENU = "menu"
+    TRACK_SELECTION = "track_selection"
     RACING = "racing"
+
+
+TRACK_NAMES = [
+    "Circuit 1 - Route large",
+    "Circuit 2 - Route etroite"
+]
 
 
 # --- Couleurs UI ---
