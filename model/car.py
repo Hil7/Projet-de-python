@@ -33,6 +33,10 @@ class Car:
         self.x -= self.speed * math.sin(rad)
         self.y += self.speed * math.cos(rad)
 
+        #Limites fenêtre
+        self.x=max(15,min(1009,self.x))
+        self.y=max(25,min(743,self.y))
+
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
         pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,
