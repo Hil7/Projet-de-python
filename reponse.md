@@ -190,10 +190,6 @@ Dans la classe `GameController`, dans le fichier `game_controller.py`.
 
 La méthode `handle_keydown()` vérifie d'abord l'état actuel du jeu. Lorsque le jeu est dans le menu, la méthode `handle_menu_key()` traite les touches.
 
-
-<img width="1536" height="1024" alt="French State Machine Diagrams for Game Menus" src="https://github.com/user-attachments/assets/b21aa4c8-ad47-4ecb-a4a9-93bef8fcfd8e" />
-
-
 ## 3. Implémenter la sélection du circuit
 
 - Ajouter un attribut permettant de mémoriser le circuit sélectionné :
@@ -213,6 +209,10 @@ Les flèches gauche et droite permettront de modifier cette valeur :
 Il faut également gérer les limites de la sélection pour éviter de sélectionner un circuit inexistant.
 
 Lorsque le joueur appuie sur Entrée dans l'écran de sélection, le programme devra charger le circuit correspondant à `selected_track`, puis passer à l'état `RACING`.
+
+
+<img width="1536" height="1024" alt="French State Machine Diagrams for Game Menus" src="https://github.com/user-attachments/assets/dc0fb5ab-be08-4669-aa6e-02a9ce634956" />
+
 
 ---
 
