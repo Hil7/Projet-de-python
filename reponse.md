@@ -190,6 +190,10 @@ Dans la classe `GameController`, dans le fichier `game_controller.py`.
 
 La méthode `handle_keydown()` vérifie d'abord l'état actuel du jeu. Lorsque le jeu est dans le menu, la méthode `handle_menu_key()` traite les touches.
 
+
+<img width="1536" height="1024" alt="French State Machine Diagrams for Game Menus" src="https://github.com/user-attachments/assets/b21aa4c8-ad47-4ecb-a4a9-93bef8fcfd8e" />
+
+
 ## 3. Implémenter la sélection du circuit
 
 - Ajouter un attribut permettant de mémoriser le circuit sélectionné :
