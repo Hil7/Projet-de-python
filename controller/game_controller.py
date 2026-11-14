@@ -64,6 +64,10 @@ class GameController:
             car.accelerate()
         elif player_input['reculer']:
             car.reculer()
+        if player_input['turn_left']:
+            car.turn_left()
+        if player_input['turn_right']:
+            car.turn_right()
 
 
     def render(self) -> None:

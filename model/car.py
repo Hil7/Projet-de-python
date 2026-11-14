@@ -27,8 +27,11 @@ class Car:
         self.speed=max(self.speed-CAR_ACCELERATION,-2.0)
 
     def update_position(self) -> None:
-        self.y += self.speed
-        self.y=max(25,min(743,self.y))
+        #self.y += self.speed
+        #self.y=max(25,min(743,self.y))
+        rad = math.radians(self.angle)
+        self.x -= self.speed * math.sin(rad)
+        self.y += self.speed * math.cos(rad)
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
@@ -40,3 +43,11 @@ class Car:
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
+
+    def turn_left(self) -> None:
+        if self.speed != 0:
+            self.angle -= 3.0
+
+    def turn_right(self) -> None:
+        if self.speed != 0:
+            self.angle += 3.0
