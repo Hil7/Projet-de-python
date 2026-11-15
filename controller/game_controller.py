@@ -52,9 +52,15 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
-        car = self.model.car
-        self.apply_input(car, p1_input)
+        #p1_input = self.input_handler.get_inputs()
+        #car = self.model.car
+        #self.apply_input(car, p1_input)
+        #self.model.update()
+
+        for i, car in enumerate(self.model.cars):
+            player_number = i + 1
+            player_input = self.input_handler.get_inputs(player_number)
+            self.apply_input(car, player_input)
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
@@ -68,7 +74,8 @@ class GameController:
             car.turn_left()
         if player_input['turn_right']:
             car.turn_right()
-
+        else:
+            car.freinage()
 
     def render(self) -> None:
         self.view.draw(self.model)
