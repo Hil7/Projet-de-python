@@ -1,9 +1,10 @@
+
 import pygame
 
 MAPPING = {
-    pygame.K_UP:     "accelerate",  # fleche haut = accélérer
-    pygame.K_DOWN:     "reculer",   # fleche bas = reculer
-    pygame.K_SPACE:     "freinage", # barre espace = freinage
+    pygame.K_UP: "accelerate",
+    pygame.K_DOWN: "reculer",
+    pygame.K_LSHIFT: "freinage"
 }
 
 
@@ -14,19 +15,25 @@ class InputHandler:
     Associe les touches physiques aux actions
     disponibles pour le joueur.
     """
-    
+
     def __init__(self):
         self.mapping = MAPPING
 
-    def get_inputs(self) -> dict:   
-        """ determine quelles touches sont actuellement maintenues 
-        retourne un dictionnaire avec les actions correspondantes
+    def get_inputs(self) -> dict:
         """
-        keys = pygame.key.get_pressed() # récupère l'état actuel de toutes les touches du clavier
-        p = {action: False for action in self.mapping.values()} # initialisation du dictionnaire des actions à False
+        Determine quelles touches sont actuellement maintenues.
+        Retourne un dictionnaire avec les actions correspondantes.
+        """
+
+        keys = pygame.key.get_pressed()
+
+        p = {
+            action: False
+            for action in self.mapping.values()
+        }
 
         for key, action in self.mapping.items():
             if keys[key]:
                 p[action] = True
 
-        return p    # retourne au controleur
+        return p
