@@ -2,7 +2,7 @@
 
 ## Circuits et terrains
 - [ ] Création et gestion des circuits (grille 2D).
-- [ ] Création des terrains : route, herbe, terre, glace et vide.
+- [ok] Création des terrains : route, herbe, terre, glace et vide.
 - [ ] Gestion des propriétés physiques des terrains.
 - [ ] Gestion du vide et de la téléportation au dernier checkpoint.
 - [ ] Gestion des limites des circuits.

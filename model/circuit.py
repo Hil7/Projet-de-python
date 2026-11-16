@@ -1,28 +1,66 @@
+
 from typing import Optional
+
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
+from model.void import Void
+
 
 class Circuit:
 
-    def __init__(self,  grid: list[list[RoadTile]]):
+    def __init__(self, grid: list[list[RoadTile]], blocks=None):
         self.grid = grid
+
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
+        self.void_terrain = Void()  # Terrain utilise lorsque la voiture sort du circuit
+
+        # Stocke les differents blocs du circuit
+        blocks = blocks or {}
+
+        self.starting_blocks = blocks.get("starting_blocks", [])
+        self.checkpoints = blocks.get("checkpoints", [])
+        self.finish_line = blocks.get("finish_line")
+        self.boosts = blocks.get("boosts", [])
+        self.item_blocks = blocks.get("item_blocks", [])
+
+    def is_inside(self, col: int, row: int) -> bool:
+        """
+        Verifie si une position (col, row) se trouve
+        dans les limites de la grille.
+        """
+        return 0 <= row < self.rows and 0 <= col < self.cols
+
     def get_tile(self, col: int, row: int) -> Optional[RoadTile]:
-        """ récupère une case à partir de ses coordonnées """
-        if 0 <= row < self.rows and 0 <= col < self.cols:
+        """Recupere une case a partir de ses coordonnees."""
+        if self.is_inside(col, row):
             return self.grid[row][col]
         return None
 
     def get_tile_at_pixel(self, px: float, py: float) -> Optional[RoadTile]:
-        """ retrouver une case du circuit à partir d'une position en pixels."""
+        """Retrouve une case du circuit a partir d'une position en pixels."""
         col = int(px // TILE_SIZE)
         row = int(py // TILE_SIZE)
         return self.get_tile(col, row)
 
-    def pixel_width(self) -> int:   # largeur du circuit en pixels
+    def get_terrain_at_pixel(self, px: float, py: float):
+        """
+        Recupere le terrain situe sous une position en pixels.
+
+        Retourne Void si la position est en dehors du circuit.
+        """
+        tile = self.get_tile_at_pixel(px, py)
+
+        if tile is None:
+            return self.void_terrain
+
+        return tile.get_terrain()
+
+    def pixel_width(self) -> int:
+        """Retourne la largeur du circuit en pixels."""
         return self.cols * TILE_SIZE
 
-    def pixel_height(self) -> int:  # hauteur du circuit en pixels
+    def pixel_height(self) -> int:
+        """Retourne la hauteur du circuit en pixels."""
         return self.rows * TILE_SIZE
