@@ -1,3 +1,4 @@
+
 import pygame
 from constants import (
     WINDOW_WIDTH, TILE_SIZE,
@@ -353,6 +354,31 @@ class GameView:
             self.screen.blit(image, rect)
    
     
+    def _draw_transparent_panel(
+        self,
+        rect: pygame.Rect,
+        border_color,
+        alpha: int = 155,
+        border_width: int = 2,
+        radius: int = 8
+    ) -> None:
+        """Dessine un panneau semi-transparent qui laisse voir le terrain."""
+        panel = pygame.Surface((rect.width, rect.height), pygame.SRCALPHA)
+        pygame.draw.rect(
+            panel,
+            (*COLOR_PANEL[:3], alpha),
+            panel.get_rect(),
+            border_radius=radius
+        )
+        pygame.draw.rect(
+            panel,
+            (*border_color[:3], 220),
+            panel.get_rect(),
+            border_width,
+            border_radius=radius
+        )
+        self.screen.blit(panel, rect.topleft)
+
     def _draw_item_hud(self, model: GameModel) -> None:
         """Affiche l'objet et la touche d'utilisation de chaque joueur."""
 
@@ -360,19 +386,14 @@ class GameView:
 
         for player_id in [1, 2]:
 
-            x = 10 if player_id == 1 else WINDOW_WIDTH - 190
+            panel_width = 170
+            panel_height = 88
+            x = 10 if player_id == 1 else WINDOW_WIDTH - panel_width - 10
 
-            rect = pygame.Rect(x, 10, 180, 100)
+            rect = pygame.Rect(x, 10, panel_width, panel_height)
 
             color = (50, 120, 255) if player_id == 1 else (180, 55, 55)
-
-            pygame.draw.rect(
-                self.screen, COLOR_PANEL, rect, border_radius=8
-            )
-
-            pygame.draw.rect(
-                self.screen, color, rect, 2, border_radius=8
-            )
+            self._draw_transparent_panel(rect, color, alpha=145)
 
             title = self.small_font.render(
                 f"JOUEUR {player_id}", True, COLOR_TEXT
@@ -402,7 +423,7 @@ class GameView:
 
             self.screen.blit(
                 instruction,
-                (rect.x + 8, rect.y + 68)
+                (rect.x + 8, rect.y + 61)
             )
 
 
@@ -458,13 +479,13 @@ class GameView:
             return
 
         for player_id in [1, 2]:
-            x = 10 if player_id == 1 else WINDOW_WIDTH - 210
-            y = 120
-            width = 200
+            width = 190
+            height = 82
+            x = 10 if player_id == 1 else WINDOW_WIDTH - width - 10
+            y = 108
             color = (50, 120, 255) if player_id == 1 else (210, 65, 65)
-            rect = pygame.Rect(x, y, width, 92)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, color, rect, 2, border_radius=8)
+            rect = pygame.Rect(x, y, width, height)
+            self._draw_transparent_panel(rect, color, alpha=145)
 
             laps = coordinator.get_laps(player_id)
             lap_text = self.font.render(
@@ -709,21 +730,9 @@ class GameView:
 
                 image = self.item_images.get(effect["image"])
 
-                rect = pygame.Rect(x, y, 190, 65)
-
-                pygame.draw.rect(
-                    self.screen,
-                    COLOR_PANEL,
-                    rect,
-                    border_radius=8
-                )
-
-                pygame.draw.rect(
-                    self.screen,
-                    COLOR_PANEL_BORDER,
-                    rect,
-                    2,
-                    border_radius=8
+                rect = pygame.Rect(x, y, 180, 60)
+                self._draw_transparent_panel(
+                    rect, COLOR_PANEL_BORDER, alpha=145
                 )
 
                 if image is not None:
@@ -742,7 +751,7 @@ class GameView:
 
                 self.screen.blit(
                     name,
-                    (x + 60, y + 5)
+                    (x + 55, y + 5)
                 )
 
                 seconds = effect["timer"] / 60
@@ -755,7 +764,7 @@ class GameView:
 
                 self.screen.blit(
                     timer_text,
-                    (x + 60, y + 25)
+                    (x + 55, y + 25)
                 )
 
                 ratio = max(
@@ -769,16 +778,16 @@ class GameView:
                 pygame.draw.rect(
                     self.screen,
                     (90, 90, 90),
-                    pygame.Rect(x + 60, y + 47, 115, 7)
+                    pygame.Rect(x + 55, y + 47, 110, 7)
                 )
 
                 pygame.draw.rect(
                     self.screen,
                     (40, 200, 100),
                     pygame.Rect(
-                        x + 60,
+                        x + 55,
                         y + 47,
-                        int(115 * ratio),
+                        int(110 * ratio),
                         7
                     )
                 )

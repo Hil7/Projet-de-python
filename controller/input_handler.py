@@ -2,24 +2,20 @@
 import pygame
 
 
-MAPPING = {
-    # Joueur 1 : fleches directionnelles
-    1: {
-        pygame.K_UP: "accelerate",
-        pygame.K_DOWN: "reculer",
-        pygame.K_SPACE: "freinage",
-        pygame.K_LEFT: "turn_left",
-        pygame.K_RIGHT: "turn_right",
-    },
+MAPPING_JOUEUR1 = {
+    pygame.K_UP: "accelerate",
+    pygame.K_DOWN: "reculer",
+    pygame.K_SPACE: "freinage",
+    pygame.K_LEFT: "turn_left",
+    pygame.K_RIGHT: "turn_right",
+}
 
-    # Joueur 2 : ZQSDEF
-    2:  {
-        pygame.K_z: "accelerate",
-        pygame.K_s: "reculer",
-        pygame.K_LSHIFT: "freinage",
-        pygame.K_q: "turn_left",
-        pygame.K_d: "turn_right",
-    }
+MAPPING_JOUEUR2 = {
+    pygame.K_z: "accelerate",
+    pygame.K_s: "reculer",
+    pygame.K_LSHIFT: "freinage",
+    pygame.K_q: "turn_left",
+    pygame.K_d: "turn_right",
 }
 
 
@@ -32,29 +28,34 @@ class InputHandler:
     """
 
     def __init__(self):
-        self.mapping = MAPPING
+        self.mapping1 = MAPPING_JOUEUR1
+        self.mapping2 = MAPPING_JOUEUR2
 
-    def get_inputs(self, player_number: int) -> dict:
+    def get_inputs(self) -> tuple:
         """
-        Determine quelles touches sont actuellement maintenues
-        pour le joueur demande.
-        Retourne un dictionnaire avec les actions correspondantes.
+        Retourne les commandes des deux joueurs.
         """
-
-        if player_number not in self.mapping:
-            raise ValueError(
-                f"Le numero de joueur est invalide : {player_number}"
-            )
 
         keys = pygame.key.get_pressed()
 
-        p = {
+        # Joueur 1
+        p1 = {
             action: False
-            for action in self.mapping[player_number].values()
+            for action in self.mapping1.values()
         }
 
-        for key, action in self.mapping[player_number].items():
+        for key, action in self.mapping1.items():
             if keys[key]:
-                p[action] = True
+                p1[action] = True
 
-        return p
+        # Joueur 2
+        p2 = {
+            action: False
+            for action in self.mapping2.values()
+        }
+
+        for key, action in self.mapping2.items():
+            if keys[key]:
+                p2[action] = True
+
+        return p1, p2

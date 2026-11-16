@@ -6,6 +6,7 @@ from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
     GameState
 )
+
 from model.game_model import GameModel
 from view.game_view import GameView
 from controller.input_handler import InputHandler
@@ -20,9 +21,11 @@ class GameController:
     """
 
     def __init__(self):
+
         self.screen = pygame.display.set_mode(
             (WINDOW_WIDTH, WINDOW_HEIGHT)
         )
+
         self.clock = pygame.time.Clock()
 
         self.model = GameModel()
@@ -37,6 +40,7 @@ class GameController:
         """
 
         while self.running:
+
             self.handle_events()
             self.update()
             self.render()
@@ -72,6 +76,10 @@ class GameController:
         elif state == GameState.RACING:
             self.handle_racing_key(key)
 
+        elif state == GameState.FINISHED:
+            if key == pygame.K_ESCAPE:
+                self.model.state = GameState.MENU
+
     def handle_menu_key(self, key: int) -> None:
 
         if key == pygame.K_RETURN:
@@ -95,7 +103,6 @@ class GameController:
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
 
-    
     def handle_racing_key(self, key: int) -> None:
         """
         Gere les commandes ponctuelles pendant la course.
@@ -110,7 +117,6 @@ class GameController:
         elif key == pygame.K_f:
             self.model.use_item(2)
 
-
     def update(self) -> None:
         """
         Met a jour les voitures et le jeu pendant la course.
@@ -119,31 +125,36 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
-        # La course est figee lorsqu'un joueur a gagne.
-        if (self.model.race_coordinator is not None
-                and self.model.race_coordinator.winner is not None):
+        coordinator = self.model.race_coordinator
+
+        if coordinator is not None and coordinator.winner is not None:
+            self.model.state = GameState.FINISHED
             return
 
-        # Gestion des commandes de chaque joueur
-        for i, car in enumerate(self.model.cars):
+        # Recuperation des commandes des deux joueurs
+        p1_input, p2_input = self.input_handler.get_inputs()
 
-            player_number = i + 1
+        # Application des commandes
+        if len(self.model.cars) == 2:
 
-            player_input = self.input_handler.get_inputs(
-                player_number
-            )
-
-            self.apply_input(car, player_input)
+            self.apply_input(self.model.cars[0], p1_input)
+            self.apply_input(self.model.cars[1], p2_input)
 
         # Mise a jour generale du modele
         self.model.update()
+
+        # Verification de la victoire apres la mise a jour
+        if (
+            self.model.race_coordinator is not None
+            and self.model.race_coordinator.winner is not None
+        ):
+            self.model.state = GameState.FINISHED
 
     def apply_input(self, car, player_input) -> None:
         """
         Applique les commandes du joueur a sa voiture.
         """
 
-        # Commandes de deplacement
         if player_input.get("freinage", False):
             car.freinage()
 
@@ -153,7 +164,6 @@ class GameController:
         elif player_input.get("reculer", False):
             car.reculer()
 
-        # Commandes de direction
         if player_input.get("turn_left", False):
             car.turn_left()
 

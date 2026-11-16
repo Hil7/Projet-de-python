@@ -32,7 +32,7 @@ class Car:
         self.boost_timer = 0
         self.boost_source = None
 
-        # Effets temporaires des objets ROB
+        # Effets temporaires des objets
         self.slow_timer = 0
         self.stopped_timer = 0
         self.invulnerable_timer = 0
@@ -176,7 +176,6 @@ class Car:
         """
 
         if self.boost_timer > 0:
-
             self.boost_timer -= 1
 
             if self.boost_timer == 0:
