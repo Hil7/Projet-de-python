@@ -21,6 +21,9 @@ class GameView:
         self.title_font = pygame.font.SysFont("Arial", 36)
         self.small_font = pygame.font.SysFont("Arial", 18)
 
+        # Taille des petits elements affiches sur le circuit
+        self.block_size = max(12, int(TILE_SIZE * 0.28))
+
         # Dictionnaire qui stocke les images des terrains deja chargees
         self.terrain_images = {}
 
@@ -45,12 +48,6 @@ class GameView:
 
             try:
                 image = pygame.image.load(str(image_path)).convert_alpha()
-
-                image = pygame.transform.scale(
-                    image,
-                    (45, 45)
-                )
-
                 self.item_images[item_name] = image
 
             except pygame.error:
@@ -140,209 +137,184 @@ class GameView:
                 text_surf.get_rect(center=rect.center)
             )
 
+    
     def _draw_racing(self, model: GameModel) -> None:
         """
-        Dessine le circuit, les blocs, les objets et la voiture.
+        Dessine le circuit, les blocs, les objets et les deux voitures.
         """
 
-        if model.circuit is None or model.car is None:
+        if model.circuit is None:
             return
 
         # Affichage des cases du circuit
         for row_idx, row in enumerate(model.circuit.grid):
-
             for col_idx, tile in enumerate(row):
-
                 image = self._get_tile_image(tile)
-
                 self.screen.blit(
                     image,
                     (col_idx * TILE_SIZE, row_idx * TILE_SIZE)
                 )
 
-        # Affichage des blocs de depart
+        # Affichage des blocs
         self._draw_starting_blocks(model)
-
-        # Affichage des checkpoints
         self._draw_checkpoints(model)
-
-        # Affichage des boosts
         self._draw_boosts(model)
-
-        # Affichage des ItemBlocks
         self._draw_item_blocks(model)
-
-        # Affichage de la ligne d'arrivee
         self._draw_finish_line(model)
 
         # Affichage des objets poses sur le circuit
         self._draw_placed_items(model)
 
-        # Affichage de la voiture
-        surf, rect = model.car.get_rotated_sprite()
-        self.screen.blit(surf, rect)
+        # Affichage des deux voitures
+        for car in model.cars:
+            sprite, rect = car.get_rotated_sprite()
+            self.screen.blit(sprite, rect)
 
-        # Affichage de l'objet actuellement detenu
+        # Affichage des objets detenus par les joueurs
         self._draw_item_hud(model)
 
-        self._draw_active_effects(model)
-        
+        # Progression, messages et commandes propres a chaque joueur
+        self._draw_player_progress(model)
 
+        # Affichage des effets actifs des deux voitures
+        self._draw_active_effects(model)
+
+        # Ecran de victoire au premier joueur ayant termine tous ses tours
+        if model.race_coordinator is not None and model.race_coordinator.winner is not None:
+            self._draw_winner(model.race_coordinator.winner)
+
+        
     def _draw_starting_blocks(self, model: GameModel) -> None:
-        """
-        Affiche les positions de depart des joueurs.
-        """
+        """Affiche les positions de depart des joueurs."""
+
+        size = self.block_size
 
         for block in model.circuit.starting_blocks:
 
-            x = block.col * TILE_SIZE
-            y = block.row * TILE_SIZE
+            x = block.col * TILE_SIZE + (TILE_SIZE - size) // 2
+            y = block.row * TILE_SIZE + (TILE_SIZE - size) // 2
 
-            rect = pygame.Rect(
-                x + 5, y + 5,
-                TILE_SIZE - 10, TILE_SIZE - 10
-            )
+            rect = pygame.Rect(x, y, size, size)
 
-            if block.player_id == 1:
-                color = (50, 120, 255)
-            else:
-                color = (255, 70, 70)
+            color = (50, 120, 255) if block.player_id == 1 else (255, 70, 70)
 
-            pygame.draw.rect(
-                self.screen,
-                color,
-                rect,
-                border_radius=5
-            )
+            pygame.draw.rect(self.screen, color, rect, border_radius=3)
 
-            text = self.font.render(
+            text = pygame.font.SysFont("Arial", 10, bold=True).render(
                 str(block.player_id), True, (255, 255, 255)
             )
 
-            self.screen.blit(
-                text,
-                text.get_rect(center=rect.center)
-            )
+            self.screen.blit(text, text.get_rect(center=rect.center))
 
+    
     def _draw_checkpoints(self, model: GameModel) -> None:
-        """
-        Affiche les checkpoints avec des drapeaux jaunes numerotes.
-        """
+        """Affiche les petits drapeaux des checkpoints."""
+
+        flag_width = 20
+        flag_height = 10
+        coordinator = model.race_coordinator
 
         for checkpoint in model.circuit.checkpoints:
 
-            x = checkpoint.col * TILE_SIZE
-            y = checkpoint.row * TILE_SIZE
+            if coordinator is not None:
+                if not coordinator.is_checkpoint_visible(checkpoint):
+                    continue
 
-            pole_x = x + TILE_SIZE // 3
-            pole_top = y + TILE_SIZE // 8
-            pole_bottom = y + TILE_SIZE - 5
+            center_x = checkpoint.col * TILE_SIZE + TILE_SIZE // 2
+            center_y = checkpoint.row * TILE_SIZE + TILE_SIZE // 2
+
+            pole_x = center_x - flag_width // 2
+            pole_top = center_y - flag_height // 2
 
             pygame.draw.line(
                 self.screen,
                 (0, 0, 0),
                 (pole_x, pole_top),
-                (pole_x, pole_bottom),
-                3
+                (pole_x, pole_top + flag_height + 5),
+                1
             )
 
-            flag_points = [
+            points = [
                 (pole_x, pole_top),
-                (pole_x + TILE_SIZE // 2, pole_top + 4),
-                (pole_x + TILE_SIZE // 2 - 5, pole_top + TILE_SIZE // 3),
-                (pole_x, pole_top + TILE_SIZE // 3)
+                (pole_x + flag_width, pole_top),
+                (pole_x + flag_width - 2, pole_top + flag_height),
+                (pole_x, pole_top + flag_height)
             ]
 
-            pygame.draw.polygon(
-                self.screen,
-                (255, 210, 0),
-                flag_points
+            pygame.draw.polygon(self.screen, (255, 210, 0), points)
+
+            text = pygame.font.SysFont("Arial", 10, bold=True).render(
+                str(checkpoint.checkpoint_id), True, (30, 30, 30)
             )
 
-            text = self.small_font.render(
-                str(checkpoint.checkpoint_id),
-                True,
-                (30, 30, 30)
+            self.screen.blit(
+                text,
+                text.get_rect(center=(
+                    pole_x + flag_width // 2,
+                    pole_top + flag_height // 2
+                ))
             )
 
-            text_rect = text.get_rect(
-                center=(
-                    pole_x + TILE_SIZE // 4,
-                    pole_top + TILE_SIZE // 6
-                )
-            )
 
-            self.screen.blit(text, text_rect)
-
+    
     def _draw_boosts(self, model: GameModel) -> None:
-        """
-        Affiche les boosts avec leur image.
-        """
+        """Affiche les boosts en petite taille."""
 
-        image = self.item_images.get("boost")
+        original_image = self.item_images.get("boost")
 
-        if image is None:
+        if original_image is None:
             return
 
-        image = pygame.transform.scale(
-            image,
-            (TILE_SIZE, TILE_SIZE)
+        size = self.block_size
+
+        image = pygame.transform.smoothscale(
+            original_image, (size, size)
         )
 
         for boost in model.circuit.boosts:
 
-            x = boost.col * TILE_SIZE
-            y = boost.row * TILE_SIZE
+            center_x = boost.col * TILE_SIZE + TILE_SIZE // 2
+            center_y = boost.row * TILE_SIZE + TILE_SIZE // 2
 
-            rect = image.get_rect(
-                center=(
-                    x + TILE_SIZE // 2,
-                    y + TILE_SIZE // 2
-                )
-            )
+            rect = image.get_rect(center=(center_x, center_y))
 
             self.screen.blit(image, rect)
 
 
+            
     def _draw_item_blocks(self, model: GameModel) -> None:
-        """
-        Affiche les ItemBlocks sous forme de cubes avec un point
-        d'interrogation.
-        """
+        """Affiche les blocs d'objets en petite taille."""
 
-        item_blocks = getattr(model.circuit, "item_blocks", [])
+        size = self.block_size
 
-        for block in item_blocks:
+        for block in getattr(model.circuit, "item_blocks", []):
 
-            x = block.col * TILE_SIZE
-            y = block.row * TILE_SIZE
+            center_x = block.col * TILE_SIZE + TILE_SIZE // 2
+            center_y = block.row * TILE_SIZE + TILE_SIZE // 2
 
             rect = pygame.Rect(
-                x + 5,
-                y + 5,
-                TILE_SIZE - 10,
-                TILE_SIZE - 10
+                center_x - size // 2,
+                center_y - size // 2,
+                size,
+                size
             )
 
-            # Corps du bloc
             pygame.draw.rect(
                 self.screen,
                 (255, 170, 0),
                 rect,
-                border_radius=6
+                border_radius=3
             )
 
-            # Contour
             pygame.draw.rect(
                 self.screen,
                 (255, 230, 80),
                 rect,
-                3,
-                border_radius=6
+                1,
+                border_radius=3
             )
 
-            # Point d'interrogation
-            text = self.title_font.render(
+            text = pygame.font.SysFont("Arial", 14, bold=True).render(
                 "?",
                 True,
                 (255, 255, 255)
@@ -353,125 +325,112 @@ class GameView:
                 text.get_rect(center=rect.center)
             )
 
+
     
     def _draw_placed_items(self, model: GameModel) -> None:
-        """
-        Affiche les objets poses sur le circuit.
-        """
+        """Affiche les objets poses sur le circuit en petite taille."""
 
-        placed_items = getattr(model, "placed_items", [])
+        size = self.block_size
 
-        for item in placed_items:
+        for item in getattr(model, "placed_items", []):
 
             item_type = item.item_type.lower()
 
-            # Recuperation de l'image correspondante
-            image = self.item_images.get(item_type)
+            original_image = self.item_images.get(item_type)
 
-            if image is None:
+            if original_image is None:
                 continue
 
+            image = pygame.transform.smoothscale(
+                original_image,
+                (size, size)
+            )
+
             rect = image.get_rect(
-                center=(
-                    int(item.x),
-                    int(item.y)
-                )
+                center=(int(item.x), int(item.y))
             )
 
             self.screen.blit(image, rect)
-
-
+   
+    
     def _draw_item_hud(self, model: GameModel) -> None:
-        """
-        Affiche l'objet actuellement possede par le joueur.
-        """
+        """Affiche l'objet et la touche d'utilisation de chaque joueur."""
 
-        held_item = getattr(model, "held_item", None)
+        held_items = getattr(model, "held_items", {})
 
-        rect = pygame.Rect(10, 10, 160, 65)
+        for player_id in [1, 2]:
 
-        pygame.draw.rect(
-            self.screen,
-            COLOR_PANEL,
-            rect,
-            border_radius=8
-        )
+            x = 10 if player_id == 1 else WINDOW_WIDTH - 190
 
-        pygame.draw.rect(
-            self.screen,
-            COLOR_PANEL_BORDER,
-            rect,
-            2,
-            border_radius=8
-        )
+            rect = pygame.Rect(x, 10, 180, 100)
 
-        title = self.small_font.render(
-            "Objet (ESPACE)",
-            True,
-            COLOR_TEXT
-        )
+            color = (50, 120, 255) if player_id == 1 else (180, 55, 55)
 
-        self.screen.blit(title, (rect.x + 8, rect.y + 5))
+            pygame.draw.rect(
+                self.screen, COLOR_PANEL, rect, border_radius=8
+            )
 
-        if held_item is None:
-            item_name = "Vide"
-        else:
-            item_type = getattr(held_item, "item_type", held_item)
+            pygame.draw.rect(
+                self.screen, color, rect, 2, border_radius=8
+            )
 
-            item_names = {
-                "champignon": "Champignon",
-                "banane": "Banane",
-                "bombe": "Bombe",
-                "etoile": "Etoile",
-                "carapace_bleue": "Carapace bleue"
-            }
+            title = self.small_font.render(
+                f"JOUEUR {player_id}", True, COLOR_TEXT
+            )
 
-            item_name = item_names.get(item_type, str(item_type))
+            self.screen.blit(title, (rect.x + 8, rect.y + 5))
 
-            image = self.item_images.get(item_type)
+            held_item = held_items.get(player_id)
 
-            if image is not None:
-                self.screen.blit(
-                    image,
-                    (rect.x + 105, rect.y + 12)
-                )
+            # Affiche uniquement l'image si le joueur possede un objet.
+            # Aucun texte "Vide" lorsque son inventaire est vide.
+            if held_item is not None:
 
-        text = self.small_font.render(
-            item_name,
-            True,
-            COLOR_ACCENT
-        )
+                image = self.item_images.get(held_item.item_type)
 
-        self.screen.blit(text, (rect.x + 8, rect.y + 35))
+                if image is not None:
+                    image = pygame.transform.smoothscale(image, (30, 30))
+                    self.screen.blit(image, (rect.x + 8, rect.y + 32))
+
+            key = "E" if player_id == 1 else "F"
+
+            instruction = self.small_font.render(
+                f"{key} : utiliser l'effet",
+                True,
+                COLOR_TEXT
+            )
+
+            self.screen.blit(
+                instruction,
+                (rect.x + 8, rect.y + 68)
+            )
 
 
+    
     def _draw_finish_line(self, model: GameModel) -> None:
-        """
-        Affiche un drapeau a damier pour la ligne d'arrivee.
-        """
+        """Affiche un petit drapeau a damier."""
 
         finish_line = model.circuit.finish_line
 
         if finish_line is None:
             return
 
-        x = finish_line.col * TILE_SIZE
-        y = finish_line.row * TILE_SIZE
+        center_x = finish_line.col * TILE_SIZE + TILE_SIZE // 2
+        center_y = finish_line.row * TILE_SIZE + TILE_SIZE // 2
 
-        pole_x = x + TILE_SIZE // 3
-        pole_top = y + TILE_SIZE // 8
-        pole_bottom = y + TILE_SIZE - 5
+        pole_x = center_x - 10
+        pole_top = center_y - 15
+        pole_bottom = center_y + 15
 
         pygame.draw.line(
             self.screen,
             (0, 0, 0),
             (pole_x, pole_top),
             (pole_x, pole_bottom),
-            3
+            2
         )
 
-        flag_width = TILE_SIZE // 2
-        square_size = max(2, flag_width // 4)
+        square_size = 4
 
         for row in range(4):
             for col in range(4):
@@ -489,76 +448,119 @@ class GameView:
                     square_size
                 )
 
-                pygame.draw.rect(
-                    self.screen,
-                    color,
-                    rect
-                )
+                pygame.draw.rect(self.screen, color, rect)
 
-        pygame.draw.rect(
-            self.screen,
-            (255, 255, 255),
-            pygame.Rect(
-                pole_x,
-                pole_top,
-                square_size * 4,
-                square_size * 4
-            ),
-            1
-        )
+    
+    def _draw_player_progress(self, model: GameModel) -> None:
+        """Affiche les tours et le dernier evenement de chaque joueur."""
+        coordinator = model.race_coordinator
+        if coordinator is None:
+            return
+
+        for player_id in [1, 2]:
+            x = 10 if player_id == 1 else WINDOW_WIDTH - 210
+            y = 120
+            width = 200
+            color = (50, 120, 255) if player_id == 1 else (210, 65, 65)
+            rect = pygame.Rect(x, y, width, 92)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            pygame.draw.rect(self.screen, color, rect, 2, border_radius=8)
+
+            laps = coordinator.get_laps(player_id)
+            lap_text = self.font.render(
+                f"Tour : {laps}/{coordinator.total_laps}", True, COLOR_TEXT
+            )
+            self.screen.blit(lap_text, (x + 10, y + 8))
+
+            next_checkpoint = coordinator.get_next_checkpoint(player_id)
+            if next_checkpoint is None:
+                checkpoint_label = "Checkpoint : termine"
+            else:
+                checkpoint_label = f"Prochain : CP {next_checkpoint.checkpoint_id}"
+            cp_text = self.small_font.render(checkpoint_label, True, COLOR_ACCENT)
+            self.screen.blit(cp_text, (x + 10, y + 40))
+
+            message = model.player_messages.get(player_id, "")
+            if message:
+                message_text = self.small_font.render(message, True, (120, 255, 150))
+                self.screen.blit(message_text, (x + 10, y + 66))
+
+    def _draw_winner(self, player_id: int) -> None:
+        """Affiche un panneau central de victoire."""
+        overlay = pygame.Surface((WINDOW_WIDTH, self.screen.get_height()), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 190))
+        self.screen.blit(overlay, (0, 0))
+
+        panel = pygame.Rect(WINDOW_WIDTH // 2 - 280, 250, 560, 220)
+        pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=18)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 5, border_radius=18)
+
+        title = pygame.font.SysFont("Arial", 64, bold=True).render("VICTOIRE !", True, COLOR_ACCENT)
+        player = pygame.font.SysFont("Arial", 48, bold=True).render(f"JOUEUR {player_id}", True, (255, 255, 255))
+        subtitle = self.font.render(" remporte la course !", True, COLOR_TEXT)
+        self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 315)))
+        self.screen.blit(player, player.get_rect(center=(WINDOW_WIDTH // 2, 385)))
+        self.screen.blit(subtitle, subtitle.get_rect(center=(WINDOW_WIDTH // 2, 435)))
 
     def _draw_track_selection(self, model: GameModel) -> None:
         """
-        Affiche automatiquement les circuits disponibles
-        a partir des fichiers JSON.
+        Affiche les circuits disponibles et les commandes des joueurs.
         """
 
         cx = WINDOW_WIDTH // 2
+        screen_height = self.screen.get_height()
 
-        title_surf = self.title_font.render(
-            "Choisissez votre circuit", True, COLOR_ACCENT
+        # Titre
+        title = self.title_font.render(
+            "Choisissez votre circuit",
+            True,
+            COLOR_ACCENT
         )
 
         self.screen.blit(
-            title_surf,
-            title_surf.get_rect(center=(cx, 60))
+            title,
+            title.get_rect(center=(cx, 55))
         )
 
         if not model.tracks:
-
-            text_surf = self.font.render(
-                "Aucun circuit disponible", True, COLOR_TEXT
+            text = self.font.render(
+                "Aucun circuit disponible",
+                True,
+                COLOR_TEXT
             )
 
             self.screen.blit(
-                text_surf,
-                text_surf.get_rect(center=(cx, 280))
+                text,
+                text.get_rect(center=(cx, 200))
             )
-
             return
 
-        last_rect_bottom = 0
+        # Affichage des circuits
+        start_y = 115
+        spacing = 48
 
         for i, track_data in enumerate(model.tracks):
 
             track_name = track_data["name"]
+            y = start_y + i * spacing
 
-            y = 150 + i * 70
-
-            rect = pygame.Rect(cx - 220, y - 20, 440, 45)
-            last_rect_bottom = rect.bottom
+            rect = pygame.Rect(
+                cx - 200,
+                y,
+                400,
+                40
+            )
 
             if i == model.selected_track:
-
                 background_color = (70, 70, 100)
                 text_color = COLOR_ACCENT
                 border_color = COLOR_ACCENT
-
+                label = "> " + track_name + " <"
             else:
-
                 background_color = COLOR_PANEL
                 text_color = COLOR_TEXT
                 border_color = COLOR_PANEL_BORDER
+                label = track_name
 
             pygame.draw.rect(
                 self.screen,
@@ -571,117 +573,214 @@ class GameView:
                 self.screen,
                 border_color,
                 rect,
-                3,
-                border_radius=8
-            )
-
-            if i == model.selected_track:
-                label = "> " + track_name + " <"
-            else:
-                label = track_name
-
-            text_surf = self.font.render(
-                label, True, text_color
-            )
-
-            self.screen.blit(
-                text_surf,
-                text_surf.get_rect(center=rect.center)
-            )
-
-        instructions = [
-            "Fleches gauche / droite : choisir le circuit",
-            "Entree : commencer la course",
-            "Echap : retour au menu"
-        ]
-
-        start_y = last_rect_bottom + 30
-
-        for i, instruction in enumerate(instructions):
-
-            text_surf = self.small_font.render(
-                instruction, True, COLOR_TEXT
-            )
-
-            self.screen.blit(
-                text_surf,
-                text_surf.get_rect(center=(cx, start_y + i * 28))
-            )
-
-
-    def _draw_active_effects(self, model: GameModel):
-        """
-        Affiche les effets actifs et leur duree restante.
-        """
-
-        if model.car is None:
-            return
-
-        effects = model.car.get_active_effects()
-
-        x = 15
-        y = 90
-
-        for effect in effects:
-
-            image = self.item_images.get(effect["image"])
-
-            pygame.draw.rect(
-                self.screen,
-                COLOR_PANEL,
-                pygame.Rect(x, y, 190, 65),
-                border_radius=8
-            )
-
-            pygame.draw.rect(
-                self.screen,
-                COLOR_PANEL_BORDER,
-                pygame.Rect(x, y, 190, 65),
                 2,
                 border_radius=8
             )
 
-            if image is not None:
-                self.screen.blit(image, (x + 8, y + 10))
-
-            name = self.small_font.render(
-                effect["name"],
+            text = self.font.render(
+                label,
                 True,
-                COLOR_TEXT
+                text_color
             )
 
-            self.screen.blit(name, (x + 60, y + 5))
-
-            seconds = effect["timer"] / 60
-
-            timer_text = self.small_font.render(
-                f"{seconds:.1f} s",
-                True,
-                COLOR_ACCENT
+            self.screen.blit(
+                text,
+                text.get_rect(center=rect.center)
             )
 
-            self.screen.blit(timer_text, (x + 60, y + 25))
+        # --------------------------------------------------
+        # COMMANDES DES JOUEURS
+        # --------------------------------------------------
 
-            ratio = max(
-                0,
-                min(1, effect["timer"] / effect["duration"])
+        panel_height = 165
+        panel_y = screen_height - panel_height - 12
+
+        panel = pygame.Rect(
+            15,
+            panel_y,
+            WINDOW_WIDTH - 30,
+            panel_height
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            COLOR_PANEL,
+            panel,
+            border_radius=10
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            COLOR_PANEL_BORDER,
+            panel,
+            2,
+            border_radius=10
+        )
+
+        # Titre des commandes
+        controls_title = self.font.render(
+            "COMMANDES DES JOUEURS",
+            True,
+            COLOR_ACCENT
+        )
+
+        self.screen.blit(
+            controls_title,
+            controls_title.get_rect(
+                center=(cx, panel_y + 20)
             )
+        )
 
-            pygame.draw.rect(
-                self.screen,
-                (90, 90, 90),
-                pygame.Rect(x + 60, y + 47, 115, 7)
-            )
+        # Joueur 1
+        player1_controls = [
+            "JOUEUR 1",
+            "Fleche haut : accelerer",
+            "Fleche bas : reculer",
+            "Fleches gauche/droite : tourner",
+            "Espace : freiner",
+            "E : utiliser un objet"
+        ]
 
-            pygame.draw.rect(
-                self.screen,
-                (40, 200, 100),
-                pygame.Rect(
-                    x + 60,
-                    y + 47,
-                    int(115 * ratio),
-                    7
+        # Joueur 2
+        player2_controls = [
+            "JOUEUR 2",
+            "Z : accelerer",
+            "S : reculer",
+            "Q / D : tourner",
+            "Shift gauche : freiner",
+            "F : utiliser un objet"
+        ]
+
+        column_width = WINDOW_WIDTH // 2
+
+        for player_index, controls in enumerate(
+            [player1_controls, player2_controls]
+        ):
+
+            x = column_width * player_index + 25
+
+            for i, instruction in enumerate(controls):
+
+                if i == 0:
+                    color = COLOR_ACCENT
+                else:
+                    color = COLOR_TEXT
+
+                text = self.small_font.render(
+                    instruction,
+                    True,
+                    color
                 )
-            )
 
-            y += 75
+                self.screen.blit(
+                    text,
+                    (x, panel_y + 43 + i * 19)
+                )
+
+        # Instructions de selection du circuit
+        footer = self.small_font.render(
+            "Gauche / Droite : choisir | Entree : jouer | Echap : retour",
+            True,
+            COLOR_ACCENT
+        )
+
+        self.screen.blit(
+            footer,
+            footer.get_rect(
+                center=(cx, panel_y - 12)
+            )
+        )
+
+    
+    def _draw_active_effects(self, model: GameModel) -> None:
+        """
+        Affiche les effets actifs des deux joueurs
+        avec leur duree restante.
+        """
+
+        for player_id, car in enumerate(model.cars, start=1):
+
+            effects = car.get_active_effects()
+
+            x = 10 if player_id == 1 else WINDOW_WIDTH - 200
+            y = 220
+
+            for effect in effects:
+
+                image = self.item_images.get(effect["image"])
+
+                rect = pygame.Rect(x, y, 190, 65)
+
+                pygame.draw.rect(
+                    self.screen,
+                    COLOR_PANEL,
+                    rect,
+                    border_radius=8
+                )
+
+                pygame.draw.rect(
+                    self.screen,
+                    COLOR_PANEL_BORDER,
+                    rect,
+                    2,
+                    border_radius=8
+                )
+
+                if image is not None:
+                    image = pygame.transform.smoothscale(image, (36, 36))
+
+                    self.screen.blit(
+                        image,
+                        (x + 8, y + 10)
+                    )
+
+                name = self.small_font.render(
+                    effect["name"],
+                    True,
+                    COLOR_TEXT
+                )
+
+                self.screen.blit(
+                    name,
+                    (x + 60, y + 5)
+                )
+
+                seconds = effect["timer"] / 60
+
+                timer_text = self.small_font.render(
+                    f"{seconds:.1f} s",
+                    True,
+                    COLOR_ACCENT
+                )
+
+                self.screen.blit(
+                    timer_text,
+                    (x + 60, y + 25)
+                )
+
+                ratio = max(
+                    0,
+                    min(
+                        1,
+                        effect["timer"] / effect["duration"]
+                    )
+                )
+
+                pygame.draw.rect(
+                    self.screen,
+                    (90, 90, 90),
+                    pygame.Rect(x + 60, y + 47, 115, 7)
+                )
+
+                pygame.draw.rect(
+                    self.screen,
+                    (40, 200, 100),
+                    pygame.Rect(
+                        x + 60,
+                        y + 47,
+                        int(115 * ratio),
+                        7
+                    )
+                )
+
+                y += 75

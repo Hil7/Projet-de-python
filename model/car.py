@@ -1,7 +1,15 @@
+
 import pygame
 import math
+
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_FREINAGE
+    CAR_ACCELERATION,
+    CAR_WIDTH,
+    CAR_HEIGHT,
+    TILE_SIZE,
+    CAR_FREINAGE,
+    WINDOW_WIDTH,
+    WINDOW_HEIGHT
 )
 
 
@@ -13,7 +21,7 @@ class Car:
     ses effets temporaires et son sprite.
     """
 
-    def __init__(self, start_col: int, start_row: int):
+    def __init__(self, start_col: int, start_row: int, typecar: str):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
 
@@ -22,13 +30,18 @@ class Car:
         # Bonus d'acceleration temporaire
         self.boost_power = 0.0
         self.boost_timer = 0
+        self.boost_source = None
 
         # Effets temporaires des objets ROB
         self.slow_timer = 0
         self.stopped_timer = 0
         self.invulnerable_timer = 0
 
+        # Orientation de la voiture
         self.angle: float = 0.0
+
+        # Type ou chemin de l'image de la voiture
+        self.typecar = typecar
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
@@ -36,7 +49,6 @@ class Car:
         Accelere la voiture en tenant compte des effets actifs.
         """
 
-        # Impossible d'accelerer pendant un arret force
         if self.stopped_timer > 0:
             return
 
@@ -71,7 +83,26 @@ class Car:
         if self.stopped_timer > 0:
             return
 
-        self.speed = max(self.speed - CAR_ACCELERATION, -2.0)
+        self.speed = max(
+            self.speed - CAR_ACCELERATION,
+            -2.0
+        )
+
+    def turn_left(self) -> None:
+        """
+        Fait tourner la voiture vers la gauche.
+        """
+
+        if self.speed != 0:
+            self.angle -= 3.0
+
+    def turn_right(self) -> None:
+        """
+        Fait tourner la voiture vers la droite.
+        """
+
+        if self.speed != 0:
+            self.angle += 3.0
 
     def update_position(self) -> None:
         """
@@ -79,34 +110,49 @@ class Car:
         de sa vitesse et de son angle.
         """
 
-        self.x += self.speed * math.sin(math.radians(self.angle))
-        self.y -= self.speed * math.cos(math.radians(self.angle))
+        rad = math.radians(self.angle)
+
+        self.x += self.speed * math.sin(rad)
+        self.y -= self.speed * math.cos(rad)
+
+        # Eviter que la voiture sorte completement de l'ecran
+        margin = max(CAR_WIDTH, CAR_HEIGHT) // 2
+
+        self.x = max(
+            margin,
+            min(WINDOW_WIDTH - margin, self.x)
+        )
+
+        self.y = max(
+            margin,
+            min(WINDOW_HEIGHT - margin, self.y)
+        )
 
     def build_sprite(self) -> pygame.Surface:
         """
-        Construit l'image de la voiture.
+        Charge et redimensionne l'image de la voiture.
         """
 
-        surf = pygame.Surface(
-            (CAR_WIDTH, CAR_HEIGHT),
-            pygame.SRCALPHA
+        car_image = pygame.image.load(
+            self.typecar
+        ).convert_alpha()
+
+        car_image = pygame.transform.scale(
+            car_image,
+            (CAR_WIDTH, CAR_HEIGHT)
         )
 
-        pygame.draw.rect(
-            surf,
-            (255, 0, 0),
-            (0, 0, CAR_WIDTH, CAR_HEIGHT),
-            border_radius=5
-        )
-
-        return surf
+        return car_image
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         """
         Prepare le sprite de la voiture pour son affichage.
         """
 
-        rotated = pygame.transform.rotate(self.sprite, -self.angle)
+        rotated = pygame.transform.rotate(
+            self.sprite,
+            -self.angle
+        )
 
         rect = rotated.get_rect(
             center=(int(self.x), int(self.y))
@@ -135,6 +181,7 @@ class Car:
 
             if self.boost_timer == 0:
                 self.boost_power = 0.0
+                self.boost_source = None
 
     def activate_star(self, duration):
         """
@@ -148,7 +195,6 @@ class Car:
         Ralentit la voiture temporairement.
         """
 
-        # Une voiture invulnerable ne subit pas cet effet
         if self.invulnerable_timer > 0:
             return
 
@@ -160,7 +206,6 @@ class Car:
         Arrete la voiture temporairement.
         """
 
-        # Une voiture invulnerable ne subit pas cet effet
         if self.invulnerable_timer > 0:
             return
 

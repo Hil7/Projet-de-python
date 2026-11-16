@@ -25,28 +25,40 @@ class Item:
     def __init__(self, item_type):
         self.item_type = item_type
 
-    def activate(self, game_model):
+    def activate(self, game_model, player_id=1):
         """
-        Active l'effet correspondant a l'objet.
-
-        Retourne True si l'objet a bien ete utilise.
+        Active l'effet correspondant a l'objet
+        pour le joueur demande.
         """
 
-        car = game_model.car
+        # Recuperation de la voiture du joueur
+        cars = getattr(game_model, "cars", [])
+
+        if player_id < 1 or player_id > len(cars):
+            if player_id == 1:
+                car = game_model.car
+            else:
+                return False
+        else:
+            car = cars[player_id - 1]
 
         if car is None:
             return False
 
+        # Recuperation de la voiture adverse
+        if len(cars) >= 2:
+            opponent = cars[1] if player_id == 1 else cars[0]
+        else:
+            opponent = game_model.opponent_car
+
         # Champignon : boost temporaire
         if self.item_type == "champignon":
-
             car.activate_boost(0.20, 90, source="champignon")
-            print("Champignon utilise !")
+            print(f"Champignon utilise par le joueur {player_id} !")
             return True
 
         # Banane : depose une banane derriere la voiture
         elif self.item_type == "banane":
-
             y = car.y + 50 if car.speed >= 0 else car.y - 50
 
             game_model.placed_items.append(
@@ -57,12 +69,11 @@ class Item:
                 )
             )
 
-            print("Banane deposee !")
+            print(f"Banane deposee par le joueur {player_id} !")
             return True
 
         # Bombe : depose une bombe derriere la voiture
         elif self.item_type == "bombe":
-
             y = car.y + 50 if car.speed >= 0 else car.y - 50
 
             game_model.placed_items.append(
@@ -75,21 +86,17 @@ class Item:
                 )
             )
 
-            print("Bombe deposee !")
+            print(f"Bombe deposee par le joueur {player_id} !")
             return True
 
         # Etoile : invulnerabilite pendant 10 secondes
         elif self.item_type == "etoile":
-
             car.activate_star(600)
-            print("Etoile activee !")
+            print(f"Etoile activee par le joueur {player_id} !")
             return True
 
         # Carapace bleue : bombe directement sur l'adversaire
         elif self.item_type == "carapace_bleue":
-
-            opponent = game_model.opponent_car
-
             if opponent is None:
                 print("Aucun adversaire disponible pour la carapace bleue.")
                 return False
@@ -104,7 +111,7 @@ class Item:
                 )
             )
 
-            print("Carapace bleue lancee !")
+            print(f"Carapace bleue lancee par le joueur {player_id} !")
             return True
 
         return False
