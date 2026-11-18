@@ -85,7 +85,7 @@ class GameController:
             self.model.state = GameState.MENU
 
     def update(self) -> None:
-        if self.model.race_coordinator.vainqueur is not None:
+        if self.model.race_coordinator.winner is not None:
             self.model.state = GameState.FINISHED
             return
 
