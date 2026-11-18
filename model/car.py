@@ -12,10 +12,17 @@ class Car:
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
         self.angle: float = 0.0
+        self.boost_power = 0
+        self.boost_duration = 0
         self.sprite = self.build_sprite()
+        self.star_duration = 0
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION
+
+    def activate_boost(self, power, duration):
+        self.boost_power = power
+        self.boost_duration = duration
 
     def freinage(self)->None:
         if self.speed>0:
@@ -27,6 +34,11 @@ class Car:
         self.speed=max(self.speed-CAR_ACCELERATION,-2.0)
 
     def update_position(self) -> None:
+        if self.star_duration > 0:
+            self.star_duration -= 1
+        if self.boost_duration > 0:
+            self.speed = min(self.speed + self.boost_power / 90, 4.0)
+            self.boost_duration -= 1
         #self.y += self.speed
         #self.y=max(25,min(743,self.y))
         rad = math.radians(self.angle)
@@ -55,3 +67,10 @@ class Car:
     def turn_right(self) -> None:
         if self.speed != 0:
             self.angle += 3.0
+
+    def activate_boost(self, power, duration):
+        self.boost_power = power
+        self.boost_duration = duration
+
+    def activate_star(self, duration):
+        self.star_duration = duration
