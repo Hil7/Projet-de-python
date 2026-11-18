@@ -13,8 +13,8 @@
 - [ok] Création des blocs de boost.
 - [ok] Création des blocs de départ.
 - [ok] Création des blocs d'objets.
-- [ ] Création des obstacles (murs, rochers, arbres).
-- [ ] Gestion des collisions avec les obstacles.
+- [ok] Création des obstacles (murs, rochers, arbres).
+- [ok] Gestion des collisions avec les obstacles.
 
 ## Fonctionnalités avancées ROB
 - [ok] Système d'objets et probabilités d'obtention.
