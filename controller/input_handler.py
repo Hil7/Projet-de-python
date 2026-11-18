@@ -1,21 +1,22 @@
-
 import pygame
 
 
+# Joueur 1 : fleches directionnelles
 MAPPING_JOUEUR1 = {
     pygame.K_UP: "accelerate",
     pygame.K_DOWN: "reculer",
-    pygame.K_SPACE: "freinage",
     pygame.K_LEFT: "turn_left",
     pygame.K_RIGHT: "turn_right",
+    pygame.K_SPACE: "freinage",
 }
 
+# Joueur 2 : commandes AZERTY (QZSD)
 MAPPING_JOUEUR2 = {
+    pygame.K_q: "turn_left",
     pygame.K_z: "accelerate",
     pygame.K_s: "reculer",
-    pygame.K_LSHIFT: "freinage",
-    pygame.K_q: "turn_left",
     pygame.K_d: "turn_right",
+    pygame.K_LSHIFT: "freinage",
 }
 
 
@@ -23,8 +24,11 @@ class InputHandler:
     """
     Gere la detection des touches du clavier.
 
-    Associe les touches physiques aux actions
-    disponibles pour chaque joueur.
+    Joueur 1 : haut = avancer, bas = reculer,
+    gauche/droite = tourner.
+
+    Joueur 2 : Q = gauche, Z = avancer,
+    S = reculer, D = droite.
     """
 
     def __init__(self):
@@ -32,27 +36,19 @@ class InputHandler:
         self.mapping2 = MAPPING_JOUEUR2
 
     def get_inputs(self) -> tuple:
-        """
-        Retourne les commandes des deux joueurs.
-        """
+        """Retourne les commandes des deux joueurs."""
 
         keys = pygame.key.get_pressed()
 
         # Joueur 1
-        p1 = {
-            action: False
-            for action in self.mapping1.values()
-        }
+        p1 = {action: False for action in self.mapping1.values()}
 
         for key, action in self.mapping1.items():
             if keys[key]:
                 p1[action] = True
 
         # Joueur 2
-        p2 = {
-            action: False
-            for action in self.mapping2.values()
-        }
+        p2 = {action: False for action in self.mapping2.values()}
 
         for key, action in self.mapping2.items():
             if keys[key]:

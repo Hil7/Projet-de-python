@@ -1,0 +1,79 @@
+
+{
+    "name": "Obstacles - Circuit 01",
+    "circuit": "C_01",
+
+    "grid_size": {
+        "cols": 16,
+        "rows": 12
+    },
+
+    "obstacles": [
+        {
+            "code": "T1R",
+            "col": 0,
+            "row": 0,
+            "collision": {
+                "width": 30,
+                "height": 24,
+                "offset_x": 0,
+                "offset_y": 0
+            }
+        },
+        {
+            "code": "BR1",
+            "col": 15,
+            "row": 0,
+            "collision": {
+                "width": 38,
+                "height": 34,
+                "offset_x": 0,
+                "offset_y": 0
+            }
+        },
+        {
+            "code": "T2R",
+            "col": 0,
+            "row": 10,
+            "collision": {
+                "width": 34,
+                "height": 30,
+                "offset_x": 0,
+                "offset_y": 0
+            }
+        },
+        {
+            "code": "R3",
+            "col": 15,
+            "row": 11,
+            "collision": {
+                "width": 36,
+                "height": 30,
+                "offset_x": 0,
+                "offset_y": 0
+            }
+        },
+        {
+            "code": "BR2",
+            "col": 2,
+            "row": 11,
+            "collision": {
+                "width": 40,
+                "height": 34,
+                "offset_x": 0,
+                "offset_y": 0
+            }
+        },
+        {
+            "code": "SR3",
+            "col": 13,
+            "row": 0,
+            "collision": {
+                "width": 28,
+                "height": 26,
+                "offset_x": 0,
+                "offset_y": 0
+            }
+        }
+    ]
+}

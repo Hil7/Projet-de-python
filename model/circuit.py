@@ -8,8 +8,10 @@ from model.void import Void
 
 class Circuit:
 
-    def __init__(self, grid: list[list[RoadTile]], blocks=None):
+    def __init__(self, grid: list[list[RoadTile]], blocks=None, decorations=None):
         self.grid = grid
+        self.decorations = decorations or []
+        self.obstacles = [decor for decor in self.decorations if decor.blocking]
 
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0

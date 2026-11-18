@@ -142,6 +142,11 @@ class Car:
             (CAR_WIDTH, CAR_HEIGHT)
         )
 
+        # Les sprites fournis dans le dossier cars sont orientes vers le bas.
+        # Le jeu considere l'angle 0 comme une voiture dirigee vers le haut.
+        # On retourne donc le sprite pour aligner son avant avec le mouvement.
+        car_image = pygame.transform.rotate(car_image, 180)
+
         return car_image
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:

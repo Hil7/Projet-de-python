@@ -22,11 +22,21 @@ class GameView:
         self.title_font = pygame.font.SysFont("Arial", 36)
         self.small_font = pygame.font.SysFont("Arial", 18)
 
-        # Taille des petits elements affiches sur le circuit
-        self.block_size = max(12, int(TILE_SIZE * 0.28))
+        # Taille des blocs d'objets et des objets poses.
+        self.block_size = 40
+
+        # Taille des elements principaux du circuit.
+        self.marker_size = 50
+
+        # Racine du projet pour retrouver les images quel que soit
+        # le dossier depuis lequel le jeu est lance.
+        self.project_dir = Path(__file__).resolve().parent.parent
 
         # Dictionnaire qui stocke les images des terrains deja chargees
         self.terrain_images = {}
+
+        # Images des decors et obstacles, chargees une seule fois
+        self.decor_images = {}
 
         # Dossier contenant les images des objets
         self.boost_dir = Path(__file__).resolve().parent.parent / "boost"
@@ -156,6 +166,9 @@ class GameView:
                     (col_idx * TILE_SIZE, row_idx * TILE_SIZE)
                 )
 
+        # Affiche les decors et obstacles au-dessus des terrains.
+        self._draw_decorations(model)
+
         # Affichage des blocs
         self._draw_starting_blocks(model)
         self._draw_checkpoints(model)
@@ -171,6 +184,9 @@ class GameView:
             sprite, rect = car.get_rotated_sprite()
             self.screen.blit(sprite, rect)
 
+        if model.collision_debug:
+            self._draw_collision_debug(model)
+
         # Affichage des objets detenus par les joueurs
         self._draw_item_hud(model)
 
@@ -185,10 +201,48 @@ class GameView:
             self._draw_winner(model.race_coordinator.winner)
 
         
+    def _draw_collision_debug(self, model: GameModel) -> None:
+        """Dessine les hitboxes : rouge pour les obstacles, vert pour les voitures."""
+        for obstacle in model.circuit.obstacles:
+            if obstacle.collision_type == "circle":
+                cx, cy, radius = obstacle.get_collision_circle(TILE_SIZE)
+                pygame.draw.circle(self.screen, (255, 40, 40), (cx, cy), radius, 2)
+            else:
+                pygame.draw.rect(
+                    self.screen, (255, 40, 40),
+                    obstacle.get_collision_rect(TILE_SIZE), 2
+                )
+
+        for car in model.cars:
+            _, rect = car.get_rotated_sprite()
+            pygame.draw.rect(self.screen, (40, 255, 80), rect, 2)
+
+
+    def _draw_decorations(self, model: GameModel) -> None:
+        """Affiche les decors visuels et les obstacles du circuit."""
+        for decor in getattr(model.circuit, "decorations", []):
+            image_path = decor.image_path
+
+            if image_path not in self.decor_images:
+                try:
+                    full_image_path = self.project_dir / image_path
+                    image = pygame.image.load(str(full_image_path)).convert_alpha()
+                    image = pygame.transform.smoothscale(
+                        image, (decor.width, decor.height)
+                    )
+                    self.decor_images[image_path] = image
+                except (pygame.error, FileNotFoundError):
+                    print(f"Impossible de charger le decor : {image_path}")
+                    continue
+
+            x, y = decor.pixel_position(TILE_SIZE)
+            self.screen.blit(self.decor_images[image_path], (x, y))
+
+
     def _draw_starting_blocks(self, model: GameModel) -> None:
         """Affiche les positions de depart des joueurs."""
 
-        size = self.block_size
+        size = self.marker_size
 
         for block in model.circuit.starting_blocks:
 
@@ -209,10 +263,11 @@ class GameView:
 
     
     def _draw_checkpoints(self, model: GameModel) -> None:
-        """Affiche les petits drapeaux des checkpoints."""
+        """Affiche les drapeaux des checkpoints avec un mat plus haut."""
 
-        flag_width = 20
-        flag_height = 10
+        flag_width = self.marker_size
+        flag_height = 30
+        pole_height = 75
         coordinator = model.race_coordinator
 
         for checkpoint in model.circuit.checkpoints:
@@ -225,14 +280,14 @@ class GameView:
             center_y = checkpoint.row * TILE_SIZE + TILE_SIZE // 2
 
             pole_x = center_x - flag_width // 2
-            pole_top = center_y - flag_height // 2
+            pole_top = center_y - pole_height // 2
 
             pygame.draw.line(
                 self.screen,
-                (0, 0, 0),
+                (35, 35, 35),
                 (pole_x, pole_top),
-                (pole_x, pole_top + flag_height + 5),
-                1
+                (pole_x, pole_top + pole_height),
+                3
             )
 
             points = [
@@ -259,14 +314,14 @@ class GameView:
 
     
     def _draw_boosts(self, model: GameModel) -> None:
-        """Affiche les boosts en petite taille."""
+        """Affiche les boosts en 50 x 50 pixels."""
 
         original_image = self.item_images.get("boost")
 
         if original_image is None:
             return
 
-        size = self.block_size
+        size = self.marker_size
 
         image = pygame.transform.smoothscale(
             original_image, (size, size)
@@ -439,9 +494,9 @@ class GameView:
         center_x = finish_line.col * TILE_SIZE + TILE_SIZE // 2
         center_y = finish_line.row * TILE_SIZE + TILE_SIZE // 2
 
-        pole_x = center_x - 10
-        pole_top = center_y - 15
-        pole_bottom = center_y + 15
+        pole_x = center_x - 25
+        pole_top = center_y - 42
+        pole_bottom = center_y + 42
 
         pygame.draw.line(
             self.screen,
@@ -451,10 +506,11 @@ class GameView:
             2
         )
 
-        square_size = 4
+        # Drapeau a damier de 50 x 30 pixels, fixe en haut du mat.
+        square_size = 10
 
-        for row in range(4):
-            for col in range(4):
+        for row in range(3):
+            for col in range(5):
 
                 color = (
                     (255, 255, 255)

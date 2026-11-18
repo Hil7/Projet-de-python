@@ -5,6 +5,9 @@ from pathlib import Path
 from model.circuit import Circuit
 from model.road_tile import RoadTile
 from model.terrain_map import TILE_MAPPING
+from model.decor_map import DECOR_MAPPING
+from model.decor import Decor
+from model.obstacle import Obstacle
 
 from model.grass import Grass
 from model.road import Road
@@ -21,7 +24,10 @@ from model.items.it_block import ItemBlock
 
 
 # Chemin vers le dossier contenant les fichiers JSON
-CIRCUIT_DIR = Path(__file__).resolve().parent.parent / "circuit"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+CIRCUIT_DIR = PROJECT_DIR / "circuit"
+DECOR_DIR = PROJECT_DIR / "decors"
+OBSTACLE_DIR = PROJECT_DIR / "obstacles"
 
 
 # Associe chaque type de terrain a sa classe Python
@@ -180,10 +186,64 @@ def create_blocks(blocks_data):
     }
 
 
+def create_decorations(decorations_data):
+    """
+    Cree les decors visuels et les obstacles declares dans le JSON.
+
+    Exemple :
+    "decor": [{"code": "BR1", "col": 2, "row": 3}]
+    """
+    decorations = []
+
+    for decor_data in decorations_data or []:
+        code = decor_data["code"]
+
+        if code not in DECOR_MAPPING:
+            raise ValueError(f"Code de decor inconnu : {code}")
+
+        info = DECOR_MAPPING[code]
+        width = decor_data.get("width", info.get("width", 64))
+        height = decor_data.get("height", info.get("height", 64))
+        common_args = {
+            "col": decor_data["col"],
+            "row": decor_data["row"],
+            "image_path": info["image"],
+            "name": info["name"],
+            "width": width,
+            "height": height
+        }
+
+        if info["type"] == "obstacle":
+            # Les dimensions et decalages du JSON prennent priorite sur le dictionnaire.
+            collision_data = decor_data.get("collision", {})
+            collision_info = info.get("collision", {})
+            decor = Obstacle(
+                **common_args,
+                collision_width=collision_data.get(
+                    "width", decor_data.get("collision_width", collision_info.get("width", width))
+                ),
+                collision_height=collision_data.get(
+                    "height", decor_data.get("collision_height", collision_info.get("height", height))
+                ),
+                collision_type=collision_info.get("type", "rect"),
+                collision_radius=collision_info.get("radius"),
+                offset_x=collision_data.get("offset_x", 0),
+                offset_y=collision_data.get("offset_y", 0)
+            )
+        else:
+            decor = Decor(**common_args)
+
+        decorations.append(decor)
+
+    return decorations
+
+
 def load_circuit(json_path):
     """
     Charge un fichier JSON et construit un circuit.
     """
+
+    json_path = Path(json_path)
 
     with open(json_path, "r", encoding="utf-8") as file:
         data = json.load(file)
@@ -197,13 +257,47 @@ def load_circuit(json_path):
     # Construit la grille
     grid = create_grid(data["grid"])
 
-    # Construit les blocs
+    # Construit les blocs et les decors integres au JSON (ancien format).
     blocks = create_blocks(data.get("blocks", {}))
+    decorations = create_decorations(data.get("decor", []))
+
+    # Charge les deux couches supplementaires directement depuis
+    # decors/ et obstacles/, sans sous-dossier par circuit.
+    # Exemple : C_01.json -> decors/D01.json et obstacles/O_01.json
+    if json_path.stem.startswith("C_"):
+        circuit_number = json_path.stem.split("_")[-1]
+
+        decor_json = DECOR_DIR / f"D{circuit_number}.json"
+        obstacle_json = OBSTACLE_DIR / f"O_{circuit_number}.json"
+
+        if decor_json.exists():
+            with open(decor_json, "r", encoding="utf-8") as file:
+                decor_data = json.load(file)
+            decorations.extend(
+                create_decorations(decor_data.get("decorations", []))
+            )
+
+        if obstacle_json.exists():
+            with open(obstacle_json, "r", encoding="utf-8") as file:
+                obstacle_data = json.load(file)
+            obstacle_entries = obstacle_data.get("obstacles", [])
+
+            for entry in obstacle_entries:
+                code = entry["code"]
+                if code not in DECOR_MAPPING:
+                    raise ValueError(f"Code d'obstacle inconnu : {code}")
+                if DECOR_MAPPING[code]["type"] != "obstacle":
+                    raise ValueError(
+                        f"Le code {code} n'est pas defini comme obstacle."
+                    )
+
+            decorations.extend(create_decorations(obstacle_entries))
 
     # Cree l'objet Circuit
     circuit = Circuit(
         grid,
-        blocks=blocks
+        blocks=blocks,
+        decorations=decorations
     )
 
     # Retourne le circuit et ses informations

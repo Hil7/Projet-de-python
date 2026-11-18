@@ -5,6 +5,7 @@ from model.car import Car
 from model.circuit import Circuit
 from model.circuit_loader import load_all_circuits
 from model.race_coord import RaceCoordinator
+from model.collision_manager import CollisionManager
 
 from typing import Optional
 from math import hypot
@@ -51,6 +52,8 @@ class GameModel:
 
         # Coordinateur de course
         self.race_coordinator = None
+        self.collision_manager = CollisionManager()
+        self.collision_debug = False
 
         # Inventaire des joueurs
         self.held_items = {
@@ -396,7 +399,9 @@ class GameModel:
             if self.race_coordinator.winner is not None:
                 break
 
-            car.update_position()
+            # Le deplacement est valide uniquement si aucune hitbox d'obstacle
+            # ne chevauche celle de la voiture.
+            self.collision_manager.move_car(car, self.circuit)
 
             self.check_void(player_id)
 

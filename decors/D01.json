@@ -1,0 +1,104 @@
+{
+    "name": "Decorations - Circuit 01",
+    "circuit": "C_01",
+    "grid_size": {
+        "cols": 16,
+        "rows": 12
+    },
+    "decorations": [
+        {
+            "code": "B1",
+            "col": 0,
+            "row": 1
+        },
+        {
+            "code": "F1",
+            "col": 1,
+            "row": 0,
+            "width": 48,
+            "height": 48
+        },
+        {
+            "code": "G1",
+            "col": 2,
+            "row": 0
+        },
+        {
+            "code": "F2",
+            "col": 13,
+            "row": 0
+        },
+        {
+            "code": "B2",
+            "col": 14,
+            "row": 0
+        },
+        {
+            "code": "G3",
+            "col": 15,
+            "row": 1
+        },
+        {
+            "code": "F3",
+            "col": 0,
+            "row": 3
+        },
+        {
+            "code": "G2",
+            "col": 1,
+            "row": 4
+        },
+        {
+            "code": "M",
+            "col": 2,
+            "row": 5
+        },
+        {
+            "code": "B3",
+            "col": 0,
+            "row": 7
+        },
+        {
+            "code": "F5",
+            "col": 1,
+            "row": 9
+        },
+        {
+            "code": "G4",
+            "col": 2,
+            "row": 10
+        },
+        {
+            "code": "B4",
+            "col": 13,
+            "row": 10
+        },
+        {
+            "code": "F6",
+            "col": 14,
+            "row": 11
+        },
+        {
+            "code": "G5",
+            "col": 15,
+            "row": 10
+        },
+        {
+            "code": "F1",
+            "col": 14,
+            "row": 8
+        },
+        {
+            "code": "M2",
+            "col": 15,
+            "row": 7
+        },
+        {
+            "code": "G2",
+            "col": 13,
+            "row": 9,
+            "width": 80,
+            "height": 80
+        }
+    ]
+}

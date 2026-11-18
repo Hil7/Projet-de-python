@@ -117,6 +117,10 @@ class GameController:
         elif key == pygame.K_f:
             self.model.use_item(2)
 
+        elif key == pygame.K_F3:
+            # Affiche/cache les hitboxes pour verifier les collisions.
+            self.model.collision_debug = not self.model.collision_debug
+
     def update(self) -> None:
         """
         Met a jour les voitures et le jeu pendant la course.
