@@ -8,7 +8,6 @@ def main():
 
     controller = GameController()
     controller.run()
-
     pygame.quit()
 
 
