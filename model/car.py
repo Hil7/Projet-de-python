@@ -39,24 +39,56 @@ class Car:
 
         # Orientation de la voiture
         self.angle: float = 0.0
+<<<<<<< HEAD
 
         # Type ou chemin de l'image de la voiture
         self.typecar = typecar
+=======
+        self.boost_power = 0
+        self.boost_duration = 0
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
         self.sprite = self.build_sprite()
+        self.star_duration = 0
 
     def accelerate(self) -> None:
         """
         Accelere la voiture en tenant compte des effets actifs.
         """
 
+<<<<<<< HEAD
         if self.stopped_timer > 0:
             return
+=======
+    def activate_boost(self, power, duration):
+        self.boost_power = power
+        self.boost_duration = duration
+
+    def freinage(self)->None:
+        if self.speed>0:
+            self.speed=max(0,self.speed-CAR_FREINAGE)
+        elif self.speed<0:
+            self.speed=min(0,self.speed+CAR_FREINAGE)
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
 
         acceleration = CAR_ACCELERATION + self.boost_power
 
+<<<<<<< HEAD
         # La banane reduit l'acceleration
         if self.slow_timer > 0:
             acceleration *= 0.5
+=======
+    def update_position(self) -> None:
+        if self.star_duration > 0:
+            self.star_duration -= 1
+        if self.boost_duration > 0:
+            self.speed = min(self.speed + self.boost_power / 90, 4.0)
+            self.boost_duration -= 1
+        #self.y += self.speed
+        #self.y=max(25,min(743,self.y))
+        rad = math.radians(self.angle)
+        self.x -= self.speed * math.sin(rad)
+        self.y += self.speed * math.cos(rad)
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
 
         self.speed += acceleration
 
@@ -104,6 +136,7 @@ class Car:
         if self.speed != 0:
             self.angle += 3.0
 
+<<<<<<< HEAD
     def update_position(self) -> None:
         """
         Met a jour la position de la voiture en fonction
@@ -274,3 +307,11 @@ class Car:
             })
 
         return effects
+=======
+    def activate_boost(self, power, duration):
+        self.boost_power = power
+        self.boost_duration = duration
+
+    def activate_star(self, duration):
+        self.star_duration = duration
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8

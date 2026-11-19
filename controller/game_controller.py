@@ -118,9 +118,15 @@ class GameController:
             self.model.use_item(2)
 
     def update(self) -> None:
+<<<<<<< HEAD
         """
         Met a jour les voitures et le jeu pendant la course.
         """
+=======
+        if self.model.race_coordinator.winner is not None:
+            self.model.state = GameState.FINISHED
+            return
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
 
         if self.model.state != GameState.RACING:
             return

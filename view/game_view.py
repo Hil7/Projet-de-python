@@ -604,10 +604,21 @@ class GameView:
                 text_color
             )
 
+<<<<<<< HEAD
             self.screen.blit(
                 text,
                 text.get_rect(center=rect.center)
             )
+=======
+    def _draw_racing(self, model: GameModel) -> None:
+        if model.circuit is None:
+            return
+        for row_idx, row in enumerate(model.circuit.grid):
+            for col_idx, tile in enumerate(row):
+                sprite = tile.get_sprite(TILE_SIZE)
+                self.screen.blit(sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
+        self._draw_items(model)
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
 
         # --------------------------------------------------
         # COMMANDES DES JOUEURS
@@ -616,6 +627,7 @@ class GameView:
         panel_height = 165
         panel_y = screen_height - panel_height - 12
 
+<<<<<<< HEAD
         panel = pygame.Rect(
             15,
             panel_y,
@@ -629,6 +641,33 @@ class GameView:
             panel,
             border_radius=10
         )
+=======
+    def _draw_items(self, model):
+        for item in model.items:
+            x = item.col * TILE_SIZE + TILE_SIZE // 2
+            y = item.row * TILE_SIZE + TILE_SIZE // 2
+
+            if item.__class__.__name__ == "Mushroom":
+                color = (255, 0, 0)
+            elif item.__class__.__name__ == "Banana":
+                color = (255, 230, 0)
+            elif item.__class__.__name__ == "Bomb":
+                color = (30, 30, 30)
+            elif item.__class__.__name__ == "Star":
+                color = (255, 215, 0)
+            elif item.__class__.__name__ == "BlueShell":
+                color = (0, 100, 255)
+            else:
+                color = (255, 255, 255)
+
+            pygame.draw.circle(self.screen, color, (x, y), 14)
+
+    def _draw_finished(self, model):
+        self.screen.fill(COLOR_BG)
+
+        texte = "VICTOIRE DE JOUEUR " + str(model.race_coordinator.winner)
+        titre = self.title_font.render(texte, True, COLOR_ACCENT)
+>>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
 
         pygame.draw.rect(
             self.screen,
