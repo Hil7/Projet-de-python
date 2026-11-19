@@ -1,3 +1,4 @@
+
 TILE_MAPPING = {
     "R": {
         "terrain": "road",
@@ -22,5 +23,9 @@ TILE_MAPPING = {
     "K": {
         "terrain": "rocky",
         "image": "terrains/rocky.png"
+    },
+    "V": {
+        "terrain": "void",
+        "image": None
     }
 }

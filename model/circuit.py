@@ -8,17 +8,29 @@ from model.void import Void
 
 class Circuit:
 
-    def __init__(self, grid: list[list[RoadTile]], blocks=None, decorations=None):
+    def __init__(
+        self,
+        grid: list[list[RoadTile]],
+        blocks=None,
+        decorations=None,
+        void_color=(0, 0, 0)
+    ):
         self.grid = grid
         self.decorations = decorations or []
-        self.obstacles = [decor for decor in self.decorations if decor.blocking]
+        self.obstacles = [
+            decor for decor in self.decorations if decor.blocking
+        ]
 
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
-        self.void_terrain = Void()  # Terrain utilise lorsque la voiture sort du circuit
+        # Terrain utilise lorsque la voiture sort du circuit.
+        self.void_terrain = Void()
 
-        # Stocke les differents blocs du circuit
+        # Couleur RGB des cases vides.
+        self.void_color = tuple(void_color)
+
+        # Stocke les differents blocs du circuit.
         blocks = blocks or {}
 
         self.starting_blocks = blocks.get("starting_blocks", [])
@@ -57,7 +69,12 @@ class Circuit:
         if tile is None:
             return self.void_terrain
 
-        return tile.get_terrain()
+        terrain = tile.get_terrain()
+
+        if isinstance(terrain, Void):
+            return self.void_terrain
+
+        return terrain
 
     def pixel_width(self) -> int:
         """Retourne la largeur du circuit en pixels."""

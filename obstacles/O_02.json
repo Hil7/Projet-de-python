@@ -1,0 +1,62 @@
+{
+  "name": "Obstacles - Circuit 02",
+  "circuit": "C_02",
+  "grid_size": {"cols": 16, "rows": 12},
+
+  "obstacles": [
+
+    {"code":"T1R","col":1,"row":1,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T1R","col":0,"row":10,"collision":{"width":20,"height":44,"offset_x":3,"offset_y":0}},
+    {"code":"T2R","col":14,"row":8,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T3R","col":0,"row":9,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T12","col":1,"row":11,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":3}},
+    {"code":"T23","col":3,"row":3,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":8}},
+    {"code":"T1R","col":9,"row":7,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T2R","col":14,"row":6,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":0}},
+    {"code":"T3R","col":13,"row":5,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T12","col":13,"row":3,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":3}},
+    {"code":"T23","col":9,"row":3,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":8}},
+    {"code":"T1R","col":5,"row":9,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T2R","col":3,"row":5,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T3R","col":11,"row":4,"collision":{"width":18,"height":24,"offset_x":0,"offset_y":8}},
+    {"code":"T12","col":3,"row":8,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":3}},
+    {"code":"T23","col":7,"row":4,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":8}},
+    {"code":"F1R","col":14,"row":8,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":8}},
+    {"code":"F1R","col":15,"row":8,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":0}},
+    {"code":"F1R","col":9,"row":5,"collision":{"width":50,"height":25,"offset_x":0,"offset_y":0}},
+
+
+    {"code":"BR1","col":6,"row":11,"collision":{"width":42,"height":34,"offset_x":0,"offset_y":7}},
+    {"code":"BR2","col":9,"row":9,"collision":{"width":42,"height":34,"offset_x":0,"offset_y":7}},
+    {"code":"BR1","col":0,"row":4,"collision":{"width":42,"height":34,"offset_x":0,"offset_y":7}},
+    {"code":"BR2","col":14,"row":11,"collision":{"width":42,"height":34,"offset_x":0,"offset_y":7}},
+    {"code":"BR1","col":10,"row":1,"collision":{"width":42,"height":34,"offset_x":0,"offset_y":7}},
+    {"code":"BR2","col":5,"row":5,"collision":{"width":42,"height":34,"offset_x":0,"offset_y":7}},
+
+
+    {"code":"TH2","col":5,"row":2,"collision":{"width":60,"height":34,"offset_x":0,"offset_y":7}},
+
+
+    {"code":"L1","col":3,"row":6,"collision":{"width":50,"offset_x":0,"offset_y":0}},
+
+
+    {"code":"S6R","col":14,"row":7,"collision":{"width":20,"offset_x":0,"offset_y":0}},
+
+
+    {"code":"G5","col":11,"row":5,"collision":{"width":40,"offset_x":0,"offset_y":0}},
+    {"code":"G5","col":11,"row":4,"collision":{"width":40,"offset_x":0,"offset_y":0}},
+    {"code":"G5","col":11,"row":3,"collision":{"width":40,"offset_x":0,"offset_y":0}},
+
+
+    {"code":"WHR","col":2,"row":11,"collision":{"width":54,"height":25,"offset_x":0,"offset_y":4}},
+    {"code":"WVR","col":11,"row":10,"collision":{"width":14,"height":52,"offset_x":0,"offset_y":0}},
+    {"code":"WHR","col":3,"row":1,"collision":{"width":54,"height":25,"offset_x":0,"offset_y":4}},
+    {"code":"WVR","col":13,"row":5,"collision":{"width":14,"height":52,"offset_x":0,"offset_y":0}},
+    {"code":"WHR","col":7,"row":6,"collision":{"width":54,"height":25,"offset_x":0,"offset_y":4}},
+    {"code":"WVR","col":3,"row":10,"collision":{"width":14,"height":52,"offset_x":0,"offset_y":0}},
+    {"code": "WVR", "col": 15, "row": 10, "collision": {"width": 16, "height": 40, "offset_x": -23, "offset_y": 0}},
+    {"code": "WVR", "col": 11, "row": 9, "collision": {"width": 16, "height": 40, "offset_x": 0, "offset_y": 0}},
+    {"code": "WVR", "col": 11, "row": 8, "collision": {"width": 16, "height": 40, "offset_x": 0, "offset_y": 0}},
+    {"code": "WVR", "col": 11, "row": 7, "collision": {"width": 16, "height": 40, "offset_x": 0, "offset_y": 0}}
+  ]
+}

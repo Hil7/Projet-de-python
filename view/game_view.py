@@ -1,4 +1,3 @@
-
 import pygame
 from constants import (
     WINDOW_WIDTH, TILE_SIZE,
@@ -7,6 +6,7 @@ from constants import (
 )
 from model.game_model import GameModel
 from pathlib import Path
+from model.void import Void
 
 class GameView:
     """
@@ -157,14 +157,33 @@ class GameView:
         if model.circuit is None:
             return
 
-        # Affichage des cases du circuit
+        # Affichage des cases du circuit.
         for row_idx, row in enumerate(model.circuit.grid):
+
             for col_idx, tile in enumerate(row):
-                image = self._get_tile_image(tile)
-                self.screen.blit(
-                    image,
-                    (col_idx * TILE_SIZE, row_idx * TILE_SIZE)
-                )
+
+                x = col_idx * TILE_SIZE
+                y = row_idx * TILE_SIZE
+
+                # Si la case est vide, afficher sa couleur RGB.
+                if isinstance(tile.get_terrain(), Void):
+
+                    pygame.draw.rect(
+                        self.screen,
+                        model.circuit.void_color,
+                        (x, y, TILE_SIZE, TILE_SIZE)
+                    )
+
+                # Sinon, afficher l'image habituelle du terrain.
+                else:
+
+                    image = self._get_tile_image(tile)
+
+                    self.screen.blit(
+                        image,
+                        (x, y)
+                    )
+
 
         # Affiche les decors et obstacles au-dessus des terrains.
         self._draw_decorations(model)
@@ -218,6 +237,7 @@ class GameView:
             pygame.draw.rect(self.screen, (40, 255, 80), rect, 2)
 
 
+    
     def _draw_decorations(self, model: GameModel) -> None:
         """Affiche les decors visuels et les obstacles du circuit."""
         for decor in getattr(model.circuit, "decorations", []):
@@ -236,7 +256,28 @@ class GameView:
                     continue
 
             x, y = decor.pixel_position(TILE_SIZE)
+
+            # Rapproche les murs des bords de la route.
+            if decor.name == "Wall_h_result":
+                offsets_y = {
+                    0: 9,
+                    3: -8,
+                    7: 9,
+                    10: -8
+                }
+                y += offsets_y.get(decor.row, 0)
+
+            elif decor.name == "Wall_V_result":
+                offsets_x = {
+                    2: 23,
+                    5: -23,
+                    10: 23,
+                    13: -23
+                }
+                x += offsets_x.get(decor.col, 0)
+
             self.screen.blit(self.decor_images[image_path], (x, y))
+
 
 
     def _draw_starting_blocks(self, model: GameModel) -> None:

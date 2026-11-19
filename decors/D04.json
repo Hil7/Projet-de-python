@@ -1,0 +1,24 @@
+{
+  "name": "Decorations - Circuit 04",
+  "circuit": "C_04",
+  "grid_size": {
+    "cols": 16,
+    "rows": 12
+  },
+  "decorations": [
+    {"code": "IBLK", "col": 1, "row": 0},
+    {"code": "IBLK", "col": 14, "row": 0},
+    {"code": "ICU1", "col": 0, "row": 2},
+    {"code": "ICU2", "col": 15, "row": 3},
+    {"code": "ILR", "col": 1, "row": 6},
+    {"code": "ILR", "col": 14, "row": 9},
+    {"code": "IC", "col": 4, "row": 3},
+    {"code": "IBLK", "col": 0, "row": 10},
+    {"code": "IBLK", "col": 15, "row": 10},
+    {"code": "ICU2", "col": 2, "row": 11},
+    {"code": "ILR", "col": 2, "row": 3},
+    {"code": "ILR", "col": 13, "row": 7},
+    {"code": "IC", "col": 9, "row": 5},
+    {"code": "IR", "col": 3, "row": 5}
+  ]
+}

@@ -1,3 +1,4 @@
+import pygame
 
 from constants import GameState, TILE_SIZE
 
@@ -9,7 +10,7 @@ from model.collision_manager import CollisionManager
 
 from typing import Optional
 from math import hypot
-
+from model.void import Void
 
 class GameModel:
     """
@@ -85,6 +86,7 @@ class GameModel:
             self.selected_track + direction
         ) % len(self.tracks)
 
+    
     def load_circuit(self) -> None:
         """
         Charge le circuit correspondant au choix du joueur.
@@ -104,6 +106,17 @@ class GameModel:
             player_ids=[1, 2]
         )
 
+        # Initialisation des positions de checkpoints AVANT
+        # la creation des voitures.
+        self.last_checkpoint_positions = {
+            1: None,
+            2: None
+        }
+
+        self.last_checkpoint_position = None
+
+        # Creation des voitures et enregistrement de leurs
+        # positions initiales comme positions de reapparition.
         self.spawn_car()
 
         self.previous_tiles = {
@@ -113,13 +126,6 @@ class GameModel:
 
         self.previous_tile = None
         self.last_block_event = None
-
-        self.last_checkpoint_positions = {
-            1: None,
-            2: None
-        }
-
-        self.last_checkpoint_position = None
 
         self.held_items = {
             1: None,
@@ -138,6 +144,7 @@ class GameModel:
             1: 0,
             2: 0
         }
+
 
     def spawn_car(self) -> None:
         """
@@ -263,7 +270,14 @@ class GameModel:
 
         return None
 
+    
     def check_void(self, player_id: int) -> None:
+        """
+        Verifie si la voiture touche une case vide.
+
+        Si elle touche une case V, elle retourne a sa
+        derniere position de checkpoint validee.
+        """
 
         if self.circuit is None:
             return
@@ -273,13 +287,33 @@ class GameModel:
 
         car = self.cars[player_id - 1]
 
-        terrain = self.circuit.get_terrain_at_pixel(
-            car.x,
-            car.y
-        )
+        # Recupere la hitbox reelle de la voiture apres rotation.
+        _, car_rect = car.get_rotated_sprite()
 
-        if terrain is self.circuit.void_terrain:
-            self.respawn_car(player_id)
+        # Parcourt toutes les cases du circuit.
+        for row_idx, row in enumerate(self.circuit.grid):
+
+            for col_idx, tile in enumerate(row):
+
+                # Verifie si cette case est un vide.
+                if isinstance(tile.get_terrain(), Void):
+
+                    # Cree la hitbox de la case vide.
+                    void_rect = pygame.Rect(
+                        col_idx * TILE_SIZE,
+                        row_idx * TILE_SIZE,
+                        TILE_SIZE,
+                        TILE_SIZE
+                    )
+
+                    # Verifie si la voiture touche cette case.
+                    if car_rect.colliderect(void_rect):
+
+                        # Replace la voiture a son dernier checkpoint.
+                        self.respawn_car(player_id)
+
+                        return
+
 
     def update_checkpoint_position(
         self,
