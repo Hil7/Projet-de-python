@@ -34,6 +34,7 @@ class GameView:
 
         # Dictionnaire qui stocke les images des terrains deja chargees
         self.terrain_images = {}
+        self.background_images = {}
 
         # Images des decors et obstacles, chargees une seule fois
         self.decor_images = {}
@@ -157,33 +158,44 @@ class GameView:
         if model.circuit is None:
             return
 
-        # Affichage des cases du circuit.
-        for row_idx, row in enumerate(model.circuit.grid):
+        # Affichage du fond PNG si le circuit en possede un.
+        # La grille n'est pas dessinee dans ce cas, mais reste chargee
+        # et utilisee par le modele pour les terrains et la physique.
+        background_path = model.circuit.background_path
 
-            for col_idx, tile in enumerate(row):
-
-                x = col_idx * TILE_SIZE
-                y = row_idx * TILE_SIZE
-
-                # Si la case est vide, afficher sa couleur RGB.
-                if isinstance(tile.get_terrain(), Void):
-
-                    pygame.draw.rect(
-                        self.screen,
-                        model.circuit.void_color,
-                        (x, y, TILE_SIZE, TILE_SIZE)
-                    )
-
-                # Sinon, afficher l'image habituelle du terrain.
-                else:
-
-                    image = self._get_tile_image(tile)
-
-                    self.screen.blit(
+        if background_path:
+            if background_path not in self.background_images:
+                full_path = self.project_dir / background_path
+                try:
+                    image = pygame.image.load(str(full_path)).convert_alpha()
+                    image = pygame.transform.smoothscale(
                         image,
-                        (x, y)
+                        (model.circuit.pixel_width(), model.circuit.pixel_height())
                     )
+                    self.background_images[background_path] = image
+                except (pygame.error, FileNotFoundError):
+                    print(f"Impossible de charger le fond : {full_path}")
+                    background_path = None
 
+            if background_path:
+                self.screen.blit(self.background_images[background_path], (0, 0))
+
+        # Sans PNG, on conserve l'affichage classique des tiles.
+        if not background_path:
+            for row_idx, row in enumerate(model.circuit.grid):
+                for col_idx, tile in enumerate(row):
+                    x = col_idx * TILE_SIZE
+                    y = row_idx * TILE_SIZE
+
+                    if isinstance(tile.get_terrain(), Void):
+                        pygame.draw.rect(
+                            self.screen,
+                            model.circuit.void_color,
+                            (x, y, TILE_SIZE, TILE_SIZE)
+                        )
+                    else:
+                        image = self._get_tile_image(tile)
+                        self.screen.blit(image, (x, y))
 
         # Affiche les decors et obstacles au-dessus des terrains.
         self._draw_decorations(model)
@@ -241,6 +253,9 @@ class GameView:
     def _draw_decorations(self, model: GameModel) -> None:
         """Affiche les decors visuels et les obstacles du circuit."""
         for decor in getattr(model.circuit, "decorations", []):
+            if not getattr(decor, "visible", True):
+                continue
+
             image_path = decor.image_path
 
             if image_path not in self.decor_images:

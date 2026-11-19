@@ -13,7 +13,8 @@ class Circuit:
         grid: list[list[RoadTile]],
         blocks=None,
         decorations=None,
-        void_color=(0, 0, 0)
+        void_color=(0, 0, 0),
+        background_path=None
     ):
         self.grid = grid
         self.decorations = decorations or []
@@ -29,6 +30,9 @@ class Circuit:
 
         # Couleur RGB des cases vides.
         self.void_color = tuple(void_color)
+
+        # Image de fond facultative : la grille reste utilisee pour la logique.
+        self.background_path = background_path
 
         # Stocke les differents blocs du circuit.
         blocks = blocks or {}

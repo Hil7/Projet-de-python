@@ -10,6 +10,7 @@ class Decor:
         self.width = width
         self.height = height
         self.blocking = False
+        self.visible = True
 
     def pixel_position(self, tile_size: int = 64):
         """Positionne le decor au centre de la case."""

@@ -239,6 +239,7 @@ def create_decorations(decorations_data):
         else:
             decor = Decor(**common_args)
 
+        decor.visible = decor_data.get("visible", True)
         decorations.append(decor)
 
     return decorations
@@ -264,6 +265,7 @@ def load_circuit(json_path):
     # Recupere la couleur des cases vides.
     # Couleur noire par defaut si elle n'est pas definie.
     void_color = data.get("void_color", [0, 0, 0])
+    background_path = data.get("background")
 
     # Verifie que la couleur RGB est correcte.
     if (
@@ -332,7 +334,8 @@ def load_circuit(json_path):
         grid,
         blocks=blocks,
         decorations=decorations,
-        void_color=void_color
+        void_color=void_color,
+        background_path=background_path
     )
 
     # Retourne le circuit et ses informations.
