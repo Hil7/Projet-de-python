@@ -93,16 +93,14 @@ class Car:
         Fait tourner la voiture vers la gauche.
         """
 
-        if self.speed != 0:
-            self.angle -= 3.0
+        self.angle -= 3.0
 
     def turn_right(self) -> None:
         """
         Fait tourner la voiture vers la droite.
         """
 
-        if self.speed != 0:
-            self.angle += 3.0
+        self.angle += 3.0
 
     def update_position(self) -> None:
         """

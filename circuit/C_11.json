@@ -1,0 +1,45 @@
+{
+  "name": "Snow Trail",
+  "level": 11,
+  "difficulty": "Intermediate",
+  "laps": 2,
+  "void_color": [12, 18, 24],
+  "background": "fond_png/Snow_map.png",
+  "grid": [
+    ["V","V","V","V","V","V","V","V","V","V","I","I","V","I","I","I"],
+    ["V","V","V","V","V","V","V","V","V","V","I","I","V","I","V","I"],
+    ["V","V","V","V","I","V","I","V","V","V","I","I","I","I","I","V"],
+    ["V","I","I","V","I","I","I","I","I","I","I","I","I","I","I","V"],
+    ["V","V","I","V","I","I","I","I","I","I","I","I","I","I","I","V"],
+    ["I","I","I","I","I","I","I","I","I","I","V","I","V","I","I","V"],
+    ["I","I","I","I","V","I","I","I","I","I","I","I","I","I","I","V"],
+    ["I","V","I","I","I","I","V","I","I","I","I","I","I","I","I","V"],
+    ["I","I","I","I","I","I","I","I","I","I","I","I","V","I","I","V"],
+    ["I","I","I","I","I","I","I","I","I","V","I","V","V","I","I","I"],
+    ["I","I","I","I","I","I","I","I","I","I","I","V","I","I","I","I"],
+    ["I","V","I","I","I","I","I","I","I","I","I","I","I","I","I","I"]
+  ],
+  "blocks": {
+    "starting_blocks": [
+      {"player": 1, "col": 10, "row": 0},
+      {"player": 2, "col": 14, "row": 11}
+      
+    ],
+    "checkpoints": [
+      {"id": 1, "col": 5, "row": 3},
+      {"id": 2, "col": 10, "row": 6},
+      {"id": 3, "col": 15, "row": 9},
+      {"id": 4, "col": 5, "row": 9},
+      {"id": 5, "col": 13, "row": 1}
+    ],
+    "finish_line": {"col": 0, "row": 7},
+
+    "item_blocks": [
+      {"col": 14, "row": 8},
+      {"col": 10, "row": 3},
+      {"col": 8, "row": 6},
+      {"col": 5, "row": 10},
+      {"col": 2, "row": 5}
+    ]
+  }
+}

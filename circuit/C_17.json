@@ -1,0 +1,42 @@
+{
+  "name": "Ruined Temple",
+  "level": 17,
+  "difficulty": "Intermediate",
+  "laps": 2,
+  "void_color": [12, 18, 24],
+  "background": "fond_png/destroyed map.png",
+  "grid": [
+    ["K","K","K","K","R","K","R","R","R","R","K","K","K","V","K","K"],
+    ["V","R","R","R","R","R","R","R","K","R","R","R","R","R","R","K"],
+    ["K","R","R","R","R","R","R","R","K","R","R","R","R","R","R","K"],
+    ["R","R","K","K","R","R","R","R","R","R","R","R","R","V","R","R"],
+    ["R","K","K","R","R","K","K","R","V","R","K","K","R","K","K","R"],
+    ["R","K","V","R","R","K","K","K","K","K","K","K","R","K","V","R"],
+    ["R","K","K","K","K","K","K","K","K","K","K","K","R","K","K","R"],
+    ["R","R","R","R","R","R","R","R","R","R","R","R","R","R","R","R"],
+    ["R","R","R","V","R","R","R","R","R","R","R","R","R","R","R","R"],
+    ["V","R","R","R","R","R","R","R","K","R","R","R","R","R","R","K"],
+    ["K","R","R","R","R","R","R","R","K","R","R","R","R","R","R","K"],
+    ["K","K","R","R","R","R","R","R","K","R","R","R","R","R","V","K"]
+  ],
+  "blocks": {
+    "starting_blocks": [
+      {"player": 1, "col": 5, "row": 0},
+      {"player": 2, "col": 6, "row": 0}
+    ],
+    "checkpoints": [
+      {"id": 1, "col": 0, "row": 0},
+      {"id": 2, "col": 15, "row": 11},
+      {"id": 3, "col": 0, "row": 11},
+      {"id": 4, "col":15, "row": 0},
+      {"id": 5, "col": 8, "row": 5}
+    ],
+    "finish_line": {"col": 8, "row": 7},
+    "item_blocks": [
+      {"col": 5, "row": 11},
+      {"col": 9, "row": 4},
+      {"col": 14, "row": 1},
+      {"col": 0, "row": 4}
+    ]
+  }
+}

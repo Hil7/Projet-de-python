@@ -11,6 +11,7 @@ from model.collision_manager import CollisionManager
 from typing import Optional
 from math import hypot
 from model.void import Void
+from model.road import Road
 
 class GameModel:
     """
@@ -205,18 +206,54 @@ class GameModel:
         )
 
     def respawn_car(self, player_id: int) -> None:
+        """Replace la voiture a un endroit praticable, sans relancer la course."""
 
-        if player_id < 1 or player_id > len(self.cars):
+        if self.circuit is None or player_id < 1 or player_id > len(self.cars):
             return
 
         car = self.cars[player_id - 1]
-        position = self.last_checkpoint_positions[player_id]
+        old_x, old_y, old_angle = car.x, car.y, car.angle
+        checkpoint = self.last_checkpoint_positions.get(player_id)
 
-        if position is None:
-            return
+        # Priorite au dernier checkpoint, mais uniquement s'il est libre.
+        if checkpoint is not None:
+            car.x, car.y = checkpoint
+            for angle in (old_angle, 0, 90, 180, 270):
+                car.angle = angle
+                if not self.collision_manager.collides(car, self.circuit):
+                    self._reset_car_after_recovery(car)
+                    return
 
-        car.x, car.y = position
+        # Si le checkpoint est bloque, recherche la case de route libre
+        # la plus proche de la position actuelle.
+        road_tiles = []
+        for row_idx, row in enumerate(self.circuit.grid):
+            for col_idx, tile in enumerate(row):
+                if isinstance(tile.get_terrain(), Road):
+                    x = col_idx * TILE_SIZE + TILE_SIZE // 2
+                    y = row_idx * TILE_SIZE + TILE_SIZE // 2
+                    road_tiles.append((hypot(x - old_x, y - old_y), x, y))
+
+        for _, x, y in sorted(road_tiles):
+            car.x, car.y = x, y
+            for angle in (0, 90, 180, 270):
+                car.angle = angle
+                if not self.collision_manager.collides(car, self.circuit):
+                    self.last_checkpoint_positions[player_id] = (x, y)
+                    if player_id == 1:
+                        self.last_checkpoint_position = (x, y)
+                    self._reset_car_after_recovery(car)
+                    return
+
+        # Aucun emplacement libre trouve : restaure l'etat precedent.
+        car.x, car.y, car.angle = old_x, old_y, old_angle
         car.speed = 0.0
+
+    @staticmethod
+    def _reset_car_after_recovery(car) -> None:
+        car.speed = 0.0
+        car.stopped_timer = 0
+        car.angle = car.angle % 360
 
     def show_player_message(
         self,
@@ -287,8 +324,10 @@ class GameModel:
 
         car = self.cars[player_id - 1]
 
-        # Recupere la hitbox reelle de la voiture apres rotation.
-        _, car_rect = car.get_rotated_sprite()
+        # Utilise le masque du sprite tourne pour eviter les faux contacts
+        # causes par son simple rectangle englobant.
+        car_sprite, car_rect = car.get_rotated_sprite()
+        car_mask = pygame.mask.from_surface(car_sprite)
 
         # Parcourt toutes les cases du circuit.
         for row_idx, row in enumerate(self.circuit.grid):
@@ -306,12 +345,20 @@ class GameModel:
                         TILE_SIZE
                     )
 
-                    # Verifie si la voiture touche cette case.
-                    if car_rect.colliderect(void_rect):
+                    if not car_rect.colliderect(void_rect):
+                        continue
 
-                        # Replace la voiture a son dernier checkpoint.
+                    void_mask = pygame.mask.Mask(
+                        (TILE_SIZE, TILE_SIZE), fill=True
+                    )
+                    offset = (
+                        void_rect.left - car_rect.left,
+                        void_rect.top - car_rect.top
+                    )
+
+                    # Replace la voiture uniquement si sa silhouette touche V.
+                    if car_mask.overlap(void_mask, offset):
                         self.respawn_car(player_id)
-
                         return
 
 

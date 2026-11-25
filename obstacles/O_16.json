@@ -1,0 +1,60 @@
+{
+  "name": "Obstacles - Ice Harbor",
+  "circuit": "C_16",
+  "grid_size": {"cols": 16, "rows": 12},
+  "obstacles": [
+
+    {"code":"WVR","col":14,"row":3,"visible":false,"collision":{"width":4,"height":58,"offset_x":9,"offset_y":0}},
+    {"code":"WVR","col":14,"row":4,"visible":false,"collision":{"width":4,"height":58,"offset_x":9,"offset_y":0}},
+    {"code":"WVR","col":14,"row":5,"visible":false,"collision":{"width":4,"height":58,"offset_x":9,"offset_y":0}},
+    {"code":"WVR","col":13,"row":7,"visible":false,"collision":{"width":4,"height":58,"offset_x":24,"offset_y":0}},
+    {"code":"WVR","col":13,"row":8,"visible":false,"collision":{"width":4,"height":58,"offset_x":24,"offset_y":0}},
+    {"code":"WVR","col":13,"row":9,"visible":false,"collision":{"width":4,"height":58,"offset_x":24,"offset_y":0}},
+    {"code":"WVR","col":1,"row":6,"visible":false,"collision":{"width":4,"height":58,"offset_x":0,"offset_y":0}},
+    {"code":"WVR","col":1,"row":7,"visible":false,"collision":{"width":4,"height":58,"offset_x":0,"offset_y":0}},
+    {"code":"WVR","col":13,"row":4,"visible":false,"collision":{"width":4,"height":58,"offset_x":-28,"offset_y":0}},
+
+    {"code":"WHR","col":2,"row":6,"visible":false,"collision":{"width":58,"height":49,"offset_x":0,"offset_y":0}},
+    {"code":"WHR","col":3,"row":6,"visible":false,"collision":{"width":58,"height":49,"offset_x":0,"offset_y":0}},
+    {"code":"WHR","col":4,"row":6,"visible":false,"collision":{"width":58,"height":49,"offset_x":0,"offset_y":0}},
+    {"code":"WHR","col":5,"row":6,"visible":false,"collision":{"width":32,"height":48,"offset_x":-20,"offset_y":0}},
+    {"code":"WHR","col":7,"row":6,"visible":false,"collision":{"width":58,"height":49,"offset_x":0,"offset_y":0}},
+    {"code":"WHR","col":8,"row":6,"visible":false,"collision":{"width":58,"height":49,"offset_x":0,"offset_y":0}},
+    
+    {"code":"ITR","col":12,"row":3,"visible":false,"collision":{"width":8,"height":8,"offset_x":4,"offset_y":8}},
+    {"code":"ITR","col":12,"row":5,"visible":false,"collision":{"width":8,"height":8,"offset_x":-20,"offset_y":0}},
+    {"code":"ITR","col":11,"row":7,"visible":false,"collision":{"width":15,"height":15,"offset_x":-10,"offset_y":-19}},
+    {"code":"ITR","col":11,"row":7,"visible":false,"collision":{"width":35,"height":38,"offset_x":0,"offset_y":0}},
+    
+    {"code":"P5","col":1,"row":10,"visible":false,"collision":{"width":8,"height":8,"offset_x":0,"offset_y":-16}},
+    {"code":"P5","col":0,"row":8,"visible":false,"collision":{"width":35,"height":35,"offset_x":0,"offset_y":25}},
+    {"code":"P5","col":1,"row":7,"visible":false,"collision":{"width":8,"height":8,"offset_x":-8,"offset_y":-19}},
+    {"code":"P5","col":0,"row":5,"visible":false,"collision":{"width":12,"height":12,"offset_x":-10,"offset_y":-10}},
+    {"code":"P5","col":6,"row":5,"visible":false,"collision":{"width":8,"height":8,"offset_x":0,"offset_y":-16}},
+    {"code":"P5","col":4,"row":0,"visible":false,"collision":{"width":8,"height":8,"offset_x":0,"offset_y":0}},
+    {"code":"P5","col":6,"row":3,"visible":false,"collision":{"width":48,"height":48,"offset_x":0,"offset_y":0}},
+    {"code":"P5","col":1,"row":2,"visible":false,"collision":{"width":38,"height":18,"offset_x":0,"offset_y":10}},
+    {"code":"P5","col":3,"row":2,"visible":false,"collision":{"width":18,"height":18,"offset_x":-20,"offset_y":-25}},
+    {"code":"P5","col":3,"row":0,"visible":false,"collision":{"width":8,"height":8,"offset_x":-10,"offset_y":-10}},
+    {"code":"P5","col":8,"row":0,"visible":false,"collision":{"width":30,"height":30,"offset_x":0,"offset_y":0}},
+    {"code":"P5","col":10,"row":1,"visible":false,"collision":{"width":48,"height":18,"offset_x":0,"offset_y":19}},
+    {"code":"P5","col":14,"row":6,"visible":false,"collision":{"width":28,"height":28,"offset_x":0,"offset_y":9}},
+    {"code":"P5","col":12,"row":11,"visible":false,"collision":{"width":58,"height":28,"offset_x":-23,"offset_y":0}},
+    {"code":"P5","col":13,"row":11,"visible":false,"collision":{"width":48,"height":48,"offset_x":9,"offset_y":0}},
+    {"code":"P5","col":9,"row":8,"visible":false,"collision":{"width":18,"height":58,"offset_x":0,"offset_y":0}},
+    {"code":"P5","col":10,"row":2,"visible":false,"collision":{"width":28,"height":28,"offset_x":0,"offset_y":0}},
+   
+    {"code":"IR2R2","col":7,"row":9,"visible":false,"collision":{"width":48,"height":8,"offset_x":0,"offset_y":-8}},
+    {"code":"IR2R2","col":9,"row":11,"visible":false,"collision":{"width":48,"height":8,"offset_x":0,"offset_y":0}},
+    {"code":"IR2R2","col":8,"row":11,"visible":false,"collision":{"width":48,"height":48,"offset_x":-20,"offset_y":-28}},
+    {"code":"IR2R2","col":5,"row":11,"visible":false,"collision":{"width":58,"height":58,"offset_x":10,"offset_y":-18}},
+    {"code":"IR2R2","col":1,"row":4,"visible":false,"collision":{"width":38,"height":38,"offset_x":0,"offset_y":0}},
+    {"code":"IR2R2","col":2,"row":4,"visible":false,"collision":{"width":58,"height":58,"offset_x":8,"offset_y":0}},
+    {"code":"IR2R2","col":9,"row":4,"visible":false,"collision":{"width":58,"height":58,"offset_x":0,"offset_y":0}},
+    {"code":"IR2R2","col":14,"row":2,"visible":false,"collision":{"width":58,"height":58,"offset_x":-5,"offset_y":0}},
+    {"code":"IR2R2","col":12,"row":6,"visible":false,"collision":{"width":58,"height":58,"offset_x":0,"offset_y":0}},
+    {"code":"IR2R2","col":11,"row":9,"visible":false,"collision":{"width":58,"height":58,"offset_x":15,"offset_y":8}},
+    {"code":"IR2R2","col":9,"row":10,"visible":false,"collision":{"width":58,"height":58,"offset_x":-15,"offset_y":-16}}
+    
+  ]
+}

@@ -65,8 +65,8 @@ def ajouter_grille(
 
 if __name__ == "__main__":
     ajouter_grille(
-        chemin_entree="fond_png/piste1.png",       # Remplacez par le chemin de votre image
-        chemin_sortie="fond_png/circuit_grille.png",
+        chemin_entree="fond_png/lava map.png",   # Remplacez par le chemin de votre image
+        chemin_sortie="grille_map/lava_grille.png",
         colonnes=16,
         lignes=12,
         taille_case=64,

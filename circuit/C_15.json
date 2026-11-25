@@ -1,0 +1,41 @@
+{
+  "name": "Ice Valley Circuit",
+  "level": 15,
+  "difficulty": "Intermediate",
+  "laps": 2,
+  "void_color": [12, 18, 24],
+  "background": "fond_png/ice map.png",
+  "grid": [
+    ["I","I","R","R","R","R","R","R","R","R","R","R","R","R","I","I"],
+    ["V","V","R","R","R","R","R","R","R","R","R","R","R","R","R","I"],
+    ["I","R","R","V","V","I","I","I","I","I","I","I","I","I","R","I"],
+    ["R","I","I","I","I","I","V","V","I","I","I","V","V","R","R","I"],
+    ["R","R","I","I","I","I","I","I","I","I","I","I","I","I","R","R"],
+    ["R","R","I","I","I","I","I","I","I","R","R","V","V","I","R","R"],
+    ["R","R","I","I","V","V","I","I","R","R","R","R","R","I","R","R"],
+    ["I","R","V","R","R","R","R","I","R","R","I","R","R","I","R","R"],
+    ["I","I","R","R","R","R","R","R","R","I","V","R","R","R","R","R"],
+    ["I","I","I","I","I","I","R","R","I","V","V","I","R","R","R","I"],
+    ["I","V","V","I","I","I","R","R","R","R","R","R","V","R","R","I"],
+    ["I","I","I","I","I","I","R","R","R","R","R","R","R","R","I","V"]
+  ],
+  "blocks": {
+    "starting_blocks": [
+      {"player": 1, "col": 7, "row": 0},
+      {"player": 2, "col": 7, "row": 1}
+    ],
+    "checkpoints": [
+      {"id": 1, "col": 1, "row": 3},
+      {"id": 2, "col": 10, "row": 6},
+      {"id": 3, "col": 7, "row": 11},
+      {"id": 4, "col": 14, "row": 1}
+    ],
+    "finish_line": {"col": 9, "row": 1},
+    "item_blocks": [
+      {"col": 11, "row": 1},
+      {"col": 1, "row": 5},
+      {"col": 6, "row": 9},
+      {"col": 15, "row": 8}
+    ]
+  }
+}

@@ -117,6 +117,14 @@ class GameController:
         elif key == pygame.K_f:
             self.model.use_item(2)
 
+        elif key == pygame.K_r:
+            # Depannage du joueur 1 : dernier checkpoint ou route libre proche.
+            self.model.respawn_car(1)
+
+        elif key == pygame.K_BACKSPACE:
+            # Depannage du joueur 2.
+            self.model.respawn_car(2)
+
         elif key == pygame.K_F3:
             # Affiche/cache les hitboxes pour verifier les collisions.
             self.model.collision_debug = not self.model.collision_debug

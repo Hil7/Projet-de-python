@@ -10,10 +10,9 @@ class CollisionManager:
     def __init__(self, tile_size: int = TILE_SIZE):
         self.tile_size = tile_size
 
-    def _car_rect(self, car) -> pygame.Rect:
-        # Utilise l'encombrement reel du sprite apres rotation.
-        _, rect = car.get_rotated_sprite()
-        return rect
+    def _car_sprite_and_rect(self, car):
+        # Recupere le sprite tourne pour utiliser sa silhouette reelle.
+        return car.get_rotated_sprite()
 
     @staticmethod
     def _circle_rect_collision(center_x, center_y, radius, rect):
@@ -25,7 +24,8 @@ class CollisionManager:
 
     def collides(self, car, circuit) -> bool:
         """Indique si la hitbox de la voiture touche un obstacle du circuit."""
-        car_rect = self._car_rect(car)
+        car_sprite, car_rect = self._car_sprite_and_rect(car)
+        car_mask = pygame.mask.from_surface(car_sprite)
 
         for obstacle in circuit.obstacles:
             if obstacle.collision_type == "circle":
@@ -33,7 +33,20 @@ class CollisionManager:
                 if self._circle_rect_collision(cx, cy, radius, car_rect):
                     return True
             else:
-                if car_rect.colliderect(obstacle.get_collision_rect(self.tile_size)):
+                obstacle_rect = obstacle.get_collision_rect(self.tile_size)
+                if not car_rect.colliderect(obstacle_rect):
+                    continue
+
+                # Le masque evite les faux positifs dus au rectangle englobant
+                # le sprite lorsque la voiture est tournee.
+                obstacle_mask = pygame.mask.Mask(
+                    (obstacle_rect.width, obstacle_rect.height), fill=True
+                )
+                offset = (
+                    obstacle_rect.left - car_rect.left,
+                    obstacle_rect.top - car_rect.top
+                )
+                if car_mask.overlap(obstacle_mask, offset):
                     return True
 
         return False
@@ -41,8 +54,9 @@ class CollisionManager:
     def move_car(self, car, circuit) -> bool:
         """Deplace la voiture puis annule son mouvement s'il y a collision.
 
-        La position precedente est restauree et la vitesse annulee :
-        la voiture ne peut donc ni traverser ni rester coincee dans l'obstacle.
+        La position precedente est restauree et la vitesse annulee en cas
+        de contact. Le joueur peut ensuite tourner a l'arret ou utiliser
+        la commande de recuperation.
         """
         old_x, old_y = car.x, car.y
         car.update_position()

@@ -498,7 +498,7 @@ class GameView:
         for player_id in [1, 2]:
 
             panel_width = 170
-            panel_height = 88
+            panel_height = 108
             x = 10 if player_id == 1 else WINDOW_WIDTH - panel_width - 10
 
             rect = pygame.Rect(x, 10, panel_width, panel_height)
@@ -531,11 +531,15 @@ class GameView:
                 True,
                 COLOR_TEXT
             )
-
-            self.screen.blit(
-                instruction,
-                (rect.x + 8, rect.y + 61)
+            recovery_key = "R" if player_id == 1 else "BACKSPACE"
+            recovery = self.small_font.render(
+                f"{recovery_key} : debloquer",
+                True,
+                (255, 220, 90)
             )
+
+            self.screen.blit(instruction, (rect.x + 8, rect.y + 61))
+            self.screen.blit(recovery, (rect.x + 8, rect.y + 83))
 
 
     

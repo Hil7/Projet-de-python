@@ -1,0 +1,12 @@
+{
+  "name": "Obstacles - Water Garden",
+  "circuit": "C_10",
+  "grid_size": {"cols": 16, "rows": 12},
+  "obstacles": [
+    {"code":"F1R","col":0,"row":5,"visible":false,"collision":{"width":20,"height":20,"offset_x":0,"offset_y":0}},
+    {"code":"F1R","col":8,"row":2,"visible":false,"collision":{"width":20,"height":20,"offset_x":-10,"offset_y":0}},
+    {"code":"F1R","col":3,"row":10,"visible":false,"collision":{"width":20,"height":20,"offset_x":0,"offset_y":0}},
+    {"code":"F1R","col":9,"row":11,"visible":false,"collision":{"width":20,"height":20,"offset_x":0,"offset_y":0}},
+    {"code":"F1R","col":14,"row":3,"visible":false,"collision":{"width":20,"height":20,"offset_x":0,"offset_y":0}}
+  ]
+}

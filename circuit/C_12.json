@@ -1,0 +1,40 @@
+{
+  "name": "Rocky Dirt Run",
+  "level": 12,
+  "difficulty": "Intermediate",
+  "laps": 2,
+  "void_color": [12, 18, 24],
+  "background": "fond_png/soil map.png",
+  "grid": [
+    ["S","S","S","V","S","S","V","R","R","R","R","V","S","S","S","S"],
+    ["S","S","S","S","S","S","R","R","R","R","R","R","S","S","S","S"],
+    ["S","S","S","S","S","R","R","S","S","S","S","R","R","R","R","V"],
+    ["R","R","R","R","R","R","R","S","S","S","V","R","R","R","R","R"],
+    ["R","R","R","R","S","S","S","S","S","S","R","R","S","V","R","R"],
+    ["S","S","S","R","V","S","S","S","S","S","R","R","S","V","R","R"],
+    ["S","V","S","R","S","V","S","V","S","S","R","R","R","R","R","R"],
+    ["S","S","S","R","S","S","S","S","S","S","R","R","S","S","R","R"],
+    ["V","S","S","R","R","S","S","S","S","S","R","R","S","S","R","R"],
+    ["S","S","S","R","R","S","S","V","S","V","R","R","V","S","R","R"],
+    ["S","S","S","V","R","R","R","R","R","R","R","R","R","R","R","S"],
+    ["S","S","V","S","R","R","R","R","R","R","S","S","S","S","S","S"]
+  ],
+  "blocks": {
+    "starting_blocks": [
+      {"player": 1, "col": 0, "row": 3},
+      {"player": 2, "col": 0, "row": 4}
+    ],
+    "checkpoints": [
+      {"id": 1, "col": 4, "row": 3},
+      {"id": 2, "col": 6, "row": 11},
+      {"id": 3, "col": 9, "row": 0},
+      {"id": 4, "col": 14, "row": 10}
+    ],
+    "finish_line": {"col": 12, "row": 6},
+    "item_blocks": [
+      {"col": 5, "row": 3},
+      {"col": 10, "row": 6},
+      {"col": 14, "row": 4}
+    ]
+  }
+}

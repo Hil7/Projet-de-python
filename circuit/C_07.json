@@ -1,0 +1,43 @@
+{
+  "name": "City Map",
+  "level": 7,
+  "difficulty": "Intermediate",
+  "laps": 2,
+  "void_color": [20, 35, 25],
+  "background": "fond_png/city map.png",
+  "grid": [
+        ["V","R","R","R","R","R","R","R","K","K","K","K","K","K","K","K"],
+        ["R","R","R","R","R","R","R","R","R","K","K","K","K","K","K","K"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","K","K"],
+        ["R","R","R","R","R","R","R","R","R","R","R","R","R","R","K","K"],
+        ["R","R","R","R","R","R","R","R","R","R","R","R","R","R","R","K"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","R","R"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","R","V"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","R","K"],
+        ["R","R","K","K","K","K","V","R","R","K","K","K","K","K","R","K"],
+        ["R","R","K","K","K","K","K","R","R","R","R","R","R","V","G","K"],
+        ["K","R","R","R","R","R","R","R","R","R","R","R","R","R","K","K"],
+        ["K","K","R","R","R","R","R","R","K","K","K","K","K","K","K","K"]
+    ],
+  "blocks": {
+    "starting_blocks": [
+      {"player": 1, "col": 0, "row": 5},
+      {"player": 2, "col": 1, "row": 5}
+    ],
+
+    "checkpoints": [
+      {"id": 1, "col": 7, "row": 1},
+      {"id": 2, "col": 14, "row": 5},
+      {"id": 3, "col": 9, "row": 10}
+    ],
+
+    "finish_line": {"col": 0, "row": 6},
+
+    "item_blocks": [
+      {"col": 4, "row": 0},
+      {"col": 7, "row": 4},
+      {"col": 14, "row": 6},
+      {"col": 7, "row": 10}
+    ]
+  }
+}
