@@ -1,41 +1,43 @@
 {
-  "name": "Green Maze",
+  "name": "City Centre",
   "level": 9,
   "difficulty": "Intermediate",
   "laps": 2,
-  "void_color": [12, 18, 24],
-  "background": "fond_png/grass map.png",
+  "void_color": [20, 35, 25],
+  "background": "fond_png/city map.png",
   "grid": [
-    ["G","G","G","R","R","R","R","R","R","G","G","R","R","R","R","G"],
-    ["G","G","R","R","R","R","R","R","R","R","R","R","G","G","R","G"],
-    ["G","G","R","G","G","G","G","G","R","G","G","G","G","G","R","R"],
-    ["G","G","R","G","G","G","G","R","R","R","V","G","G","G","G","R"],
-    ["G","G","R","G","G","G","G","R","R","R","G","G","G","G","G","R"],
-    ["R","R","R","R","R","R","R","R","G","R","R","R","R","R","R","R"],
-    ["R","G","G","V","G","G","R","R","R","R","G","G","G","G","G","R"],
-    ["R","G","G","G","R","R","G","R","R","R","G","G","G","G","G","R"],
-    ["R","R","G","G","G","G","G","G","R","G","G","G","G","G","G","R"],
-    ["G","R","G","G","G","G","G","G","R","V","G","G","G","G","G","R"],
-    ["G","R","R","G","G","G","G","G","R","G","G","G","G","G","G","R"],
-    ["G","R","R","R","R","R","R","R","R","R","R","R","R","R","R","G"]
-  ],
+        ["V","R","R","R","R","R","R","R","K","K","K","K","K","K","K","K"],
+        ["R","R","R","R","R","R","R","R","R","K","K","K","K","K","K","K"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","K","K"],
+        ["R","R","R","R","R","R","R","R","R","R","R","R","R","R","K","K"],
+        ["R","R","R","R","R","R","R","R","R","R","R","R","R","R","R","K"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","R","R"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","R","V"],
+        ["R","R","K","K","K","K","K","R","R","K","K","K","K","K","R","K"],
+        ["R","R","K","K","K","K","V","R","R","K","K","K","K","K","R","K"],
+        ["R","R","K","K","K","K","K","R","R","R","R","R","R","V","G","K"],
+        ["K","R","R","R","R","R","R","R","R","R","R","R","R","R","K","K"],
+        ["K","K","R","R","R","R","R","R","K","K","K","K","K","K","K","K"]
+    ],
   "blocks": {
     "starting_blocks": [
-      {"player": 1, "col": 9, "row": 11},
-      {"player": 2, "col": 8, "row": 11}
+      {"player": 1, "col": 0, "row": 5},
+      {"player": 2, "col": 1, "row": 5}
     ],
+
     "checkpoints": [
-      {"id": 1, "col": 1, "row": 5},
-      {"id": 2, "col": 6, "row": 1},
-      {"id": 3, "col": 14, "row": 5},
-      {"id": 4, "col": 6, "row": 11}
+      {"id": 1, "col": 7, "row": 1},
+      {"id": 2, "col": 14, "row": 5},
+      {"id": 3, "col": 9, "row": 10}
     ],
-    "finish_line": {"col": 8, "row": 4},
+
+    "finish_line": {"col": 0, "row": 6},
 
     "item_blocks": [
-      {"col": 2, "row": 2},
-      {"col": 14, "row": 11},
-      {"col": 5, "row": 5}
+      {"col": 4, "row": 0},
+      {"col": 7, "row": 4},
+      {"col": 14, "row": 6},
+      {"col": 7, "row": 10}
     ]
   }
 }

@@ -1,5 +1,6 @@
 
 from math import hypot
+import math
 
 
 class PlacedItem:
@@ -9,12 +10,17 @@ class PlacedItem:
     Peut etre une banane ou une bombe.
     """
 
-    def __init__(self, item_type, x, y, timer=0, radius=100):
+    def __init__(self, item_type, x, y, timer=0, radius=100, owner_id=None, safe_timer=0, target_player_id=None):
         self.item_type = item_type
         self.x = x
         self.y = y
         self.timer = timer
         self.radius = radius
+        self.owner_id = owner_id
+        # Delai pendant lequel le proprietaire ne peut pas declencher
+        # immediatement l'objet qu'il vient de deposer.
+        self.safe_timer = safe_timer
+        self.target_player_id = target_player_id
 
 
 class Item:
@@ -51,6 +57,13 @@ class Item:
         else:
             opponent = game_model.opponent_car
 
+        # Position derriere la voiture, en tenant compte de son orientation.
+        # angle = 0 signifie que l'avant de la voiture pointe vers le haut.
+        angle_rad = math.radians(car.angle)
+        offset = 45
+        item_x = car.x - math.sin(angle_rad) * offset
+        item_y = car.y + math.cos(angle_rad) * offset
+
         # Champignon : boost temporaire
         if self.item_type == "champignon":
             car.activate_boost(0.20, 90, source="champignon")
@@ -59,13 +72,13 @@ class Item:
 
         # Banane : depose une banane derriere la voiture
         elif self.item_type == "banane":
-            y = car.y + 50 if car.speed >= 0 else car.y - 50
-
             game_model.placed_items.append(
                 PlacedItem(
                     item_type="banane",
-                    x=car.x,
-                    y=y
+                    x=item_x,
+                    y=item_y,
+                    owner_id=player_id,
+                    safe_timer=25
                 )
             )
 
@@ -74,15 +87,15 @@ class Item:
 
         # Bombe : depose une bombe derriere la voiture
         elif self.item_type == "bombe":
-            y = car.y + 50 if car.speed >= 0 else car.y - 50
-
             game_model.placed_items.append(
                 PlacedItem(
                     item_type="bombe",
-                    x=car.x,
-                    y=y,
-                    timer=120,
-                    radius=110
+                    x=item_x,
+                    y=item_y,
+                    timer=300,
+                    radius=110,
+                    owner_id=player_id,
+                    safe_timer=25
                 )
             )
 
@@ -101,13 +114,14 @@ class Item:
                 print("Aucun adversaire disponible pour la carapace bleue.")
                 return False
 
+            opponent_id = 2 if player_id == 1 else 1
             game_model.placed_items.append(
                 PlacedItem(
-                    item_type="bombe",
-                    x=opponent.x,
-                    y=opponent.y,
-                    timer=30,
-                    radius=110
+                    item_type="carapace_bleue",
+                    x=car.x,
+                    y=car.y,
+                    owner_id=player_id,
+                    target_player_id=opponent_id
                 )
             )
 

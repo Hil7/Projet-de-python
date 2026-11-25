@@ -1,5 +1,5 @@
 {
-  "name": "Obstacles - Rocky Dirt Run",
+  "name": "Obstacles - Rocky Dirt",
   "circuit": "C_12",
   "grid_size": {"cols": 16, "rows": 12},
   "obstacles": [

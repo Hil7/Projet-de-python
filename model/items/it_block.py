@@ -14,7 +14,7 @@ class ItemBlock(Block):
 
     ITEMS = [
         ("champignon", 45),
-        ("banane", 35),
+        ("banane", 30),
         ("bombe", 20),
         ("etoile", 8),
         ("carapace_bleue", 2)

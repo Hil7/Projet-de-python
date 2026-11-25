@@ -17,6 +17,7 @@ class GameState:
     MENU = "menu"
     TRACK_SELECTION = "track_selection"
     RACING = "racing"
+    ROUND_RESULT = "round_result"
     FINISHED = "finished"
 
 

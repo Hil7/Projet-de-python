@@ -2,7 +2,7 @@
 {
     "name": "Tutoriel",
     "level": 1,
-    "difficulty": "Beginner",
+    "difficulty": "Easy",
     "laps": 1,
     "void_color": [0, 0, 0],
 

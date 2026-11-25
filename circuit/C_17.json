@@ -1,7 +1,7 @@
 {
   "name": "Ruined Temple",
   "level": 17,
-  "difficulty": "Intermediate",
+  "difficulty": "Hard",
   "laps": 2,
   "void_color": [12, 18, 24],
   "background": "fond_png/destroyed map.png",

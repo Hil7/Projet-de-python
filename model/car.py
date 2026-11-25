@@ -198,10 +198,11 @@ class Car:
         """
 
         if self.invulnerable_timer > 0:
-            return
+            return False
 
         self.speed *= 0.5
         self.slow_timer = duration
+        return True
 
     def apply_stop(self, duration):
         """
@@ -209,10 +210,11 @@ class Car:
         """
 
         if self.invulnerable_timer > 0:
-            return
+            return False
 
         self.speed = 0.0
         self.stopped_timer = duration
+        return True
 
     def update_effects(self):
         """

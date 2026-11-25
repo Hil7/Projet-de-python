@@ -33,6 +33,8 @@ class GameController:
         self.input_handler = InputHandler()
 
         self.running = True
+        self.round_result_started = 0
+        self.round_result_duration = 3000
 
     def run(self) -> None:
         """
@@ -77,7 +79,7 @@ class GameController:
             self.handle_racing_key(key)
 
         elif state == GameState.FINISHED:
-            if key == pygame.K_ESCAPE:
+            if key in (pygame.K_ESCAPE, pygame.K_RETURN):
                 self.model.state = GameState.MENU
 
     def handle_menu_key(self, key: int) -> None:
@@ -96,6 +98,12 @@ class GameController:
         elif key == pygame.K_RIGHT:
             self.model.change_track(1)
 
+        elif key == pygame.K_UP:
+            self.model.move_track(0, -1)
+
+        elif key == pygame.K_DOWN:
+            self.model.move_track(0, 1)
+
         elif key == pygame.K_RETURN:
             self.model.load_circuit()
             self.model.state = GameState.RACING
@@ -113,7 +121,7 @@ class GameController:
 
         elif key == pygame.K_e:
             self.model.use_item(1)
-
+            
         elif key == pygame.K_f:
             self.model.use_item(2)
 
@@ -130,37 +138,37 @@ class GameController:
             self.model.collision_debug = not self.model.collision_debug
 
     def update(self) -> None:
-        """
-        Met a jour les voitures et le jeu pendant la course.
-        """
+        """Met a jour la course ou gere la transition entre deux manches."""
+        if self.model.state == GameState.ROUND_RESULT:
+            elapsed = pygame.time.get_ticks() - self.round_result_started
+            if elapsed >= self.round_result_duration:
+                self.model.advance_after_round_result()
+            return
 
         if self.model.state != GameState.RACING:
             return
 
         coordinator = self.model.race_coordinator
-
         if coordinator is not None and coordinator.winner is not None:
-            self.model.state = GameState.FINISHED
+            self._show_round_result(coordinator.winner)
             return
 
-        # Recuperation des commandes des deux joueurs
         p1_input, p2_input = self.input_handler.get_inputs()
-
-        # Application des commandes
         if len(self.model.cars) == 2:
-
             self.apply_input(self.model.cars[0], p1_input)
             self.apply_input(self.model.cars[1], p2_input)
 
-        # Mise a jour generale du modele
         self.model.update()
 
-        # Verification de la victoire apres la mise a jour
-        if (
-            self.model.race_coordinator is not None
-            and self.model.race_coordinator.winner is not None
-        ):
-            self.model.state = GameState.FINISHED
+        coordinator = self.model.race_coordinator
+        if coordinator is not None and coordinator.winner is not None:
+            self._show_round_result(coordinator.winner)
+
+    def _show_round_result(self, player_id: int) -> None:
+        """Arrete la course et lance l'affichage du resultat pendant cinq secondes."""
+        self.model.register_round_winner(player_id)
+        self.model.state = GameState.ROUND_RESULT
+        self.round_result_started = pygame.time.get_ticks()
 
     def apply_input(self, car, player_input) -> None:
         """

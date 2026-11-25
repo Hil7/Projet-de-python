@@ -9,7 +9,7 @@ class Boost(Block):
     une acceleration supplementaire temporaire.
     """
 
-    def __init__(self, col, row, power=0.15, duration=90):
+    def __init__(self, col, row, power=0.15, duration=180):
         super().__init__(col, row)
 
         self.power = power

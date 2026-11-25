@@ -1,41 +1,44 @@
 {
-  "name": "Ice Valley Circuit",
+  "name": "Water Garden",
   "level": 15,
-  "difficulty": "Intermediate",
+  "difficulty": "Hard",
   "laps": 2,
   "void_color": [12, 18, 24],
-  "background": "fond_png/ice map.png",
+  "background": "fond_png/water_map.png",
   "grid": [
-    ["I","I","R","R","R","R","R","R","R","R","R","R","R","R","I","I"],
-    ["V","V","R","R","R","R","R","R","R","R","R","R","R","R","R","I"],
-    ["I","R","R","V","V","I","I","I","I","I","I","I","I","I","R","I"],
-    ["R","I","I","I","I","I","V","V","I","I","I","V","V","R","R","I"],
-    ["R","R","I","I","I","I","I","I","I","I","I","I","I","I","R","R"],
-    ["R","R","I","I","I","I","I","I","I","R","R","V","V","I","R","R"],
-    ["R","R","I","I","V","V","I","I","R","R","R","R","R","I","R","R"],
-    ["I","R","V","R","R","R","R","I","R","R","I","R","R","I","R","R"],
-    ["I","I","R","R","R","R","R","R","R","I","V","R","R","R","R","R"],
-    ["I","I","I","I","I","I","R","R","I","V","V","I","R","R","R","I"],
-    ["I","V","V","I","I","I","R","R","R","R","R","R","V","R","R","I"],
-    ["I","I","I","I","I","I","R","R","R","R","R","R","R","R","I","V"]
+    ["W","W","G","G","W","V","W","W","W","V","W","G","G","V","W","W"],
+    ["W","W","G","G","G","G","G","G","G","G","G","G","G","W","W","W"],
+    ["W","W","G","G","V","G","V","W","W","G","V","V","G","G","V","W"],
+    ["G","G","G","G","G","G","G","W","W","G","G","W","W","W","G","G"],
+    ["G","G","G","G","G","G","G","V","G","G","W","W","W","W","G","G"],
+    ["G","W","W","V","G","G","G","G","G","G","W","W","G","W","G","G"],
+    ["G","W","W","W","G","G","G","W","W","W","G","W","W","G","G","G"],
+    ["G","V","W","W","G","W","G","V","W","W","G","G","G","G","G","G"],
+    ["G","G","G","G","G","V","G","W","W","V","G","G","G","G","G","V"],
+    ["W","W","G","G","G","G","G","G","G","G","G","W","W","W","W","W"],
+    ["V","W","G","G","G","G","G","V","G","G","G","W","W","W","W","W"],
+    ["G","G","G","G","G","G","V","G","G","G","G","V","W","W","W","W"]
   ],
   "blocks": {
     "starting_blocks": [
-      {"player": 1, "col": 7, "row": 0},
-      {"player": 2, "col": 7, "row": 1}
+      {"player": 1, "col": 0, "row": 3},
+      {"player": 2, "col": 0, "row": 4}
     ],
     "checkpoints": [
-      {"id": 1, "col": 1, "row": 3},
-      {"id": 2, "col": 10, "row": 6},
-      {"id": 3, "col": 7, "row": 11},
-      {"id": 4, "col": 14, "row": 1}
+      {"id": 1, "col": 3, "row": 0},
+      {"id": 2, "col": 9, "row": 3},
+      {"id": 3, "col": 14, "row": 8},
+      {"id": 4, "col":3, "row": 11},
+      {"id": 5, "col": 5, "row": 7}
+
     ],
-    "finish_line": {"col": 9, "row": 1},
+    "finish_line": {"col": 1, "row": 8},
+
     "item_blocks": [
-      {"col": 11, "row": 1},
-      {"col": 1, "row": 5},
-      {"col": 6, "row": 9},
-      {"col": 15, "row": 8}
+      {"col": 6, "row": 4},
+      {"col": 10, "row": 8},
+      {"col": 2, "row": 9},
+      {"col": 15, "row": 3}
     ]
   }
 }

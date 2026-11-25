@@ -1,44 +1,45 @@
 {
-  "name": "Water Garden",
+  "name": "Forest Map",
   "level": 10,
   "difficulty": "Intermediate",
   "laps": 2,
-  "void_color": [12, 18, 24],
-  "background": "fond_png/water_map.png",
+  "void_color": [5, 42, 30],
+  "background": "fond_png/forest map.png",
   "grid": [
-    ["W","W","G","G","W","V","W","W","W","V","W","G","G","V","W","W"],
-    ["W","W","G","G","G","G","G","G","G","G","G","G","G","W","W","W"],
-    ["W","W","G","G","V","G","V","W","W","G","V","V","G","G","V","W"],
-    ["G","G","G","G","G","G","G","W","W","G","G","W","W","W","G","G"],
-    ["G","G","G","G","G","G","G","V","G","G","W","W","W","W","G","G"],
-    ["G","W","W","V","G","G","G","G","G","G","W","W","G","W","G","G"],
-    ["G","W","W","W","G","G","G","W","W","W","G","W","W","G","G","G"],
-    ["G","V","W","W","G","W","G","V","W","W","G","G","G","G","G","G"],
-    ["G","G","G","G","G","V","G","W","W","V","G","G","G","G","G","V"],
-    ["W","W","G","G","G","G","G","G","G","G","G","W","W","W","W","W"],
-    ["V","W","G","G","G","G","G","V","G","G","G","W","W","W","W","W"],
-    ["G","G","G","G","G","G","V","G","G","G","G","V","W","W","W","W"]
+    ["G","G","G","S","S","S","S","S","S","S","S","S","G","G","G","G"],
+    ["G","G","S","S","S","S","S","S","S","S","S","S","S","G","G","G"],
+    ["G","S","S","S","G","G","G","G","V","S","S","G","S","S","G","G"],
+    ["G","S","S","S","G","G","G","V","G","S","S","G","S","S","V","G"],
+    ["G","S","S","S","S","S","S","S","S","S","V","G","S","G","G","G"],
+    ["G","S","S","G","S","S","G","S","S","V","G","S","S","G","G","G"],
+    ["V","S","S","G","S","S","V","S","S","G","G","S","S","G","G","G"],
+    ["G","S","S","V","S","S","G","G","S","S","S","S","S","S","V","S"],
+    ["G","S","S","G","S","S","G","G","G","V","G","G","G","G","G","S"],
+    ["G","S","G","G","S","S","S","S","G","G","V","G","G","V","G","S"],
+    ["G","G","S","S","S","S","S","S","S","S","S","S","S","G","S","S"],
+    ["G","G","G","V","G","G","G","G","V","S","S","S","S","S","S","S"]
   ],
   "blocks": {
     "starting_blocks": [
-      {"player": 1, "col": 0, "row": 3},
-      {"player": 2, "col": 0, "row": 4}
+      {"player": 1, "col": 1, "row": 2},
+      {"player": 2, "col": 2, "row": 2}
     ],
     "checkpoints": [
-      {"id": 1, "col": 3, "row": 0},
-      {"id": 2, "col": 9, "row": 3},
-      {"id": 3, "col": 14, "row": 8},
-      {"id": 4, "col":3, "row": 11},
-      {"id": 5, "col": 5, "row": 7}
-
+      {"id": 1, "col": 2, "row": 6},
+      {"id": 2, "col": 7, "row": 4},
+      {"id": 3, "col": 11, "row": 7},
+      {"id": 4, "col": 13, "row": 11},
+      {"id": 5, "col": 9, "row": 2}
     ],
-    "finish_line": {"col": 1, "row": 8},
-
+    
+    "finish_line": {"col": 6, "row": 4},
+    
     "item_blocks": [
-      {"col": 6, "row": 4},
-      {"col": 10, "row": 8},
-      {"col": 2, "row": 9},
-      {"col": 15, "row": 3}
+      {"col": 6, "row": 1},
+      {"col": 7, "row": 5},
+      {"col": 13, "row": 8},
+      {"col": 7, "row": 10},
+      {"col": 1, "row": 9}
     ]
   }
 }

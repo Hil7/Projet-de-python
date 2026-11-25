@@ -1,4 +1,6 @@
 import pygame
+import copy
+import random
 
 from constants import GameState, TILE_SIZE
 
@@ -22,6 +24,14 @@ class GameModel:
         self.state: str = GameState.MENU
 
         self.circuit: Optional[Circuit] = None
+        self.track_template: Optional[Circuit] = None
+
+        # Gestion du match : chaque manche correspond a un tour de piste.
+        self.round_number = 1
+        self.round_scores = {1: 0, 2: 0}
+        self.round_winner = None
+        self.match_winner = None
+        self.start_order = [1, 2]
 
         # Charge automatiquement les circuits JSON
         self.tracks = load_all_circuits()
@@ -80,130 +90,138 @@ class GameModel:
         }
 
     def change_track(self, direction: int) -> None:
+        """Deplacement horizontal dans la grille de selection."""
+        self.move_track(direction, 0)
+
+    def move_track(self, column_delta: int, row_delta: int) -> None:
+        """Deplace la selection dans une grille de cinq colonnes."""
         if not self.tracks:
             return
 
-        self.selected_track = (
-            self.selected_track + direction
-        ) % len(self.tracks)
+        columns = 5
+        row = self.selected_track // columns
+        column = self.selected_track % columns
+        row_count = (len(self.tracks) + columns - 1) // columns
+
+        row = max(0, min(row_count - 1, row + row_delta))
+        column = max(0, min(columns - 1, column + column_delta))
+        new_index = row * columns + column
+
+        if new_index >= len(self.tracks):
+            new_index = len(self.tracks) - 1
+
+        self.selected_track = new_index
 
     
     def load_circuit(self) -> None:
-        """
-        Charge le circuit correspondant au choix du joueur.
-        """
-
+        """Prepare un match et charge une copie neuve du circuit choisi."""
         if not self.tracks:
             print("Aucun circuit disponible.")
             return
 
         track_data = self.tracks[self.selected_track]
+        self.track_template = track_data["circuit"]
+        self.round_number = 1
+        self.round_scores = {1: 0, 2: 0}
+        self.round_winner = None
+        self.match_winner = None
+        self.start_order = [1, 2]
+        self._initialize_round()
 
-        self.circuit = track_data["circuit"]
+    def _initialize_round(self) -> None:
+        """Reinitialise integralement la piste et les voitures pour une manche."""
+        if self.track_template is None:
+            return
 
+        # Une copie neuve restaure checkpoints, boosts, blocs d'objets et decors
+        # qui ont pu etre consommes ou modifies pendant la manche precedente.
+        self.circuit = copy.deepcopy(self.track_template)
         self.race_coordinator = RaceCoordinator(
             checkpoints=self.circuit.checkpoints,
-            total_laps=track_data["laps"],
+            total_laps=1,
             player_ids=[1, 2]
         )
 
-        # Initialisation des positions de checkpoints AVANT
-        # la creation des voitures.
-        self.last_checkpoint_positions = {
-            1: None,
-            2: None
-        }
-
+        self.last_checkpoint_positions = {1: None, 2: None}
         self.last_checkpoint_position = None
-
-        # Creation des voitures et enregistrement de leurs
-        # positions initiales comme positions de reapparition.
-        self.spawn_car()
-
-        self.previous_tiles = {
-            1: None,
-            2: None
-        }
-
+        self.previous_tiles = {1: None, 2: None}
         self.previous_tile = None
         self.last_block_event = None
-
-        self.held_items = {
-            1: None,
-            2: None
-        }
-
+        self.held_items = {1: None, 2: None}
         self.held_item = None
         self.placed_items = []
+        self.player_messages = {1: "", 2: ""}
+        self.player_message_timers = {1: 0, 2: 0}
+        self.round_winner = None
 
-        self.player_messages = {
-            1: "",
-            2: ""
-        }
+        self.spawn_car(self.start_order)
 
-        self.player_message_timers = {
-            1: 0,
-            2: 0
-        }
-
-
-    def spawn_car(self) -> None:
-        """
-        Cree les deux voitures sur leurs blocs de depart.
-        """
-
+    def spawn_car(self, start_order=None) -> None:
+        """Cree les voitures. start_order indique quel depart revient a chaque joueur."""
         if self.circuit is None:
             return
 
-        starting_blocks = self.circuit.starting_blocks
+        if start_order is None:
+            start_order = [1, 2]
 
         start_positions = {}
-
         for player_id in [1, 2]:
+            block_id = start_order[player_id - 1]
             start_block = next(
-                (
-                    block for block in starting_blocks
-                    if block.player_id == player_id
-                ),
+                (block for block in self.circuit.starting_blocks
+                 if block.player_id == block_id),
                 None
             )
-
             if start_block is not None:
-                start_positions[player_id] = (
-                    start_block.col,
-                    start_block.row
-                )
+                start_positions[player_id] = (start_block.col, start_block.row)
             else:
-                start_positions[player_id] = (
-                    player_id,
-                    1
-                )
+                start_positions[player_id] = (player_id, 1)
 
         self.cars = [
-            Car(
-                start_col=start_positions[1][0],
-                start_row=start_positions[1][1],
-                typecar="cars/car_01.png"
-            ),
-            Car(
-                start_col=start_positions[2][0],
-                start_row=start_positions[2][1],
-                typecar="cars/car_02.png"
-            )
+            Car(start_col=start_positions[1][0], start_row=start_positions[1][1],
+                typecar="cars/car_01.png"),
+            Car(start_col=start_positions[2][0], start_row=start_positions[2][1],
+                typecar="cars/car_02.png")
         ]
-
         self.car = self.cars[0]
         self.opponent_car = self.cars[1]
 
         for player_id, car in enumerate(self.cars, start=1):
-            self.last_checkpoint_positions[player_id] = (
-                car.x,
-                car.y
-            )
+            self.last_checkpoint_positions[player_id] = (car.x, car.y)
+        self.last_checkpoint_position = self.last_checkpoint_positions[1]
 
-        self.last_checkpoint_position = (
-            self.last_checkpoint_positions[1]
-        )
+    def register_round_winner(self, player_id: int) -> None:
+        """Enregistre le vainqueur de la manche en cours une seule fois."""
+        if self.round_winner is not None or player_id not in self.round_scores:
+            return
+        self.round_winner = player_id
+        self.round_scores[player_id] += 1
+
+    def advance_after_round_result(self) -> None:
+        """Passe a la manche suivante ou termine le match apres l'affichage du resultat."""
+        if self.round_number == 1:
+            # Manche 2 : les joueurs echangent leurs emplacements de depart.
+            self.round_number = 2
+            self.start_order = [2, 1]
+            self._initialize_round()
+            self.state = GameState.RACING
+            return
+
+        if self.round_number == 2:
+            if self.round_scores[1] == self.round_scores[2]:
+                # Manche decisive : 50 % de conserver l'ordre initial, 50 % de l'inverser.
+                self.round_number = 3
+                self.start_order = random.choice(([1, 2], [2, 1]))
+                self._initialize_round()
+                self.state = GameState.RACING
+                return
+
+        # Apres la manche 2 (si pas d'egalite) ou la manche 3.
+        if self.round_scores[1] > self.round_scores[2]:
+            self.match_winner = 1
+        else:
+            self.match_winner = 2
+        self.state = GameState.FINISHED
 
     def respawn_car(self, player_id: int) -> None:
         """Replace la voiture a un endroit praticable, sans relancer la course."""
@@ -415,42 +433,84 @@ class GameModel:
         return self.cars
 
     def update_placed_items(self) -> None:
+        """Met a jour les objets poses et gere leurs collisions."""
 
         cars = self.get_cars()
 
         for placed_item in self.placed_items[:]:
+            # Le delai de securite evite au proprietaire de toucher
+            # instantanement sa propre banane ou sa propre bombe.
+            if placed_item.safe_timer > 0:
+                placed_item.safe_timer -= 1
 
-            if placed_item.item_type == "banane":
+            if placed_item.item_type == "explosion":
+                placed_item.timer -= 1
+                if placed_item.timer <= 0:
+                    self.placed_items.remove(placed_item)
 
-                for car in cars:
-                    distance = hypot(
-                        car.x - placed_item.x,
-                        car.y - placed_item.y
-                    )
+            elif placed_item.item_type == "carapace_bleue":
+                # La carapace se dirige vers la voiture adverse.
+                target_id = placed_item.target_player_id
+                if target_id is None or target_id < 1 or target_id > len(cars):
+                    self.placed_items.remove(placed_item)
+                    continue
 
-                    if distance < 25:
-                        car.apply_slow(120)
+                target_car = cars[target_id - 1]
+                dx = target_car.x - placed_item.x
+                dy = target_car.y - placed_item.y
+                distance = hypot(dx, dy)
+
+                if distance <= 25:
+                    if target_car.apply_stop(90):
+                        self.show_player_message(target_id, "Carapace bleue ! Immobilise !")
+                    else:
+                        self.show_player_message(target_id, "Carapace evitee grace a l'etoile !")
+                    self.placed_items.remove(placed_item)
+                elif distance > 0:
+                    shell_speed = 5.0
+                    placed_item.x += (dx / distance) * shell_speed
+                    placed_item.y += (dy / distance) * shell_speed
+
+            elif placed_item.item_type == "banane":
+                for player_id, car in enumerate(cars, start=1):
+                    if placed_item.safe_timer > 0 and player_id == placed_item.owner_id:
+                        continue
+
+                    distance = hypot(car.x - placed_item.x, car.y - placed_item.y)
+
+                    if distance < 27:
+                        if car.apply_slow(120):
+                            self.show_player_message(player_id, "Touche par une banane !")
+                        else:
+                            self.show_player_message(player_id, "Banane evitee (etoile) !")
+
                         self.placed_items.remove(placed_item)
-                        print("Une voiture a glisse sur une banane !")
                         break
 
             elif placed_item.item_type == "bombe":
-
                 if placed_item.timer > 0:
                     placed_item.timer -= 1
 
                 if placed_item.timer <= 0:
-
-                    for car in cars:
-                        distance = hypot(
-                            car.x - placed_item.x,
-                            car.y - placed_item.y
-                        )
+                    for player_id, car in enumerate(cars, start=1):
+                        distance = hypot(car.x - placed_item.x, car.y - placed_item.y)
 
                         if distance <= placed_item.radius:
-                            car.apply_stop(90)
+                            if car.apply_stop(90):
+                                self.show_player_message(player_id, "BOUM ! Voiture immobilisee !")
+                            else:
+                                self.show_player_message(player_id, "Explosion evitee (etoile) !")
 
                     self.placed_items.remove(placed_item)
+                    self.placed_items.append(
+                        PlacedItem(
+                            item_type="explosion",
+                            x=placed_item.x,
+                            y=placed_item.y,
+                            timer=18,
+                            radius=placed_item.radius
+                        )
+                    )
                     print("Explosion !")
 
     def update(self) -> None:

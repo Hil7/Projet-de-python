@@ -1,45 +1,44 @@
 {
-  "name": "Forest Map",
-  "level": 19,
+  "name": "Lava Run",
+  "level": 13,
   "difficulty": "Intermediate",
   "laps": 2,
-  "void_color": [5, 42, 30],
-  "background": "fond_png/forest map.png",
+  "void_color": [12, 18, 24],
+  "background": "fond_png/lava map.png",
   "grid": [
-    ["G","G","G","S","S","S","S","S","S","S","S","S","G","G","G","G"],
-    ["G","G","S","S","S","S","S","S","S","S","S","S","S","G","G","G"],
-    ["G","S","S","S","G","G","G","G","V","S","S","G","S","S","G","G"],
-    ["G","S","S","S","G","G","G","V","G","S","S","G","S","S","V","G"],
-    ["G","S","S","S","S","S","S","S","S","S","V","G","S","G","G","G"],
-    ["G","S","S","G","S","S","G","S","S","V","G","S","S","G","G","G"],
-    ["V","S","S","G","S","S","V","S","S","G","G","S","S","G","G","G"],
-    ["G","S","S","V","S","S","G","G","S","S","S","S","S","S","V","S"],
-    ["G","S","S","G","S","S","G","G","G","V","G","G","G","G","G","S"],
-    ["G","S","G","G","S","S","S","S","G","G","V","G","G","V","G","S"],
-    ["G","G","S","S","S","S","S","S","S","S","S","S","S","G","S","S"],
-    ["G","G","G","V","G","G","G","G","V","S","S","S","S","S","S","S"]
+    ["K","K","V","K","K","K","K","K","K","K","K","K","V","K","K","K"],
+    ["K","V","R","R","K","V","K","K","K","K","K","K","K","K","K","K"],
+    ["K","R","R","R","R","K","K","K","K","V","R","R","R","K","K","K"],
+    ["K","R","K","K","R","K","K","K","R","R","R","R","R","V","K","K"],
+    ["V","R","R","R","R","R","R","K","R","R","K","K","R","K","K","K"],
+    ["K","R","R","R","R","V","R","R","R","V","K","K","R","R","R","V"],
+    ["K","R","R","V","K","K","R","R","K","K","K","K","K","K","R","R"],
+    ["V","R","R","R","R","V","K","R","R","R","R","V","K","K","K","R"],
+    ["K","K","R","R","R","R","K","K","K","R","R","R","R","R","R","R"],
+    ["K","V","K","V","R","R","K","K","K","K","K","K","R","R","R","K"],
+    ["K","K","K","K","R","R","R","R","R","R","R","R","R","R","K","K"],
+    ["V","K","V","K","V","R","R","R","R","R","R","R","R","V","K","V"]
   ],
   "blocks": {
     "starting_blocks": [
-      {"player": 1, "col": 1, "row": 2},
-      {"player": 2, "col": 2, "row": 2}
+      {"player": 1, "col": 10, "row": 11},
+      {"player": 2, "col": 10, "row": 10}
     ],
     "checkpoints": [
-      {"id": 1, "col": 2, "row": 6},
-      {"id": 2, "col": 7, "row": 4},
-      {"id": 3, "col": 11, "row": 7},
-      {"id": 4, "col": 13, "row": 11},
-      {"id": 5, "col": 9, "row": 2}
+      {"id": 1, "col": 14, "row": 4},
+      {"id": 2, "col": 1, "row": 2},
+      {"id": 3, "col": 8, "row": 0},
+      {"id": 4, "col": 4, "row": 10},
+      {"id": 5, "col": 8, "row": 7}
     ],
-    
-    "finish_line": {"col": 6, "row": 4},
-    
+    "finish_line": {"col": 0, "row": 9},
     "item_blocks": [
-      {"col": 6, "row": 1},
-      {"col": 7, "row": 5},
-      {"col": 13, "row": 8},
-      {"col": 7, "row": 10},
-      {"col": 1, "row": 9}
+      {"col": 15, "row": 7},
+      {"col": 3, "row": 4},
+      {"col": 2, "row": 10},
+      {"col": 11, "row": 9},
+      {"col": 9, "row":3}
+      
     ]
   }
 }
