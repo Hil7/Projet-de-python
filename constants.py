@@ -16,6 +16,7 @@ CAR_HEIGHT = 50
 class GameState:
     MENU = "menu"
     TRACK_SELECTION = "track_selection"
+    COUNTDOWN = "countdown"
     RACING = "racing"
     ROUND_RESULT = "round_result"
     FINISHED = "finished"

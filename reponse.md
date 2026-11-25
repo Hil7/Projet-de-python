@@ -211,10 +211,6 @@ Il faut également gérer les limites de la sélection pour éviter de sélectio
 Lorsque le joueur appuie sur Entrée dans l'écran de sélection, le programme devra charger le circuit correspondant à `selected_track`, puis passer à l'état `RACING`.
 
 
-<img width="1536" height="1024" alt="French State Machine Diagrams for Game Menus" src="https://github.com/user-attachments/assets/dc0fb5ab-be08-4669-aa6e-02a9ce634956" />
-
-
----
 
 # Exercice 4 : Concevoir les classes de votre programme
 
@@ -224,21 +220,3 @@ Lorsque le joueur appuie sur Entrée dans l'écran de sélection, le programme d
 - **Agrégation :** représente une relation plus faible. Un objet regroupe ou utilise d'autres objets qui peuvent exister indépendamment.
 - **Association :** représente simplement une relation entre deux classes.
 
-## 2. Tableau des relations (existant et futur)
-
-| Classe 1 | Relation | Classe 2 | Explication |
-|---|---|---|---|
-| `Circuit` | Composition | `RoadTile` | Un circuit est composé de plusieurs cases (`RoadTile`) organisées dans une grille. |
-| `GameModel` | Agrégation | `Circuit` | Le modèle contient une référence vers le circuit actuellement chargé. |
-| `GameModel` | Agrégation | `Car` | Le modèle contient une référence vers la voiture utilisée pendant la course. |
-| `GameController` | Association | `GameModel` | Le contrôleur communique avec le modèle pour gérer les données et les états du jeu. |
-| `GameController` | Association | `GameView` | Le contrôleur demande à la vue de dessiner l'écran. |
-| `GameController` | Association | `InputHandler` | Le contrôleur utilise le gestionnaire d'entrées pour récupérer les commandes du joueur. |
-| `GameView` | Association | `GameModel` | La vue lit les données du modèle pour afficher le menu, la sélection du circuit et la course. |
-| `Car` | Héritage | `Vehicle` | La classe `Car` hérite des attributs et méthodes communs aux véhicules. |
-| `RoadTile` | Héritage | `TrackElement` | La classe `RoadTile` hérite des caractéristiques communes aux éléments du circuit. |
-| `AICar` | Héritage | `Vehicle` | Une future classe `AICar` pourra représenter une voiture contrôlée par l'intelligence artificielle. |
-| `Checkpoint` | Héritage | `TrackElement` | Une future classe `Checkpoint` pourra représenter un point de passage du circuit. |
-| `FinishLine` | Héritage | `TrackElement` | Une future classe `FinishLine` pourra représenter la ligne d'arrivée. |
-
-**Remarque :** `Vehicle` et `TrackElement` sont des classes abstraites proposées. `AICar`, `Checkpoint` et `FinishLine` sont des extensions possibles qui ne sont pas encore implémentées.

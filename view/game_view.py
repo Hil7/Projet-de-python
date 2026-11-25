@@ -91,6 +91,10 @@ class GameView:
         elif model.state == GameState.TRACK_SELECTION:
             self._draw_track_selection(model)
 
+        elif model.state == GameState.COUNTDOWN:
+            self._draw_racing(model)
+            self._draw_countdown(model)
+        
         elif model.state == GameState.RACING:
             self._draw_racing(model)
 
@@ -99,8 +103,8 @@ class GameView:
 
         elif model.state == GameState.FINISHED:
             self._draw_final_result(model)
-
         pygame.display.flip()
+
 
     def _draw_menu(self, model: GameModel) -> None:
         """
@@ -209,9 +213,6 @@ class GameView:
         # Affichage des effets actifs des deux voitures
         self._draw_active_effects(model)
 
-        # Ecran de victoire au premier joueur ayant termine tous ses tours
-        if model.race_coordinator is not None and model.race_coordinator.winner is not None:
-            self._draw_winner(model.race_coordinator.winner)
 
     def _draw_collision_debug(self, model: GameModel) -> None:
         """Dessine les hitboxes : rouge pour les obstacles, vert pour les voitures."""
@@ -256,6 +257,7 @@ class GameView:
                 x += offsets_x.get(decor.col, 0)
 
             self.screen.blit(self.decor_images[image_path], (x, y))
+
 
     def _draw_starting_blocks(self, model: GameModel) -> None:
         """Affiche les positions de depart des joueurs."""
@@ -510,22 +512,104 @@ class GameView:
                 # pour éviter de cacher le circuit.
 
 
-    def _draw_winner(self, player_id: int) -> None:
-        """Affiche un panneau central de victoire."""
-        overlay = pygame.Surface((WINDOW_WIDTH, self.screen.get_height()), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 190))
+    
+    def _draw_winner(self, model: GameModel, player_id: int) -> None:
+        """Affiche l'écran complet de victoire."""
+
+        # Fond sombre transparent
+        overlay = pygame.Surface(
+            (WINDOW_WIDTH, self.screen.get_height()),
+            pygame.SRCALPHA
+        )
+        overlay.fill((0, 0, 0, 210))
         self.screen.blit(overlay, (0, 0))
 
-        panel = pygame.Rect(WINDOW_WIDTH // 2 - 280, 250, 560, 220)
-        pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=18)
-        pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 5, border_radius=18)
+        # Panneau central
+        panel = pygame.Rect(
+            WINDOW_WIDTH // 2 - 280,
+            180,
+            560,
+            370
+        )
 
-        title = pygame.font.SysFont("Arial", 64, bold=True).render("VICTOIRE !", True, COLOR_ACCENT)
-        player = pygame.font.SysFont("Arial", 48, bold=True).render(f"JOUEUR {player_id}", True, (255, 255, 255))
-        subtitle = self.font.render(" remporte la course !", True, COLOR_TEXT)
-        self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 315)))
-        self.screen.blit(player, player.get_rect(center=(WINDOW_WIDTH // 2, 385)))
-        self.screen.blit(subtitle, subtitle.get_rect(center=(WINDOW_WIDTH // 2, 435)))
+        pygame.draw.rect(
+            self.screen, (25, 35, 55),
+            panel, border_radius=18
+        )
+        pygame.draw.rect(
+            self.screen, COLOR_ACCENT,
+            panel, 4, border_radius=18
+        )
+
+        # Titre
+        title = pygame.font.SysFont(
+            "Arial", 58, bold=True
+        ).render("VICTOIRE !", True, COLOR_ACCENT)
+
+        self.screen.blit(
+            title,
+            title.get_rect(center=(WINDOW_WIDTH // 2, 235))
+        )
+
+        # Nom du gagnant
+        player = pygame.font.SysFont(
+            "Arial", 42, bold=True
+        ).render(f"JOUEUR {player_id}", True, (255, 255, 255))
+
+        self.screen.blit(
+            player,
+            player.get_rect(center=(WINDOW_WIDTH // 2, 305))
+        )
+
+        # Temps de la course
+        minutes = int(model.race_duration // 60)
+        seconds = model.race_duration % 60
+
+        time_text = self.font.render(
+            f"Temps : {minutes:02d}:{seconds:05.2f}",
+            True, COLOR_TEXT
+        )
+
+        self.screen.blit(
+            time_text,
+            time_text.get_rect(center=(WINDOW_WIDTH // 2, 370))
+        )
+
+        # Nombre de tours
+        laps = model.race_coordinator.get_laps(player_id)
+        total_laps = model.race_coordinator.total_laps
+
+        lap_text = self.font.render(
+            f"Tours : {laps}/{total_laps}",
+            True, COLOR_TEXT
+        )
+
+        self.screen.blit(
+            lap_text,
+            lap_text.get_rect(center=(WINDOW_WIDTH // 2, 415))
+        )
+
+        # Instructions
+        replay = self.small_font.render(
+            "ENTREE : rejouer",
+            True, COLOR_ACCENT
+        )
+
+        menu = self.small_font.render(
+            "ECHAP : retour au menu",
+            True, COLOR_TEXT
+        )
+
+        self.screen.blit(
+            replay,
+            replay.get_rect(center=(WINDOW_WIDTH // 2, 480))
+        )
+
+        self.screen.blit(
+            menu,
+            menu.get_rect(center=(WINDOW_WIDTH // 2, 515))
+        )
+
 
     def _draw_track_selection(self, model: GameModel) -> None:
         """Affiche les circuits dans une grille de cinq colonnes et quatre rangees."""
@@ -632,7 +716,7 @@ class GameView:
         title = pygame.font.SysFont("Arial", 58, bold=True).render("VICTOIRE FINALE !", True, COLOR_ACCENT)
         winner = pygame.font.SysFont("Arial", 54, bold=True).render(f"JOUEUR {model.match_winner}", True, COLOR_TEXT)
         score = self.font.render(f"Score final : {model.round_scores[1]} - {model.round_scores[2]}", True, COLOR_TEXT)
-        instruction = self.small_font.render("Entree ou Echap : revenir au menu", True, COLOR_ACCENT)
+        instruction = self.small_font.render("Entree : rejouer | Echap : retour au menu", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 300)))
         self.screen.blit(winner, winner.get_rect(center=(WINDOW_WIDTH // 2, 390)))
         self.screen.blit(score, score.get_rect(center=(WINDOW_WIDTH // 2, 455)))
@@ -681,3 +765,40 @@ class GameView:
                 pygame.draw.rect(self.screen, (40, 200, 100), pygame.Rect(x + 55, y + 47, int(110 * ratio), 7))
 
                 y += 75
+
+    def _draw_countdown(self, model: GameModel) -> None:
+        """Affiche le compte à rebours avant le début de la course."""
+
+        elapsed = pygame.time.get_ticks() - model.countdown_start
+
+        if elapsed < 1000:
+            message = "3"
+        elif elapsed < 2000:
+            message = "2"
+        elif elapsed < 3000:
+            message = "1"
+        elif elapsed < 4000:
+            message = "GO !"
+        else:
+            return
+
+        # Fond légèrement transparent
+        overlay = pygame.Surface(
+            (WINDOW_WIDTH, self.screen.get_height()),
+            pygame.SRCALPHA
+        )
+        overlay.fill((0, 0, 0, 100))
+        self.screen.blit(overlay, (0, 0))
+
+        # Texte central
+        font = pygame.font.SysFont("Arial", 110, bold=True)
+        text = font.render(message, True, COLOR_ACCENT)
+
+        rect = text.get_rect(
+            center=(
+                WINDOW_WIDTH // 2,
+                self.screen.get_height() // 2
+            )
+        )
+
+        self.screen.blit(text, rect)

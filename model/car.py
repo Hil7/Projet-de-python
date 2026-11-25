@@ -43,6 +43,7 @@ class Car:
         # Type ou chemin de l'image de la voiture
         self.typecar = typecar
         self.sprite = self.build_sprite()
+        self.star_duration = 0
 
     def accelerate(self) -> None:
         """
@@ -88,7 +89,9 @@ class Car:
             -2.0
         )
 
+    
     def turn_left(self) -> None:
+<<<<<<< HEAD
         """
         Fait tourner la voiture vers la gauche.
         """
@@ -101,6 +104,15 @@ class Car:
         """
 
         self.angle += 3.0
+=======
+        if self.speed != 0:
+            self.angle -= 2.0
+
+    def turn_right(self) -> None:
+        if self.speed != 0:
+            self.angle += 2.0
+
+>>>>>>> origin/partie-3-Vanessa
 
     def update_position(self) -> None:
         """

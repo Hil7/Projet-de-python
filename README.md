@@ -15,6 +15,28 @@ Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré d
 - **Tiled** : pour créer les différentes cartes de **16 × 12** tuiles (`Tile Size = 64`).
 - **XnConvert** : pour redimensionner en **64 × 64** les groupes d'images de décors de tailles différentes.
 
+## Tâches Hillary
+
+- Création et gestion des circuits et terrains
+- Gestion des checkpoints et blocs spéciaux
+- Création et gestion des obstacles
+- Gestion des collisions avec les voitures et les obstacles
+- Gestion des objets et de leurs effets
+- Participation à l'interface, au contrôleur et aux tests
+- Participation à l'intégration et à la documentation du projet
+
+## Tâches Janna
+
+## Tâches Vanessa
+
+- Dessiner les automates
+- Gestion des commandes du deuxième joueur
+- Faire en sorte que les voiture ne se roule pas dessus
+- Faire le décompte au début d'une course (3,2,1,GO)
+- Gestion du chronométrage
+- Afficher le vainqueur et le temps réalisé
+- Pouvoir revenir sur le menu ou relancer une partie lorsqu'une partie est terminée
+
 
 ## Architecture : MVC
 
@@ -42,7 +64,7 @@ R : débloquer                                                       Backspace :
 - **Validation d'un tour** : le joueur doit franchir tous les checkpoints (drapeaux jaunes) **dans l'ordre**, puis passer la **case** d'arrivée.
 - **Enchaînement des manches** : dès qu'un joueur termine un tour, la manche s'arrête, le gagnant du tour s'affiche à l'écran, puis la course se réinitialise pour le tour suivant.
 - **Nombre de tours et départage** : chaque circuit se joue en **2 tours**, avec inversion des positions de départ au 2e tour pour garantir l'équité. En cas d'égalité (**1 point chacun**), un **3e tour** est lancé avec des positions de départ choisies aléatoirement entre les deux emplacements.
-
+- **Appuie sur Entrée** : après les 2 ou 3 tours si vous souhaitez rejouer ce map appuyer sur **entrée** ou sinon **échap** pour revenir à l'accueil.
 
 ## Création et configuration des circuits
 
@@ -196,47 +218,4 @@ L'IA a été utilisée pour :
 - RANGASAMY Hillary (21306565)
 - BEKARI Janna (21305747)
 - WANG Vanessa (21301753)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## Deroulement du jeu
-
-On utilise Enter pour acceder au liste des differents terrains disponible.
-
-Les fleches pour choisir le terrain et cliquer sur enter pour acceder au map.
-
-Chaque joueur a ses propres touche specifique pour jouer:
-
-
-
-Chaque map a droit a 2 tours, pour le deuxieme les deux voitures changent de positions de depart pour etre equitable. Si les 2 ont 1 points, un troisime tours est generer est la position des voiture est choisit aleatoire entre les 2 points de depart.
-
-Pour completer un tour, le jouer doit rouler sur tout les cases checkpoints(les drapeaux jaune) **en ordre** puis se diriger vers la case du drapeau fin.
-
-Des qu'un voiture a completer tout ca, le tour s'arrete est lecran affiche le joueur qui a remporter le tour avant de se reinitialiser pour le deuxieme tour comme prevue.
-
-
-## Utilisation de IA
-
-1. Pour comprendre les etapes a realiser pour faire le jeu
-2. Pour les codes redondant, specialement pour le dictionaire de decor_map. Tous les codes recus de l'IA ont ete revus est teste pour s'assurer que ca fonctionaient correctement.
-3. Pour debugger.
-
-## Contributrices
-- RANGASAMY Hillary 21306565
-- BEKARI Janna 21305747
-- WANG Vanessa 21301753
 

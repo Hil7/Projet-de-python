@@ -43,6 +43,8 @@ class GameModel:
 
         self.car: Optional[Car] = None
         self.opponent_car: Optional[Car] = None
+        self.race_start_time = 0
+        self.race_duration = 0
 
         # Detection des cases
         self.previous_tiles = {
@@ -141,10 +143,22 @@ class GameModel:
             total_laps=1,
             player_ids=[1, 2]
         )
+<<<<<<< HEAD
 
         self.last_checkpoint_positions = {1: None, 2: None}
         self.last_checkpoint_position = None
         self.previous_tiles = {1: None, 2: None}
+=======
+        self.race_start_time = 0
+        self.race_duration = 0
+        self.spawn_car()
+        self.etait_sur_arrivee = {1: False, 2: False}
+        self.previous_tiles = {
+            1: None,
+            2: None
+        }
+
+>>>>>>> origin/partie-3-Vanessa
         self.previous_tile = None
         self.last_block_event = None
         self.held_items = {1: None, 2: None}
@@ -540,9 +554,33 @@ class GameModel:
             if self.race_coordinator.winner is not None:
                 break
 
+<<<<<<< HEAD
             # Le deplacement est valide uniquement si aucune hitbox d'obstacle
             # ne chevauche celle de la voiture.
             self.collision_manager.move_car(car, self.circuit)
+=======
+            # Sauvegarder l'ancienne position
+            old_x = car.x
+            old_y = car.y
+
+            # Déplacer la voiture
+            car.update_position()
+>>>>>>> origin/partie-3-Vanessa
+
+            # Vérifier la collision avec l'autre voiture
+            other_car = self.cars[1] if player_id == 1 else self.cars[0]
+
+            car_rect = car.get_rotated_sprite()[1].inflate(-10, -10)
+            other_rect = other_car.get_rotated_sprite()[1].inflate(-10, -10)
+
+            if car_rect.colliderect(other_rect):
+                # Annuler le déplacement
+                car.x = old_x
+                car.y = old_y
+
+                # Ralentir les deux voitures
+                car.speed = 0
+                other_car.speed = 0
 
             self.check_void(player_id)
 
