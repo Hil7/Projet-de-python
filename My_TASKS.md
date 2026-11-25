@@ -24,6 +24,8 @@
 - [ ] Tests des circuits, blocs, obstacles et interactions.
 
 ## Documentation et intégration
+- [ok] Dessiner l'automate de départ et avec la selection du circuite et du retour au menu
+- [ok] Dessiner l'automate final de notre projet
 - [ok] Participation à la classe RaceCoordinator.
 - [ok] Docstrings et commentaires.
 - [ok] Tests et intégration avec les autres parties du projet.

@@ -213,7 +213,6 @@ Lorsque le joueur appuie sur Entrée dans l'écran de sélection, le programme d
 
 <img width="1536" height="1024" alt="French State Machine Diagrams for Game Menus" src="https://github.com/user-attachments/assets/dc0fb5ab-be08-4669-aa6e-02a9ce634956" />
 
-
 ---
 
 # Exercice 4 : Concevoir les classes de votre programme
