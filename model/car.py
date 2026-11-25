@@ -9,7 +9,10 @@ from constants import (
     TILE_SIZE,
     CAR_FREINAGE,
     WINDOW_WIDTH,
-    WINDOW_HEIGHT
+    WINDOW_HEIGHT,
+    DRIFT_GRIP_FACTOR,
+    DRIFT_MIN_SPEED,
+    DRIFT_STEER_BOOST
 )
 from model.car_spec import CarSpec
 
@@ -40,6 +43,15 @@ class Car:
 
         # Orientation de la voiture
         self.angle: float = 0.0
+
+        # --- Drift ---
+        # self.speed        : vitesse LONGITUDINALE (dans l'axe du capot)
+        # self.lateral_speed: vitesse LATERALE (perpendiculaire au capot,
+        #                     > 0 = la voiture glisse vers sa droite)
+        # Le vecteur vitesse reel = speed * avant + lateral_speed * droite.
+        self.lateral_speed: float = 0.0
+        self._drift_input: bool = False  # le joueur tire le frein a main
+        self.drifting: bool = False      # la voiture derape reellement
 
         # Caracteristiques du modele choisi (acceleration, maniabilite...)
         self.spec = spec
@@ -97,7 +109,7 @@ class Car:
         """
 
         if self.speed != 0:
-            self.angle -= self.spec.handling
+            self._steer(-self.spec.handling)
 
     def turn_right(self) -> None:
         """
@@ -105,24 +117,85 @@ class Car:
         """
 
         if self.speed != 0:
-            self.angle += self.spec.handling
+            self._steer(self.spec.handling)
 
-    def update_position(self) -> None:
+    def _steer(self, delta_deg: float) -> None:
+        """
+        Tourne le capot de delta_deg degres (> 0 = vers la droite).
+
+        Idee cle du drift : braquer change l'ORIENTATION de la voiture,
+        mais pas la direction dans laquelle elle se deplace (inertie).
+        Vu depuis la voiture, le vecteur vitesse tourne donc de -delta :
+        une partie de la vitesse "avant" se transforme en vitesse laterale.
+        C'est une simple rotation 2D du couple (speed, lateral_speed).
+        """
+
+        if self.drifting:
+            delta_deg *= DRIFT_STEER_BOOST
+
+        d = math.radians(delta_deg)
+        v_f, v_r = self.speed, self.lateral_speed
+
+        self.speed = v_f * math.cos(d) + v_r * math.sin(d)
+        self.lateral_speed = -v_f * math.sin(d) + v_r * math.cos(d)
+        self.angle += delta_deg
+
+    def drift(self) -> None:
+        """
+        Frein a main : demande a la voiture de deraper pendant cette frame.
+        L'effet est applique dans update_position().
+        """
+
+        self._drift_input = True
+
+    def slip_angle(self) -> float:
+        """
+        Angle de derapage en degres : ecart entre la direction du capot
+        et la direction reelle du deplacement (0 = la voiture roule droit).
+        """
+
+        if self.speed == 0 and self.lateral_speed == 0:
+            return 0.0
+
+        return math.degrees(math.atan2(self.lateral_speed, abs(self.speed)))
+
+    def update_position(self, grip: float = 1.0) -> None:
         """
         Met a jour la position de la voiture en fonction
-        de sa vitesse et de son angle.
+        de sa vitesse, de son angle et de l'adherence du terrain.
+
+        grip : adherence du terrain sous la voiture
+               (0 = aucune adherence comme la glace, 1 = adherence parfaite).
         """
 
-        # Frottements de l'air (aerodynamisme du modele)
+        # Etat de drift pour cette frame (il faut aller assez vite)
+        self.drifting = self._drift_input and self.speed > DRIFT_MIN_SPEED
+        self._drift_input = False
+
+        # Frottements de l'air (aerodynamisme du modele), dans toutes les directions
         self.speed *= 1.0 - self.spec.drag
+        self.lateral_speed *= 1.0 - self.spec.drag
+
+        # Adherence laterale : les pneus "annulent" une fraction de la vitesse
+        # laterale a chaque frame. Forte adherence -> la voiture suit son capot.
+        # Faible adherence (glace, frein a main) -> elle glisse.
+        lateral_grip = max(0.0, min(1.0, grip))
+        if self.drifting:
+            lateral_grip *= DRIFT_GRIP_FACTOR
+        self.lateral_speed *= 1.0 - lateral_grip
 
         if abs(self.speed) < 0.01:
             self.speed = 0.0
 
+        if abs(self.lateral_speed) < 0.01:
+            self.lateral_speed = 0.0
+
+        # Repere de la voiture (ecran : y vers le bas) :
+        #   avant = (sin a, -cos a)     droite = (cos a, sin a)
         rad = math.radians(self.angle)
 
-        self.x += self.speed * math.sin(rad)
-        self.y -= self.speed * math.cos(rad)
+        self.x += self.speed * math.sin(rad) + self.lateral_speed * math.cos(rad)
+        self.y += -self.speed * math.cos(rad) + self.lateral_speed * math.sin(rad)
 
         # Eviter que la voiture sorte completement de l'ecran
         margin = max(CAR_WIDTH, CAR_HEIGHT) // 2
@@ -207,6 +280,7 @@ class Car:
             return
 
         self.speed *= 0.5
+        self.lateral_speed *= 0.5
         self.slow_timer = duration
 
     def apply_stop(self, duration):
@@ -218,6 +292,7 @@ class Car:
             return
 
         self.speed = 0.0
+        self.lateral_speed = 0.0
         self.stopped_timer = duration
 
     def update_effects(self):
@@ -238,6 +313,7 @@ class Car:
 
             if self.stopped_timer > 0:
                 self.speed = 0.0
+                self.lateral_speed = 0.0
 
         # Mise a jour de l'invulnerabilite
         if self.invulnerable_timer > 0:

@@ -190,6 +190,10 @@ class GameController:
         elif player_input.get("reculer", False):
             car.reculer()
 
+        # Le frein a main doit etre pris en compte avant le braquage
+        if player_input.get("drift", False):
+            car.drift()
+
         if player_input.get("turn_left", False):
             car.turn_left()
 

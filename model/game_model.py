@@ -221,6 +221,7 @@ class GameModel:
 
         car.x, car.y = position
         car.speed = 0.0
+        car.lateral_speed = 0.0
 
     def show_player_message(
         self,
@@ -410,7 +411,9 @@ class GameModel:
             if self.race_coordinator.winner is not None:
                 break
 
-            car.update_position()
+            # L'adherence depend du terrain sous la voiture
+            terrain = self.circuit.get_terrain_at_pixel(car.x, car.y)
+            car.update_position(grip=terrain.grip)
 
             self.check_void(player_id)
 
