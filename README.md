@@ -22,6 +22,24 @@
 
 
 ## Utilisation
+- Explication d'utilisation de github sur VSCode 
+ 
+
+
+
+
+## Tâches Hillary
+
+## Tâches Janna
+
+## Tâches Vanessa
+- Dessiner les automates
+- Gestion des commandes du deuxième joueur
+- Faire en sorte que les voiture ne se roule pas dessus
+- Faire le décompte au début d'une course (3,2,1,GO)
+- Gestion du chronométrage
+- Afficher le vainqueur et le temps réalisé
+- Pouvoir revenir sur le menu ou relancer une partie lorsqu'une partie est terminée
 
 
 
