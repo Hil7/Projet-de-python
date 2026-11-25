@@ -31,7 +31,7 @@ class GameController:
         self.model = GameModel()
         self.view = GameView(self.screen)
         self.input_handler = InputHandler()
-
+        self.model.countdown_start = 0
         self.running = True
 
     def run(self) -> None:
@@ -77,8 +77,16 @@ class GameController:
             self.handle_racing_key(key)
 
         elif state == GameState.FINISHED:
-            if key == pygame.K_ESCAPE:
+            if key == pygame.K_RETURN:
+                self.model.load_circuit()
+                self.model.state = GameState.COUNTDOWN
+                self.model.countdown_start = pygame.time.get_ticks()
+
+            elif key == pygame.K_ESCAPE:
                 self.model.state = GameState.MENU
+                
+        elif state == GameState.COUNTDOWN:
+            pass
 
     def handle_menu_key(self, key: int) -> None:
 
@@ -98,7 +106,8 @@ class GameController:
 
         elif key == pygame.K_RETURN:
             self.model.load_circuit()
-            self.model.state = GameState.RACING
+            self.model.state = GameState.COUNTDOWN
+            self.model.countdown_start = pygame.time.get_ticks()
 
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
@@ -118,15 +127,17 @@ class GameController:
             self.model.use_item(2)
 
     def update(self) -> None:
-<<<<<<< HEAD
         """
         Met a jour les voitures et le jeu pendant la course.
         """
-=======
-        if self.model.race_coordinator.winner is not None:
-            self.model.state = GameState.FINISHED
+
+        if self.model.state == GameState.COUNTDOWN:
+            elapsed = pygame.time.get_ticks() - self.model.countdown_start
+
+            if elapsed >= 4000:
+                self.model.state = GameState.RACING
+                self.model.race_start_time = pygame.time.get_ticks()
             return
->>>>>>> fe637e67b6d179fd356ab5971d5cee534187f1a8
 
         if self.model.state != GameState.RACING:
             return
@@ -134,6 +145,10 @@ class GameController:
         coordinator = self.model.race_coordinator
 
         if coordinator is not None and coordinator.winner is not None:
+            self.model.race_duration = (
+                pygame.time.get_ticks() - self.model.race_start_time
+            ) / 1000
+
             self.model.state = GameState.FINISHED
             return
 
@@ -154,27 +169,32 @@ class GameController:
             self.model.race_coordinator is not None
             and self.model.race_coordinator.winner is not None
         ):
+            self.model.race_duration = (
+                pygame.time.get_ticks() - self.model.race_start_time
+            ) / 1000
+
             self.model.state = GameState.FINISHED
 
+    
+    
+    
     def apply_input(self, car, player_input) -> None:
-        """
-        Applique les commandes du joueur a sa voiture.
-        """
 
         if player_input.get("freinage", False):
             car.freinage()
-
-        elif player_input.get("accelerate", False):
-            car.accelerate()
-
         elif player_input.get("reculer", False):
             car.reculer()
+        elif player_input.get("accelerate", False):
+            car.accelerate()
 
         if player_input.get("turn_left", False):
             car.turn_left()
 
         if player_input.get("turn_right", False):
             car.turn_right()
+
+
+
 
     def render(self) -> None:
         """
