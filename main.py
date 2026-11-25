@@ -1,6 +1,9 @@
+
 import pygame
 from controller.game_controller import GameController
 
+# Ne contient pas directement la logique du jeu.
+# Il delegue cette responsabilite au controleur.
 
 def main():
     pygame.init()
@@ -8,6 +11,7 @@ def main():
 
     controller = GameController()
     controller.run()
+
     pygame.quit()
 
 

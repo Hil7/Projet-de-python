@@ -1,3 +1,4 @@
+
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 768
 FPS = 60
@@ -16,12 +17,9 @@ class GameState:
     MENU = "menu"
     TRACK_SELECTION = "track_selection"
     RACING = "racing"
+    ROUND_RESULT = "round_result"
     FINISHED = "finished"
 
-TRACK_NAMES = [
-    "Circuit 1 - Route large",
-    "Circuit 2 - Route etroite"
-]
 
 # --- Couleurs UI ---
 COLOR_BG = (15, 15, 25)

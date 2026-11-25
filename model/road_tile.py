@@ -1,40 +1,19 @@
-
-import pygame
-from constants import TILE_SIZE
-from typing import Optional
-
+from model.terrain import Terrain
 
 class RoadTile:
 
-    def __init__(self, col: int, row: int, tile_type: str = "grass"):
+    def __init__(self, col, row, terrain: Terrain, image_path: str = None):
         self.col = col
         self.row = row
-        self.tile_type = tile_type
-        self.sprite: Optional[pygame.Surface] = None
+        self.terrain = terrain
 
-    def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
-        if self.sprite and self.sprite.get_width() == tile_size:
-            return self.sprite
+        if image_path is not None:
+            self.image_path = image_path
+        else:
+            self.image_path = terrain.image_path
 
-        surface = pygame.Surface((tile_size, tile_size))
+    def get_terrain(self) -> Terrain:
+        return self.terrain
 
-        if self.tile_type == "grass":
-            surface.fill((45, 110, 55))
-
-        elif self.tile_type == "road":
-            surface.fill((80, 80, 90))
-
-        elif self.tile_type == "edge":
-            surface.fill((180, 180, 180))
-            pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 4)
-
-        elif self.tile_type == "road_line":
-            surface.fill((80, 80, 90))
-            pygame.draw.rect(
-                surface,
-                (255, 220, 80),
-                (tile_size // 2 - 2, 10, 4, tile_size - 20)
-            )
-
-        self.sprite = surface
-        return self.sprite
+    def get_image_path(self) -> str:
+        return self.image_path
