@@ -30,7 +30,7 @@
       {"id": 3, "col": 7, "row": 11},
       {"id": 4, "col": 14, "row": 1}
     ],
-    "finish_line": {"col": 9, "row": 1},
+    "finish_line": {"col": 8, "row": 1},
     "item_blocks": [
       {"col": 11, "row": 1},
       {"col": 1, "row": 5},
