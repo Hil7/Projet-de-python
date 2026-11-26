@@ -2,7 +2,7 @@
   "name": "City Centre",
   "level": 9,
   "difficulty": "Intermediate",
-  "laps": 2,
+  "laps": 1,
   "void_color": [20, 35, 25],
   "background": "fond_png/city map.png",
   "grid": [

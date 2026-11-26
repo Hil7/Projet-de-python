@@ -21,11 +21,13 @@ DRIFT_STEER_BOOST = 1.2    # train arriere qui glisse : la voiture pivote plus v
 class GameState:
     MENU = "menu"
     TRACK_SELECTION = "track_selection"
+    NAME_ENTRY = "name_entry"
     COUNTDOWN = "countdown"
     CAR_SELECTION = "car_selection"
     RACING = "racing"
     ROUND_RESULT = "round_result"
     FINISHED = "finished"
+    EXIT_SCORE = "exit_score"
 
 
 # --- Couleurs UI ---

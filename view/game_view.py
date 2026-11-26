@@ -108,6 +108,9 @@ class GameView:
         elif model.state == GameState.TRACK_SELECTION:
             self._draw_track_selection(model)
 
+        elif model.state == GameState.NAME_ENTRY:
+            self._draw_name_entry(model)
+
         elif model.state == GameState.CAR_SELECTION:
             self._draw_car_selection(model)
 
@@ -123,6 +126,9 @@ class GameView:
 
         elif model.state == GameState.FINISHED:
             self._draw_final_result(model)
+
+        elif model.state == GameState.EXIT_SCORE:
+            self._draw_session_result(model)
 
         pygame.display.flip()
 
@@ -434,7 +440,7 @@ class GameView:
 
             panel_width = 170
             panel_height = 108
-            x = 10 if player_id == 1 else WINDOW_WIDTH - panel_width - 10
+            x = WINDOW_WIDTH - panel_width - 10 if player_id == 1 else 10
 
             rect = pygame.Rect(x, 10, panel_width, panel_height)
 
@@ -503,7 +509,7 @@ class GameView:
             width = 180
             height = 48
 
-            x = 10 if player_id == 1 else WINDOW_WIDTH - width - 10
+            x = WINDOW_WIDTH - width - 10 if player_id == 1 else 10
             y = 125
 
             color = (50, 120, 255) if player_id == 1 else (210, 65, 65)
@@ -682,8 +688,8 @@ class GameView:
         min_drag = min(s.drag for s in CAR_SPECS)
 
         controls = {
-            1: "Joueur 1  (fleches gauche/droite)",
-            2: "Joueur 2  (Q / D)"
+            1: f"{model.player_names[1]}  (fleches gauche/droite)",
+            2: f"{model.player_names[2]}  (Q / D)"
         }
 
         panel_w, panel_h = 440, 540
@@ -817,13 +823,13 @@ class GameView:
 
         player1_controls = [
             "JOUEUR 1", "Fleche haut : accelerer", "Fleche bas : reculer",
-            "Fleches gauche/droite : tourner", "Espace : freiner", "E : utiliser un objet",
-            "R : débloquer", "Shift droit : déraper"
+            "Fleches gauche/droite : tourner", "Ctrl droit : freiner", "M : utiliser un objet",
+            "Backspace : débloquer", "Shift droit : déraper"
         ]
         player2_controls = [
             "JOUEUR 2", "Z : accelerer", "S : reculer", "Q / D : tourner",
-            "Shift gauche : freiner", "F : utiliser un objet", "Backspace : débloquer",
-            "Ctrl gauche : déraper"
+            "Ctrl gauche : freiner", "F : utiliser un objet", "R : débloquer",
+            "Shift gauche : déraper"
         ]
 
         # Les commandes sont espacees de 19 pixels pour rester lisibles.
@@ -838,6 +844,61 @@ class GameView:
         self.screen.blit(footer, footer.get_rect(center=(cx, panel_y - 12)))
 
     
+    def _draw_name_entry(self, model: GameModel) -> None:
+        """Affiche la saisie des noms des deux joueurs."""
+        cx = WINDOW_WIDTH // 2
+        title = self.title_font.render("Entrez vos noms", True, COLOR_ACCENT)
+        self.screen.blit(title, title.get_rect(center=(cx, 125)))
+
+        instructions = ["Tab : changer de joueur | Retour arriere : effacer | Entree : Validation du nom"]
+        
+        for i, line in enumerate(instructions):
+            surface = self.small_font.render(line, True, COLOR_TEXT)
+            self.screen.blit(surface, surface.get_rect(center=(cx, 205 + i * 34)))
+
+        for player_id, y in ((1, 350), (2, 455)):
+            active = model.active_name_player == player_id
+            rect = pygame.Rect(cx - 260, y, 520, 68)
+            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=10)
+            pygame.draw.rect(self.screen, COLOR_ACCENT if active else COLOR_PANEL_BORDER,
+                             rect, 3 if active else 2, border_radius=10)
+            label = f"JOUEUR {player_id} : {model.player_names[player_id]}"
+            if active:
+                label += "_"
+            text = self.font.render(label, True, COLOR_TEXT)
+            self.screen.blit(text, text.get_rect(center=rect.center))
+
+        footer = self.small_font.render("Entree apres le nom du joueur 2 : continuer vers le choix des voitures", True, COLOR_ACCENT)
+        self.screen.blit(footer, footer.get_rect(center=(cx, 620)))
+
+    def _draw_session_result(self, model: GameModel) -> None:
+        """Affiche le classement cumule de toute la session avant fermeture."""
+        self._draw_result_background()
+        panel = pygame.Rect(WINDOW_WIDTH // 2 - 360, 175, 720, 420)
+        pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=20)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 4, border_radius=20)
+
+        title = pygame.font.SysFont("Arial", 46, bold=True).render("SCORE FINAL DE LA SESSION", True, COLOR_ACCENT)
+        self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 235)))
+
+        p1 = f"{model.player_names[1]} : {model.total_scores[1]} victoire(s)"
+        p2 = f"{model.player_names[2]} : {model.total_scores[2]} victoire(s)"
+        for text, y in ((p1, 335), (p2, 405)):
+            surface = self.font.render(text, True, COLOR_TEXT)
+            self.screen.blit(surface, surface.get_rect(center=(WINDOW_WIDTH // 2, y)))
+
+        if model.total_scores[1] > model.total_scores[2]:
+            result = f"VAINQUEUR : {model.player_names[1]}"
+        elif model.total_scores[2] > model.total_scores[1]:
+            result = f"VAINQUEUR : {model.player_names[2]}"
+        else:
+            result = "EGALITE !"
+        winner = pygame.font.SysFont("Arial", 38, bold=True).render(result, True, COLOR_ACCENT)
+        self.screen.blit(winner, winner.get_rect(center=(WINDOW_WIDTH // 2, 495)))
+
+        instruction = self.small_font.render("Appuyez sur Echap ou Entree pour fermer le jeu", True, COLOR_TEXT)
+        self.screen.blit(instruction, instruction.get_rect(center=(WINDOW_WIDTH // 2, 550)))
+
     def _draw_round_result(self, model: GameModel) -> None:
         """Affiche le vainqueur de la manche sur un ecran central."""
         self._draw_result_background()
@@ -884,7 +945,7 @@ class GameView:
 
             effects = car.get_active_effects()
 
-            x = 10 if player_id == 1 else WINDOW_WIDTH - 200
+            x = WINDOW_WIDTH - 200 if player_id == 1 else 10
             y = 220
 
             for effect in effects:

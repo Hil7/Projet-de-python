@@ -51,16 +51,16 @@ Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré d
 
 ### Navigation et contrôles
 
-Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez les **flèches** pour choisir un circuit, puis appuyez sur **Entrée** pour choisir les voitures. Dans l'écran suivant, les joueurs choisissent leur voiture (Joueur 1 : flèches gauche/droite ; Joueur 2 : Q/D), puis appuient sur **Entrée** pour lancer le compte à rebours. **Echap** permet de revenir à l'écran précédent.
+Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez les **flèches** pour choisir un circuit, puis appuyez sur **Entrée**. Lors de la première sélection, chaque joueur saisit son nom : le joueur 1 écrit son nom et appuie sur **Entrée**, puis le joueur 2 fait de même. **Tab** permet de changer de champ et **Retour arrière** d'effacer. Après validation, les joueurs choisissent leur voiture (joueur 1 : flèches gauche/droite ; joueur 2 : Q/D), puis appuient sur **Entrée** pour lancer le compte à rebours. Les noms restent mémorisés pendant toute la session. **Échap** permet de revenir à l'écran précédent.
 
 **JOUEUR 1 :**
 
 - Flèche haut : accélérer
 - Flèche bas : reculer
 - Flèches gauche/droite : tourner
-- Espace : freiner
-- E : utiliser un boost
-- R : débloquer
+- Ctrl droit : freiner
+- M : utiliser un objet
+- Backspace : débloquer
 - Shift droit : déraper (frein à main)
 
 **JOUEUR 2 :**
@@ -68,17 +68,17 @@ Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez le
 - Z : accélérer
 - S : reculer
 - Q / D : tourner
-- Shift gauche : freiner
-- F : utiliser un boost
-- Backspace : débloquer
-- Ctrl gauche : déraper (frein à main)
+- Ctrl gauche : freiner
+- F : utiliser un objet
+- R : débloquer
+- Shift gauche : déraper (frein à main)
 
 ### Règles de course et tours
 
 - **Validation d'un tour** : le joueur doit franchir tous les checkpoints (drapeaux jaunes) **dans l'ordre**, puis passer la **case** d'arrivée.
 - **Enchaînement des manches** : dès qu'un joueur termine le nombre de tours prévu pour le circuit, la manche s'arrête, le gagnant s'affiche, puis la course se réinitialise pour la manche suivante.
-- **Nombre de manches et départage** : un match se joue en **2 manches**. Le nombre de tours par manche est défini dans le fichier JSON du circuit (`laps`). Les positions de départ sont inversées à la 2e manche pour garantir l'équité. En cas d'égalité (**1 point chacun**), une **3e manche** est lancée avec des positions de départ choisies aléatoirement entre les deux emplacements.
-- **Appuie sur Entrée** : après les 2 ou 3 tours si vous souhaitez rejouer ce map appuyer sur **entrée** ou sinon **échap** pour revenir à l'accueil.
+- **Nombre de manches et départage** : un match se joue en **2 manches minimum et 3 maximum**. Chaque manche correspond à **1 seul tour** sur tous les circuits (`"laps": 1` dans les fichiers JSON). La 1re manche utilise les positions de départ habituelles. Pour la 2e manche, les positions des deux joueurs sont inversées. Si le score est de **1 - 1** après ces deux manches, une 3e manche décisive est lancée avec une attribution aléatoire des deux positions de départ. Le joueur qui atteint **2 manches gagnées** remporte le match. Un compte à rebours est affiché au début de chaque manche.
+- **Appuie sur Entrée** : après les 2 ou 3 manches, appuyez sur **Entrée** pour rejouer le circuit ou sur **Échap** pour revenir au menu. Les noms et les scores généraux sont conservés pendant toute la session, même si vous changez de circuit ou relancez une partie. Chaque manche gagnée ajoute une victoire au score général du joueur. Depuis le menu principal, appuyez sur **Échap** pour afficher le classement cumulé et le vainqueur de la session ; appuyez ensuite sur **Échap** ou **Entrée** pour fermer le jeu.
 
 ## Création et configuration des circuits
 

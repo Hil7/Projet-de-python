@@ -2,7 +2,7 @@
     "name": "Ice Valley",
     "level": 4,
     "difficulty": "Beginner",
-    "laps": 2,
+    "laps": 1,
     "void_color": [33,163,207],
 
     "grid": [

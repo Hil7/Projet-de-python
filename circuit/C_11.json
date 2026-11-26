@@ -2,7 +2,7 @@
   "name": "Ice Forest",
   "level": 11,
   "difficulty": "Intermediate",
-  "laps": 2,
+  "laps": 1,
   "void_color": [12, 18, 24],
   "background": "fond_png/ice map.png",
   "grid": [

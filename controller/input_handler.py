@@ -8,7 +8,7 @@ MAPPING_JOUEUR1 = {
     pygame.K_DOWN: "reculer",
     pygame.K_LEFT: "turn_left",
     pygame.K_RIGHT: "turn_right",
-    pygame.K_SPACE: "freinage",
+    pygame.K_RCTRL: "freinage",
     pygame.K_RSHIFT: "drift",
 }
 
@@ -18,8 +18,8 @@ MAPPING_JOUEUR2 = {
     pygame.K_z: "accelerate",
     pygame.K_s: "reculer",
     pygame.K_d: "turn_right",
-    pygame.K_LSHIFT: "freinage",
-    pygame.K_LCTRL: "drift",
+    pygame.K_LCTRL: "freinage",
+    pygame.K_LSHIFT: "drift",
 }
 
 

@@ -2,7 +2,7 @@
   "name": "Rocky Dirt",
   "level": 12,
   "difficulty": "Intermediate",
-  "laps": 2,
+  "laps": 1,
   "void_color": [12, 18, 24],
   "background": "fond_png/soil map.png",
   "grid": [

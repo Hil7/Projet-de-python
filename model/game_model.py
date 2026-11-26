@@ -32,6 +32,11 @@ class GameModel:
         # Gestion des manches
         self.round_number = 1
         self.round_scores = {1: 0, 2: 0}
+        # Scores cumules pendant toute la session, meme entre plusieurs circuits.
+        self.total_scores = {1: 0, 2: 0}
+        self.player_names = {1: "Joueur 1", 2: "Joueur 2"}
+        self.names_confirmed = False
+        self.active_name_player = 1
         self.round_winner = None
         self.match_winner = None
         self.start_order = [1, 2]
@@ -274,6 +279,7 @@ class GameModel:
 
         self.round_winner = player_id
         self.round_scores[player_id] += 1
+        self.total_scores[player_id] += 1
 
     def advance_after_round_result(self) -> None:
         """Passe a la manche suivante ou termine le match."""

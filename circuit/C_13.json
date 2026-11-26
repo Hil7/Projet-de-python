@@ -2,7 +2,7 @@
   "name": "Lava Run",
   "level": 13,
   "difficulty": "Intermediate",
-  "laps": 2,
+  "laps": 1,
   "void_color": [12, 18, 24],
   "background": "fond_png/lava map.png",
   "grid": [

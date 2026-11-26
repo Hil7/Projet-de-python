@@ -2,7 +2,7 @@
   "name": "Snow Trail",
   "level": 16,
   "difficulty": "Hard",
-  "laps": 2,
+  "laps": 1,
   "void_color": [12, 18, 24],
   "background": "fond_png/Snow_map.png",
   "grid": [

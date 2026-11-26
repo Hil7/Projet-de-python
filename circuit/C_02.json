@@ -2,7 +2,7 @@
     "name": "Green Valley",
     "level": 2,
     "difficulty": "Beginner",
-    "laps": 2,
+    "laps": 1,
     "void_color": [40, 168, 35],
     
     "grid": [

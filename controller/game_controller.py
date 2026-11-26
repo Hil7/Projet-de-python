@@ -58,7 +58,14 @@ class GameController:
         for event in pygame.event.get():
 
             if event.type == pygame.QUIT:
-                self.quit()
+                # Affiche le bilan de session avant de fermer le jeu.
+                if self.model.state != GameState.EXIT_SCORE:
+                    self.model.state = GameState.EXIT_SCORE
+                else:
+                    self.quit()
+
+            elif event.type == pygame.TEXTINPUT and self.model.state == GameState.NAME_ENTRY:
+                self._add_name_text(event.text)
 
             elif event.type == pygame.KEYDOWN:
                 self.handle_keydown(event.key)
@@ -76,11 +83,18 @@ class GameController:
         elif state == GameState.TRACK_SELECTION:
             self.handle_track_selection_key(key)
 
+        elif state == GameState.NAME_ENTRY:
+            self.handle_name_entry_key(key)
+
         elif state == GameState.CAR_SELECTION:
             self.handle_car_selection_key(key)
 
         elif state == GameState.RACING:
             self.handle_racing_key(key)
+
+        elif state == GameState.EXIT_SCORE:
+            if key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.quit()
 
         elif state == GameState.FINISHED:
             if key == pygame.K_RETURN:
@@ -103,7 +117,7 @@ class GameController:
             self.model.state = GameState.TRACK_SELECTION
 
         elif key == pygame.K_ESCAPE:
-            self.quit()
+            self.model.state = GameState.EXIT_SCORE
 
     def handle_track_selection_key(self, key: int) -> None:
         """
@@ -123,10 +137,46 @@ class GameController:
             self.model.move_track(0, 1)
 
         elif key == pygame.K_RETURN:
-            self.model.state = GameState.CAR_SELECTION
+            if self.model.names_confirmed:
+                self.model.state = GameState.CAR_SELECTION
+            else:
+                self.model.player_names = {1: "", 2: ""}
+                self.model.active_name_player = 1
+                self.model.state = GameState.NAME_ENTRY
+                pygame.key.start_text_input()
 
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
+
+    def handle_name_entry_key(self, key: int) -> None:
+        """Permet aux deux joueurs de saisir leur nom avant le choix des voitures."""
+        if key == pygame.K_BACKSPACE:
+            player_id = self.model.active_name_player
+            self.model.player_names[player_id] = self.model.player_names[player_id][:-1]
+        elif key == pygame.K_TAB:
+            self.model.active_name_player = 2 if self.model.active_name_player == 1 else 1
+        elif key == pygame.K_RETURN:
+            if self.model.active_name_player == 1:
+                self.model.active_name_player = 2
+            else:
+                for player_id in (1, 2):
+                    name = self.model.player_names[player_id].strip()
+                    self.model.player_names[player_id] = name or f"Joueur {player_id}"
+                self.model.names_confirmed = True
+                pygame.key.stop_text_input()
+                self.model.state = GameState.CAR_SELECTION
+        elif key == pygame.K_ESCAPE:
+            pygame.key.stop_text_input()
+            self.model.state = GameState.TRACK_SELECTION
+
+    def _add_name_text(self, text: str) -> None:
+        """Ajoute le texte saisi au nom du joueur actif."""
+        player_id = self.model.active_name_player
+        current = self.model.player_names[player_id]
+        if len(current) < 14:
+            # Ignore les caracteres de controle et conserve les caracteres saisis.
+            clean = ''.join(char for char in text if char.isprintable())
+            self.model.player_names[player_id] = (current + clean)[:14]
 
     def handle_car_selection_key(self, key: int) -> None:
         """
@@ -163,16 +213,16 @@ class GameController:
         if key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
 
-        elif key == pygame.K_e:
+        elif key == pygame.K_m:
             self.model.use_item(1)
 
         elif key == pygame.K_f:
             self.model.use_item(2)
 
-        elif key == pygame.K_r:
+        elif key == pygame.K_BACKSPACE:
             self.model.respawn_car(1)
 
-        elif key == pygame.K_BACKSPACE:
+        elif key == pygame.K_r:
             self.model.respawn_car(2)
 
         elif key == pygame.K_F3:
@@ -191,6 +241,12 @@ class GameController:
 
             if elapsed >= self.round_result_duration:
                 self.model.advance_after_round_result()
+
+                # Chaque nouvelle manche commence par le meme compte a rebours
+                # que la premiere (y compris la manche decisive aleatoire).
+                if self.model.state == GameState.RACING:
+                    self.model.state = GameState.COUNTDOWN
+                    self.model.countdown_start = pygame.time.get_ticks()
 
             return
 

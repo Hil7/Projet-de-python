@@ -2,7 +2,7 @@
   "name": "Forest Map",
   "level": 10,
   "difficulty": "Intermediate",
-  "laps": 2,
+  "laps": 1,
   "void_color": [5, 42, 30],
   "background": "fond_png/forest map.png",
   "grid": [

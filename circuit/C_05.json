@@ -1,6 +1,7 @@
 {   "name":"Dirt Valley",
-    "level":5,"difficulty":"Beginner",
-    "laps":2,
+    "level":5,
+    "difficulty":"Beginner",
+    "laps":1,
     "void_color": [99, 58, 14],
     
     "grid":[["G","G","G","G","G","G","G","G","G","G","G","G","G","G","G","G"],
