@@ -21,8 +21,8 @@
   ],
   "blocks": {
     "starting_blocks": [
-      {"player": 1, "col": 10, "row": 11},
-      {"player": 2, "col": 10, "row": 10}
+      {"player": 1, "col": 11, "row": 11},
+      {"player": 2, "col": 11, "row": 10}
     ],
     "checkpoints": [
       {"id": 1, "col": 14, "row": 4},
