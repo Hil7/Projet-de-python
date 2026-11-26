@@ -53,13 +53,23 @@ Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré d
 
 Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez les **flèches** pour choisir un circuit, puis appuyez sur **Entrée** pour choisir les voitures. Dans l'écran suivant, les joueurs choisissent leur voiture (Joueur 1 : flèches gauche/droite ; Joueur 2 : Q/D), puis appuient sur **Entrée** pour lancer le compte à rebours. **Echap** permet de revenir à l'écran précédent.
 
-JOUEUR 1:                                                           JOUEUR 2:
-Fleche haut : accelerer,                                            Z : accelerer
-Fleche bas : reculer,                                               S : reculer
-Fleches gauche/droite : tourner,                                    Q / D : tourner
-Espace : freiner,                                                   Shift gauche : freiner
-E : utiliser un boost,                                              F : utiliser un boost
-R : débloquer                                                       Backspace : débloquer
+**JOUEUR 1 :**
+
+- Flèche haut : accélérer
+- Flèche bas : reculer
+- Flèches gauche/droite : tourner
+- Espace : freiner
+- E : utiliser un boost
+- R : débloquer
+
+**JOUEUR 2 :**
+
+- Z : accélérer
+- S : reculer
+- Q / D : tourner
+- Shift gauche : freiner
+- F : utiliser un boost
+- Backspace : débloquer
 
 ### Règles de course et tours
 
