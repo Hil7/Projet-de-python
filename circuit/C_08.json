@@ -1,0 +1,41 @@
+{
+  "name": "Green Maze",
+  "level": 8,
+  "difficulty": "Intermediate",
+  "laps": 2,
+  "void_color": [12, 18, 24],
+  "background": "fond_png/grass map.png",
+  "grid": [
+    ["G","G","G","R","R","R","R","R","R","G","G","R","R","R","R","G"],
+    ["G","G","R","R","R","R","R","R","R","R","R","R","G","G","R","G"],
+    ["G","G","R","G","G","G","G","G","R","G","G","G","G","G","R","R"],
+    ["G","G","R","G","G","G","G","R","R","R","V","G","G","G","G","R"],
+    ["G","G","R","G","G","G","G","R","R","R","G","G","G","G","G","R"],
+    ["R","R","R","R","R","R","R","R","G","R","R","R","R","R","R","R"],
+    ["R","G","G","V","G","G","R","R","R","R","G","G","G","G","G","R"],
+    ["R","G","G","G","R","R","G","R","R","R","G","G","G","G","G","R"],
+    ["R","R","G","G","G","G","G","G","R","G","G","G","G","G","G","R"],
+    ["G","R","G","G","G","G","G","G","R","V","G","G","G","G","G","R"],
+    ["G","R","R","G","G","G","G","G","R","G","G","G","G","G","G","R"],
+    ["G","R","R","R","R","R","R","R","R","R","R","R","R","R","R","G"]
+  ],
+  "blocks": {
+    "starting_blocks": [
+      {"player": 1, "col": 9, "row": 11},
+      {"player": 2, "col": 8, "row": 11}
+    ],
+    "checkpoints": [
+      {"id": 1, "col": 1, "row": 5},
+      {"id": 2, "col": 6, "row": 1},
+      {"id": 3, "col": 14, "row": 5},
+      {"id": 4, "col": 6, "row": 11}
+    ],
+    "finish_line": {"col": 8, "row": 9},
+
+    "item_blocks": [
+      {"col": 2, "row": 2},
+      {"col": 14, "row": 11},
+      {"col": 5, "row": 5}
+    ]
+  }
+}

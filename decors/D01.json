@@ -1,0 +1,40 @@
+
+{
+    "name": "Decorations - Circuit 01",
+    "circuit": "C_01",
+    "grid_size": {
+        "cols": 16,
+        "rows": 12
+    },
+    "decorations": [
+        {"code": "B1", "col": 0, "row": 1},
+        {"code": "B1", "col": 0, "row": 2},
+        {"code": "B1", "col": 1, "row": 1},
+        {"code": "B1", "col": 1, "row": 2},
+
+        {"code": "F1", "col": 2, "row": 3, "width": 48, "height": 48},
+        {"code": "F1", "col": 0, "row": 7, "width": 48, "height": 48},
+        {"code": "F2", "col": 5, "row": 11},
+        {"code": "F3", "col": 14, "row": 5},
+        {"code": "F5", "col": 1, "row": 9},
+        {"code": "F6", "col": 14, "row": 11},
+
+        {"code": "T01R", "col": 2, "row": 0},
+        {"code": "T01R", "col": 13, "row": 0},
+        {"code": "T01R", "col": 13, "row": 10},
+        {"code": "T01R", "col": 2, "row": 10},
+        
+        {"code": "M", "col": 2, "row": 5},
+        {"code": "M2", "col": 15, "row": 7},
+        
+        {"code": "G2", "col": 1, "row": 4},
+        {"code": "G2", "col": 14, "row": 12, "width": 120, "height": 120},
+
+        {"code": "L2", "col": 8, "row": 5, "width": 140, "height": 120},
+
+        {"code": "R01R", "col": 9, "row": 4},
+        {"code": "R01R", "col": 6, "row": 6},
+        {"code": "SR1", "col": 6, "row": 4}
+
+    ]
+}

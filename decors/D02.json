@@ -1,0 +1,32 @@
+{
+  "name": "Decorations - Circuit 02",
+  "circuit": "C_02",
+  "grid_size": {"cols": 16, "rows": 12},
+  "decorations": [
+    {"code":"B01R","col":14,"row":1},
+    {"code":"B02R","col":9,"row":0},
+    {"code":"F2R","col":14,"row":2},
+    {"code":"T01R","col":0,"row":8},
+    {"code":"T02R","col":7,"row":1},
+    {"code":"P1","col":15,"row":4},
+    {"code":"P2","col":5,"row":8},
+    {"code":"G1","col":0,"row":3},
+    {"code":"GF","col":9,"row":1},
+    {"code":"B3R","col":4,"row":11},
+    {"code":"F3","col":5,"row":0},
+    {"code":"B01R","col":11,"row":11},
+    {"code":"B02R","col":0,"row":0},
+    {"code":"F1R","col":3,"row":9},
+    {"code":"F2R","col":13,"row":4},
+    {"code":"T01R","col":3,"row":11},
+    {"code":"T02R","col":7,"row":10},
+    {"code":"P1","col":0,"row":5},
+    {"code":"P2","col":6,"row":1},
+    {"code":"G1","col":13,"row":2},
+    {"code":"GF","col":8,"row":11},
+    {"code":"M","col":2,"row":4},
+    {"code":"F2","col":12,"row":1},
+    {"code":"H2","col":7,"row":2},
+    {"code":"H2","col":14,"row":4}
+  ]
+}
