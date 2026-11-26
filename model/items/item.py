@@ -1,6 +1,6 @@
 
-from math import hypot
 import math
+from math import hypot
 
 
 class PlacedItem:
@@ -10,15 +10,23 @@ class PlacedItem:
     Peut etre une banane ou une bombe.
     """
 
-    def __init__(self, item_type, x, y, timer=0, radius=100, owner_id=None, safe_timer=0, target_player_id=None):
+    def __init__(
+        self,
+        item_type,
+        x,
+        y,
+        timer=0,
+        radius=100,
+        owner_id=None,
+        safe_timer=0,
+        target_player_id=None
+    ):
         self.item_type = item_type
         self.x = x
         self.y = y
         self.timer = timer
         self.radius = radius
         self.owner_id = owner_id
-        # Delai pendant lequel le proprietaire ne peut pas declencher
-        # immediatement l'objet qu'il vient de deposer.
         self.safe_timer = safe_timer
         self.target_player_id = target_player_id
 
@@ -37,7 +45,6 @@ class Item:
         pour le joueur demande.
         """
 
-        # Recuperation de la voiture du joueur
         cars = getattr(game_model, "cars", [])
 
         if player_id < 1 or player_id > len(cars):
@@ -51,14 +58,12 @@ class Item:
         if car is None:
             return False
 
-        # Recuperation de la voiture adverse
         if len(cars) >= 2:
             opponent = cars[1] if player_id == 1 else cars[0]
         else:
             opponent = game_model.opponent_car
 
-        # Position derriere la voiture, en tenant compte de son orientation.
-        # angle = 0 signifie que l'avant de la voiture pointe vers le haut.
+        # Position derriere la voiture, selon son orientation.
         angle_rad = math.radians(car.angle)
         offset = 45
         item_x = car.x - math.sin(angle_rad) * offset
@@ -108,13 +113,14 @@ class Item:
             print(f"Etoile activee par le joueur {player_id} !")
             return True
 
-        # Carapace bleue : bombe directement sur l'adversaire
+        # Carapace bleue : cible directement l'adversaire
         elif self.item_type == "carapace_bleue":
             if opponent is None:
                 print("Aucun adversaire disponible pour la carapace bleue.")
                 return False
 
             opponent_id = 2 if player_id == 1 else 1
+
             game_model.placed_items.append(
                 PlacedItem(
                     item_type="carapace_bleue",

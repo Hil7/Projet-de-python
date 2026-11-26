@@ -1,7 +1,15 @@
 import pygame
-from constants import (WINDOW_WIDTH, TILE_SIZE, COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER, GameState)
-from model.game_model import GameModel
 from pathlib import Path
+
+from constants import (
+    WINDOW_WIDTH, TILE_SIZE, CAR_WIDTH, CAR_HEIGHT,
+    COLOR_BG, COLOR_TEXT, COLOR_ACCENT,
+    COLOR_PANEL, COLOR_PANEL_BORDER,
+    GameState
+)
+
+from model.game_model import GameModel
+from model.car_spec import CAR_SPECS, CarSpec
 from model.void import Void
 
 class GameView:
@@ -50,6 +58,8 @@ class GameView:
 
         self.item_images = {}
 
+        self.car_previews = {}
+
         for item_name, filename in item_files.items():
 
             image_path = self.boost_dir / filename
@@ -67,22 +77,29 @@ class GameView:
         """
 
         image_path = tile.get_image_path()
+        if not image_path:
+            surface = pygame.Surface((TILE_SIZE, TILE_SIZE))
+            surface.fill((0, 0, 0))
+            return surface
 
-        if image_path not in self.terrain_images:
+        full_path = Path(image_path)
+        if not full_path.is_absolute():
+            full_path = self.project_dir / full_path
+        cache_key = str(full_path.resolve())
 
-            image = pygame.image.load(image_path).convert_alpha()
+        if cache_key not in self.terrain_images:
+            try:
+                image = pygame.image.load(str(full_path)).convert_alpha()
+            except (pygame.error, FileNotFoundError) as error:
+                print(f"Impossible de charger le terrain {full_path} : {error}")
+                image = pygame.Surface((TILE_SIZE, TILE_SIZE))
+                image.fill((80, 80, 80))
+            image = pygame.transform.smoothscale(image, (TILE_SIZE, TILE_SIZE))
+            self.terrain_images[cache_key] = image
 
-            image = pygame.transform.scale(image, (TILE_SIZE, TILE_SIZE))
-
-            self.terrain_images[image_path] = image
-
-        return self.terrain_images[image_path]
+        return self.terrain_images[cache_key]
 
     def draw(self, model: GameModel) -> None:
-        """
-        Dessine l'ecran selon l'etat actuel du jeu.
-        """
-
         self.screen.fill(COLOR_BG)
 
         if model.state == GameState.MENU:
@@ -91,10 +108,13 @@ class GameView:
         elif model.state == GameState.TRACK_SELECTION:
             self._draw_track_selection(model)
 
+        elif model.state == GameState.CAR_SELECTION:
+            self._draw_car_selection(model)
+
         elif model.state == GameState.COUNTDOWN:
             self._draw_racing(model)
             self._draw_countdown(model)
-        
+
         elif model.state == GameState.RACING:
             self._draw_racing(model)
 
@@ -103,6 +123,7 @@ class GameView:
 
         elif model.state == GameState.FINISHED:
             self._draw_final_result(model)
+
         pygame.display.flip()
 
 
@@ -334,6 +355,7 @@ class GameView:
             rect = image.get_rect(center=(center_x, center_y))
 
             self.screen.blit(image, rect)
+
 
     def _draw_item_blocks(self, model: GameModel) -> None:
         """Affiche les blocs d'objets en petite taille."""
@@ -611,6 +633,129 @@ class GameView:
         )
 
 
+    def _get_car_preview(self, spec: CarSpec) -> pygame.Surface:
+        """
+        Charge (une seule fois) l'image agrandie d'une voiture.
+        """
+        #elle est appélée par _draw_car_selection pour afficher les voitures dans le menu de sélection
+        if spec.image_path not in self.car_previews:
+            image_path = Path(spec.image_path)
+            if not image_path.is_absolute():
+                image_path = self.project_dir / image_path
+            image = pygame.image.load(str(image_path)).convert_alpha()
+            self.car_previews[spec.image_path] = pygame.transform.smoothscale(
+                image, (CAR_WIDTH * 3, CAR_HEIGHT * 3)
+            )
+        return self.car_previews[spec.image_path]
+
+    def _draw_stat_bar(self, label: str, ratio: float, x: int, y: int, width: int = 200) -> None:
+        """
+        Dessine une barre de caracteristique (ratio entre 0 et 1).
+        """
+        # elle est appélée par _draw_car_selection pour afficher les barres de stats des voitures dans le menu de sélection
+        text = self.small_font.render(label, True, COLOR_TEXT)
+        self.screen.blit(text, (x, y))
+
+        bar = pygame.Rect(x + 150, y + 4, width, 12)
+        pygame.draw.rect(self.screen, COLOR_BG, bar, border_radius=6)
+
+        filled = pygame.Rect(bar.x, bar.y, int(width * ratio), bar.height)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, filled, border_radius=6)
+
+    def _draw_car_selection(self, model: GameModel) -> None:
+        """
+        Affiche le choix de voiture des deux joueurs.
+        """
+
+        cx = WINDOW_WIDTH // 2
+
+        title = self.title_font.render(
+            "Choisissez votre voiture",
+            True,
+            COLOR_ACCENT
+        )
+        self.screen.blit(title, title.get_rect(center=(cx, 55)))
+
+        # Valeurs de reference pour normaliser les barres
+        max_acc = max(s.acceleration for s in CAR_SPECS)
+        max_hdl = max(s.handling for s in CAR_SPECS)
+        min_drag = min(s.drag for s in CAR_SPECS)
+
+        controls = {
+            1: "Joueur 1  (fleches gauche/droite)",
+            2: "Joueur 2  (Q / D)"
+        }
+
+        panel_w, panel_h = 440, 540
+
+        for player_id in (1, 2):
+
+            index = model.car_choices[player_id]
+            spec = CAR_SPECS[index]
+
+            x = 60 if player_id == 1 else WINDOW_WIDTH - 60 - panel_w
+            panel = pygame.Rect(x, 100, panel_w, panel_h)
+
+            pygame.draw.rect(
+                self.screen, COLOR_PANEL, panel, border_radius=12
+            )
+            pygame.draw.rect(
+                self.screen, COLOR_ACCENT, panel, 2, border_radius=12
+            )
+
+            header = self.font.render(
+                controls[player_id], True, COLOR_ACCENT
+            )
+            self.screen.blit(
+                header, header.get_rect(center=(panel.centerx, panel.y + 35))
+            )
+
+            preview = self._get_car_preview(spec)
+            self.screen.blit(
+                preview, preview.get_rect(center=(panel.centerx, panel.y + 160))
+            )
+
+            name = self.title_font.render(
+                f"<  {spec.name}  >", True, COLOR_TEXT
+            )
+            self.screen.blit(
+                name, name.get_rect(center=(panel.centerx, panel.y + 290))
+            )
+
+            counter = self.small_font.render(
+                f"{index + 1} / {len(CAR_SPECS)}", True, COLOR_TEXT
+            )
+            self.screen.blit(
+                counter, counter.get_rect(center=(panel.centerx, panel.y + 325))
+            )
+
+            stats = [
+                ("Acceleration", spec.acceleration / max_acc),
+                ("Maniabilite", spec.handling / max_hdl),
+                ("Aerodynamisme", min_drag / spec.drag),
+            ]
+
+            for i, (label, ratio) in enumerate(stats):
+                self._draw_stat_bar(
+                    label, ratio, panel.x + 40, panel.y + 370 + i * 40
+                )
+
+            speed = self.small_font.render(
+                f"Vitesse max approx. : {spec.top_speed():.1f}",
+                True,
+                COLOR_TEXT
+            )
+            self.screen.blit(speed, (panel.x + 40, panel.y + 495))
+
+        hint = self.small_font.render(
+            "Entree : lancer la course   |   Echap : retour",
+            True,
+            COLOR_TEXT
+        )
+        self.screen.blit(
+            hint, hint.get_rect(center=(cx, self.screen.get_height() - 40))
+        )
+
     def _draw_track_selection(self, model: GameModel) -> None:
         """Affiche les circuits dans une grille de cinq colonnes et quatre rangees."""
         cx = WINDOW_WIDTH // 2
@@ -745,24 +890,67 @@ class GameView:
                 image = self.item_images.get(effect["image"])
 
                 rect = pygame.Rect(x, y, 180, 60)
-                self._draw_transparent_panel(rect, COLOR_PANEL_BORDER, alpha=145)
+                self._draw_transparent_panel(
+                    rect, COLOR_PANEL_BORDER, alpha=145
+                )
+
 
                 if image is not None:
                     image = pygame.transform.smoothscale(image, (36, 36))
 
-                    self.screen.blit(image, (x + 8, y + 10))
+                    self.screen.blit(
+                        image,
+                        (x + 8, y + 10)
+                    )
 
-                name = self.small_font.render(effect["name"], True, COLOR_TEXT)
+                name = self.small_font.render(
+                    effect["name"],
+                    True,
+                    COLOR_TEXT
+                )
 
-                self.screen.blit(name, (x + 55, y + 5))
+                self.screen.blit(
+                    name,
+                    (x + 55, y + 5)
+                )
 
                 seconds = effect["timer"] / 60
-                timer_text = self.small_font.render(f"{seconds:.1f} s", True, COLOR_ACCENT)
-                self.screen.blit(timer_text, (x + 55, y + 25))
-                ratio = max(0, min(1, effect["timer"] / effect["duration"]))
 
-                pygame.draw.rect(self.screen, (90, 90, 90), pygame.Rect(x + 55, y + 47, 110, 7))
-                pygame.draw.rect(self.screen, (40, 200, 100), pygame.Rect(x + 55, y + 47, int(110 * ratio), 7))
+                timer_text = self.small_font.render(
+                    f"{seconds:.1f} s",
+                    True,
+                    COLOR_ACCENT
+                )
+
+                self.screen.blit(
+                    timer_text,
+                    (x + 55, y + 25)
+                )
+
+                ratio = max(
+                    0,
+                    min(
+                        1,
+                        effect["timer"] / effect["duration"]
+                    )
+                )
+
+                pygame.draw.rect(
+                    self.screen,
+                    (90, 90, 90),
+                    pygame.Rect(x + 55, y + 47, 110, 7)
+                )
+
+                pygame.draw.rect(
+                    self.screen,
+                    (40, 200, 100),
+                    pygame.Rect(
+                        x + 55,
+                        y + 47,
+                        int(110 * ratio),
+                        7
+                    )
+                )
 
                 y += 75
 

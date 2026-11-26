@@ -24,7 +24,7 @@ from model.blocks.boost import Boost
 from model.items.it_block import ItemBlock
 
 
-# Chemin vers le dossier contenant les fichiers JSON
+# Chemins vers les dossiers du projet
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 CIRCUIT_DIR = PROJECT_DIR / "circuit"
 DECOR_DIR = PROJECT_DIR / "decors"
@@ -43,20 +43,15 @@ TERRAIN_CLASSES = {
 }
 
 
-
 def create_terrain(code):
     """
     Cree un terrain a partir du code present dans le JSON.
-
-    Les cases V n'ont pas besoin d'image :
-    leur couleur est definie dans le JSON du circuit.
     """
 
     if code not in TILE_MAPPING:
         raise ValueError(f"Code de terrain inconnu : {code}")
 
     terrain_info = TILE_MAPPING[code]
-
     terrain_type = terrain_info["terrain"]
     image_path = terrain_info.get("image")
 
@@ -68,7 +63,6 @@ def create_terrain(code):
     terrain = TERRAIN_CLASSES[terrain_type]()
 
     return terrain, image_path
-
 
 
 def create_grid(json_grid):
@@ -88,11 +82,9 @@ def create_grid(json_grid):
     grid = []
 
     for row_index, row in enumerate(json_grid):
-
         grid_row = []
 
         for col_index, code in enumerate(row):
-
             terrain, image_path = create_terrain(code)
 
             tile = RoadTile(
@@ -129,9 +121,8 @@ def create_blocks(blocks_data):
     boosts = []
     item_blocks = []
 
-    # Cree les blocs de depart
+    # Blocs de depart
     for block_data in blocks_data.get("starting_blocks", []):
-
         starting_block = StartingBlock(
             col=block_data["col"],
             row=block_data["row"],
@@ -140,9 +131,8 @@ def create_blocks(blocks_data):
 
         starting_blocks.append(starting_block)
 
-    # Cree les checkpoints
+    # Checkpoints
     for checkpoint_data in blocks_data.get("checkpoints", []):
-
         checkpoint = Checkpoint(
             col=checkpoint_data["col"],
             row=checkpoint_data["row"],
@@ -151,31 +141,28 @@ def create_blocks(blocks_data):
 
         checkpoints.append(checkpoint)
 
-    # Cree la ligne d'arrivee
+    # Ligne d'arrivee
     finish_data = blocks_data.get("finish_line")
 
     if finish_data is not None:
-
         finish_line = FinishLine(
             col=finish_data["col"],
             row=finish_data["row"]
         )
 
-    # Cree les boosts
+    # Boosts
     for boost_data in blocks_data.get("boosts", []):
-
         boost = Boost(
             col=boost_data["col"],
             row=boost_data["row"],
             power=boost_data.get("power", 0.15),
-            duration=boost_data.get("duration", 90)
+            duration=boost_data.get("duration", 180)
         )
 
         boosts.append(boost)
 
-    # Cree les blocs d'objets
+    # Blocs d'objets
     for item_data in blocks_data.get("item_blocks", []):
-
         item_block = ItemBlock(
             col=item_data["col"],
             row=item_data["row"]
@@ -195,10 +182,8 @@ def create_blocks(blocks_data):
 def create_decorations(decorations_data):
     """
     Cree les decors visuels et les obstacles declares dans le JSON.
-
-    Exemple :
-    "decor": [{"code": "BR1", "col": 2, "row": 3}]
     """
+
     decorations = []
 
     for decor_data in decorations_data or []:
@@ -208,8 +193,10 @@ def create_decorations(decorations_data):
             raise ValueError(f"Code de decor inconnu : {code}")
 
         info = DECOR_MAPPING[code]
+
         width = decor_data.get("width", info.get("width", 64))
         height = decor_data.get("height", info.get("height", 64))
+
         common_args = {
             "col": decor_data["col"],
             "row": decor_data["row"],
@@ -220,22 +207,31 @@ def create_decorations(decorations_data):
         }
 
         if info["type"] == "obstacle":
-            # Les dimensions et decalages du JSON prennent priorite sur le dictionnaire.
             collision_data = decor_data.get("collision", {})
             collision_info = info.get("collision", {})
+
             decor = Obstacle(
                 **common_args,
                 collision_width=collision_data.get(
-                    "width", decor_data.get("collision_width", collision_info.get("width", width))
+                    "width",
+                    decor_data.get(
+                        "collision_width",
+                        collision_info.get("width", width)
+                    )
                 ),
                 collision_height=collision_data.get(
-                    "height", decor_data.get("collision_height", collision_info.get("height", height))
+                    "height",
+                    decor_data.get(
+                        "collision_height",
+                        collision_info.get("height", height)
+                    )
                 ),
                 collision_type=collision_info.get("type", "rect"),
                 collision_radius=collision_info.get("radius"),
                 offset_x=collision_data.get("offset_x", 0),
                 offset_y=collision_data.get("offset_y", 0)
             )
+
         else:
             decor = Decor(**common_args)
 
@@ -243,7 +239,6 @@ def create_decorations(decorations_data):
         decorations.append(decor)
 
     return decorations
-
 
 
 def load_circuit(json_path):
@@ -256,18 +251,15 @@ def load_circuit(json_path):
     with open(json_path, "r", encoding="utf-8") as file:
         data = json.load(file)
 
-    # Recupere les informations du circuit.
     name = data["name"]
     level = data["level"]
     difficulty = data["difficulty"]
     laps = data["laps"]
 
-    # Recupere la couleur des cases vides.
-    # Couleur noire par defaut si elle n'est pas definie.
+    # Couleur des cases vides
     void_color = data.get("void_color", [0, 0, 0])
     background_path = data.get("background")
 
-    # Verifie que la couleur RGB est correcte.
     if (
         not isinstance(void_color, list)
         or len(void_color) != 3
@@ -280,39 +272,37 @@ def load_circuit(json_path):
             "void_color doit contenir trois entiers entre 0 et 255."
         )
 
-    # Construit la grille.
+    # Grille et blocs
     grid = create_grid(data["grid"])
-
-    # Construit les blocs et les decors integres au JSON.
     blocks = create_blocks(data.get("blocks", {}))
+
+    # Decors directement declares dans le circuit
     decorations = create_decorations(data.get("decor", []))
 
-    # Charge les decors et obstacles supplementaires.
+    # Chargement des fichiers de decors et obstacles associes
     if json_path.stem.startswith("C_"):
-
         circuit_number = json_path.stem.split("_")[-1]
 
         decor_json = DECOR_DIR / f"D{circuit_number}.json"
         obstacle_json = OBSTACLE_DIR / f"O_{circuit_number}.json"
 
         if decor_json.exists():
-
             with open(decor_json, "r", encoding="utf-8") as file:
                 decor_data = json.load(file)
 
             decorations.extend(
-                create_decorations(decor_data.get("decorations", []))
+                create_decorations(
+                    decor_data.get("decorations", [])
+                )
             )
 
         if obstacle_json.exists():
-
             with open(obstacle_json, "r", encoding="utf-8") as file:
                 obstacle_data = json.load(file)
 
             obstacle_entries = obstacle_data.get("obstacles", [])
 
             for entry in obstacle_entries:
-
                 code = entry["code"]
 
                 if code not in DECOR_MAPPING:
@@ -329,7 +319,7 @@ def load_circuit(json_path):
                 create_decorations(obstacle_entries)
             )
 
-    # Cree l'objet Circuit.
+    # Creation du circuit
     circuit = Circuit(
         grid,
         blocks=blocks,
@@ -338,7 +328,6 @@ def load_circuit(json_path):
         background_path=background_path
     )
 
-    # Retourne le circuit et ses informations.
     return {
         "name": name,
         "level": level,
@@ -346,7 +335,6 @@ def load_circuit(json_path):
         "laps": laps,
         "circuit": circuit
     }
-
 
 
 def load_all_circuits():
@@ -360,7 +348,6 @@ def load_all_circuits():
     json_files = sorted(CIRCUIT_DIR.glob("*.json"))
 
     for json_path in json_files:
-
         try:
             circuit_data = load_circuit(json_path)
             circuits.append(circuit_data)

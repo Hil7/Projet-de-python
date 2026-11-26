@@ -27,6 +27,8 @@ Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré d
 
 ## Tâches Janna
 
+
+
 ## Tâches Vanessa
 
 - Dessiner les automates
@@ -49,7 +51,7 @@ Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré d
 
 ### Navigation et contrôles
 
-Appuyez sur **Entrée** pour accéder à la liste des terrains disponibles, utilisez les **flèches** pour choisir un circuit, puis appuyez sur **Entrée** pour lancer la course. **Echap** pour sortir du map.
+Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez les **flèches** pour choisir un circuit, puis appuyez sur **Entrée** pour choisir les voitures. Dans l'écran suivant, les joueurs choisissent leur voiture (Joueur 1 : flèches gauche/droite ; Joueur 2 : Q/D), puis appuient sur **Entrée** pour lancer le compte à rebours. **Echap** permet de revenir à l'écran précédent.
 
 JOUEUR 1:                                                           JOUEUR 2:
 Fleche haut : accelerer,                                            Z : accelerer
@@ -63,7 +65,7 @@ R : débloquer                                                       Backspace :
 
 - **Validation d'un tour** : le joueur doit franchir tous les checkpoints (drapeaux jaunes) **dans l'ordre**, puis passer la **case** d'arrivée.
 - **Enchaînement des manches** : dès qu'un joueur termine un tour, la manche s'arrête, le gagnant du tour s'affiche à l'écran, puis la course se réinitialise pour le tour suivant.
-- **Nombre de tours et départage** : chaque circuit se joue en **2 tours**, avec inversion des positions de départ au 2e tour pour garantir l'équité. En cas d'égalité (**1 point chacun**), un **3e tour** est lancé avec des positions de départ choisies aléatoirement entre les deux emplacements.
+- **Nombre de manches et départage** : un match se joue en **2 manches d'un tour chacune**, avec inversion des positions de départ à la 2e manche pour garantir l'équité. En cas d'égalité (**1 point chacun**), une **3e manche** est lancée avec des positions de départ choisies aléatoirement entre les deux emplacements.
 - **Appuie sur Entrée** : après les 2 ou 3 tours si vous souhaitez rejouer ce map appuyer sur **entrée** ou sinon **échap** pour revenir à l'accueil.
 
 ## Création et configuration des circuits
@@ -210,6 +212,17 @@ L'IA a été utilisée pour :
 2. Générer du code répétitif (notamment certaines entrées de `decor_map.py`), tout en vérifiant et testant manuellement chaque portion de code.
 3. Aider au débogage.
 4. Vérification de grammaires
+
+
+
+## Physique des terrains
+
+La voiture utilise les propriétés `grip`, `friction` et `traction` du terrain situé sous elle :
+- la **traction** influence l'accélération et la marche arrière ;
+- la **friction** influence le ralentissement et le freinage ;
+- l'**adhérence (`grip`)** détermine à quelle vitesse la direction du mouvement suit l'orientation de la voiture.
+
+La route offre une conduite plus précise. Sur la glace et l'eau, la voiture conserve davantage son élan et la direction de son mouvement suit plus lentement la carrosserie : elle peut donc déraper dans les virages.
 
 
 

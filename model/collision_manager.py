@@ -59,11 +59,13 @@ class CollisionManager:
         la commande de recuperation.
         """
         old_x, old_y = car.x, car.y
-        car.update_position()
+        terrain = circuit.get_terrain_at_pixel(car.x, car.y)
+        car.update_position(terrain)
 
         if self.collides(car, circuit):
             car.x, car.y = old_x, old_y
             car.speed = 0.0
+            car.velocity_angle = car.angle
             return True
 
         return False

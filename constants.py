@@ -7,7 +7,7 @@ TILE_SIZE = 64
 GRID_COLS = 16
 GRID_ROWS = 12
 
-CAR_ACCELERATION = 0.05
+CAR_ACCELERATION = 0.07
 CAR_FREINAGE = 0.01
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
@@ -17,6 +17,7 @@ class GameState:
     MENU = "menu"
     TRACK_SELECTION = "track_selection"
     COUNTDOWN = "countdown"
+    CAR_SELECTION = "car_selection"
     RACING = "racing"
     ROUND_RESULT = "round_result"
     FINISHED = "finished"

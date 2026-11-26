@@ -76,6 +76,9 @@ class GameController:
         elif state == GameState.TRACK_SELECTION:
             self.handle_track_selection_key(key)
 
+        elif state == GameState.CAR_SELECTION:
+            self.handle_car_selection_key(key)
+
         elif state == GameState.RACING:
             self.handle_racing_key(key)
 
@@ -120,12 +123,37 @@ class GameController:
             self.model.move_track(0, 1)
 
         elif key == pygame.K_RETURN:
+            self.model.state = GameState.CAR_SELECTION
+
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
+
+    def handle_car_selection_key(self, key: int) -> None:
+        """
+        Gere le choix des voitures.
+        Joueur 1 : fleches.
+        Joueur 2 : Q / D.
+        """
+
+        if key == pygame.K_LEFT:
+            self.model.change_car(1, -1)
+
+        elif key == pygame.K_RIGHT:
+            self.model.change_car(1, 1)
+
+        elif key == pygame.K_q:
+            self.model.change_car(2, -1)
+
+        elif key == pygame.K_d:
+            self.model.change_car(2, 1)
+
+        elif key == pygame.K_RETURN:
             self.model.load_circuit()
             self.model.state = GameState.COUNTDOWN
             self.model.countdown_start = pygame.time.get_ticks()
 
         elif key == pygame.K_ESCAPE:
-            self.model.state = GameState.MENU
+            self.model.state = GameState.TRACK_SELECTION
 
     def handle_racing_key(self, key: int) -> None:
         """
@@ -142,20 +170,17 @@ class GameController:
             self.model.use_item(2)
 
         elif key == pygame.K_r:
-            # Depannage du joueur 1.
             self.model.respawn_car(1)
 
         elif key == pygame.K_BACKSPACE:
-            # Depannage du joueur 2.
             self.model.respawn_car(2)
 
         elif key == pygame.K_F3:
-            # Affiche ou cache les hitboxes.
             self.model.collision_debug = not self.model.collision_debug
 
     def update(self) -> None:
         """
-        Met a jour la course ou gere la transition entre deux manches.
+        Met a jour la course et les transitions entre les manches.
         """
 
         if self.model.state == GameState.ROUND_RESULT:
@@ -198,12 +223,11 @@ class GameController:
         p1_input, p2_input = self.input_handler.get_inputs()
 
         if len(self.model.cars) == 2:
-            self.apply_input(self.model.cars[0], p1_input)
-            self.apply_input(self.model.cars[1], p2_input)
+            self.apply_input(self.model.cars[0], p1_input, self.model.circuit)
+            self.apply_input(self.model.cars[1], p2_input, self.model.circuit)
 
         self.model.update()
 
-        # Verification de la victoire apres la mise a jour.
         coordinator = self.model.race_coordinator
 
         if coordinator is not None and coordinator.winner is not None:
@@ -223,19 +247,16 @@ class GameController:
         self.model.state = GameState.ROUND_RESULT
         self.round_result_started = pygame.time.get_ticks()
 
-    def apply_input(self, car, player_input) -> None:
-        """
-        Applique les commandes recues par un joueur a sa voiture.
-        """
+    def apply_input(self, car, player_input, circuit=None) -> None:
+        """Applique les commandes en tenant compte du terrain courant."""
+        terrain = circuit.get_terrain_at_pixel(car.x, car.y) if circuit is not None else None
 
         if player_input.get("freinage", False):
-            car.freinage()
-
+            car.freinage(terrain)
         elif player_input.get("reculer", False):
-            car.reculer()
-
+            car.reculer(terrain)
         elif player_input.get("accelerate", False):
-            car.accelerate()
+            car.accelerate(terrain)
 
         if player_input.get("turn_left", False):
             car.turn_left()

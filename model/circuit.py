@@ -1,4 +1,3 @@
-
 from typing import Optional
 
 from model.road_tile import RoadTile
@@ -18,6 +17,7 @@ class Circuit:
     ):
         self.grid = grid
         self.decorations = decorations or []
+
         self.obstacles = [
             decor for decor in self.decorations if decor.blocking
         ]
@@ -25,16 +25,16 @@ class Circuit:
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
-        # Terrain utilise lorsque la voiture sort du circuit.
+        # Terrain utilise lorsque la voiture sort du circuit
         self.void_terrain = Void()
 
-        # Couleur RGB des cases vides.
+        # Couleur RGB des cases vides
         self.void_color = tuple(void_color)
 
-        # Image de fond facultative : la grille reste utilisee pour la logique.
+        # Image de fond facultative
         self.background_path = background_path
 
-        # Stocke les differents blocs du circuit.
+        # Stocke les differents blocs du circuit
         blocks = blocks or {}
 
         self.starting_blocks = blocks.get("starting_blocks", [])

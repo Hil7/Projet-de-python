@@ -1,6 +1,7 @@
 
 import pygame
 import math
+from pathlib import Path
 
 from constants import (
     CAR_ACCELERATION,
@@ -12,6 +13,8 @@ from constants import (
     WINDOW_HEIGHT
 )
 
+from model.car_spec import CarSpec
+
 
 class Car:
     """
@@ -21,11 +24,15 @@ class Car:
     ses effets temporaires et son sprite.
     """
 
-    def __init__(self, start_col: int, start_row: int, typecar: str):
+    def __init__(self, start_col: int, start_row: int, spec: CarSpec):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
 
         self.speed: float = 0.0
+        self.max_speed = 12.0
+
+        # Caracteristiques du modele choisi
+        self.spec = spec
 
         # Bonus d'acceleration temporaire
         self.boost_power = 0.0
@@ -36,96 +43,96 @@ class Car:
         self.slow_timer = 0
         self.stopped_timer = 0
         self.invulnerable_timer = 0
+        self.star_duration = 0
 
         # Orientation de la voiture
         self.angle: float = 0.0
+        # Direction reelle du mouvement : elle suit progressivement
+        # l'orientation de la carrosserie selon l'adherence du terrain.
+        self.velocity_angle: float = 0.0
 
-        # Type ou chemin de l'image de la voiture
-        self.typecar = typecar
         self.sprite = self.build_sprite()
-        self.star_duration = 0
 
-    def accelerate(self) -> None:
-        """
-        Accelere la voiture en tenant compte des effets actifs.
-        """
-
+    def accelerate(self, terrain=None) -> None:
+        """Accelere en tenant compte de la traction du terrain."""
         if self.stopped_timer > 0:
             return
 
-        acceleration = CAR_ACCELERATION + self.boost_power
+        traction = getattr(terrain, "traction", 1.0) if terrain is not None else 1.0
+        traction = max(0.05, min(1.0, float(traction)))
+        acceleration = (
+            CAR_ACCELERATION * self.spec.acceleration + self.boost_power
+        ) * traction
 
-        # La banane reduit l'acceleration
         if self.slow_timer > 0:
             acceleration *= 0.5
 
-        self.speed += acceleration
+        self.speed = min(self.speed + acceleration, self.max_speed)
 
-    def freinage(self) -> None:
-        """
-        Freine la voiture sans lui faire changer de sens.
-        """
-
+    def freinage(self, terrain=None) -> None:
+        """Freine sans inverser le sens de deplacement."""
         if self.stopped_timer > 0:
             self.speed = 0.0
             return
 
+        friction = getattr(terrain, "friction", 1.0) if terrain is not None else 1.0
+        brake = CAR_FREINAGE * (0.5 + max(0.0, min(1.0, float(friction))))
         if self.speed > 0:
-            self.speed = max(0, self.speed - CAR_FREINAGE)
-
+            self.speed = max(0.0, self.speed - brake)
         elif self.speed < 0:
-            self.speed = min(0, self.speed + CAR_FREINAGE)
+            self.speed = min(0.0, self.speed + brake)
 
-    def reculer(self) -> None:
-        """
-        Fait reculer la voiture.
-        """
-
+    def reculer(self, terrain=None) -> None:
+        """Fait reculer la voiture en tenant compte de la traction."""
         if self.stopped_timer > 0:
             return
+        traction = getattr(terrain, "traction", 1.0) if terrain is not None else 1.0
+        self.speed = max(self.speed - CAR_ACCELERATION * max(0.05, min(1.0, float(traction))), -2.0)
 
-        self.speed = max(
-            self.speed - CAR_ACCELERATION,
-            -2.0
-        )
-
-    
     def turn_left(self) -> None:
-<<<<<<< HEAD
         """
         Fait tourner la voiture vers la gauche.
         """
 
-        self.angle -= 3.0
+        if self.speed != 0:
+            self.angle -= self.spec.handling
 
     def turn_right(self) -> None:
         """
         Fait tourner la voiture vers la droite.
         """
 
-        self.angle += 3.0
-=======
         if self.speed != 0:
-            self.angle -= 2.0
+            self.angle += self.spec.handling
 
-    def turn_right(self) -> None:
-        if self.speed != 0:
-            self.angle += 2.0
+    def update_position(self, terrain=None) -> None:
+        """Met a jour la position avec une inertie laterale dependante du terrain.
 
->>>>>>> origin/partie-3-Vanessa
-
-    def update_position(self) -> None:
+        Sur une route adherente, la direction du mouvement suit rapidement
+        la voiture. Sur la glace ou l'eau, elle met plus de temps a changer :
+        la voiture conserve donc davantage son elan et derape dans les virages.
         """
-        Met a jour la position de la voiture en fonction
-        de sa vitesse et de son angle.
-        """
+        grip = getattr(terrain, "grip", 1.0) if terrain is not None else 1.0
+        friction = getattr(terrain, "friction", 1.0) if terrain is not None else 1.0
+        grip = max(0.0, min(1.0, float(grip)))
+        friction = max(0.0, min(1.0, float(friction)))
 
-        rad = math.radians(self.angle)
+        # La friction faible des terrains glissants conserve la vitesse.
+        rolling_resistance = 0.002 + 0.008 * friction
+        self.speed *= max(0.0, 1.0 - self.spec.drag - rolling_resistance)
+        if abs(self.speed) < 0.01:
+            self.speed = 0.0
 
+        # L'angle de vitesse rattrape progressivement l'orientation du sprite.
+        # Plus le grip est faible, plus le mouvement continue tout droit.
+        angle_difference = (self.angle - self.velocity_angle + 180) % 360 - 180
+        steering_blend = 0.03 + 0.55 * grip
+        self.velocity_angle = (self.velocity_angle + angle_difference * steering_blend) % 360
+
+        rad = math.radians(self.velocity_angle)
         self.x += self.speed * math.sin(rad)
         self.y -= self.speed * math.cos(rad)
 
-        # Eviter que la voiture sorte completement de l'ecran
         margin = max(CAR_WIDTH, CAR_HEIGHT) // 2
 
         self.x = max(
@@ -143,18 +150,18 @@ class Car:
         Charge et redimensionne l'image de la voiture.
         """
 
-        car_image = pygame.image.load(
-            self.typecar
-        ).convert_alpha()
+        image_path = self.spec.image_path
+        if not Path(image_path).is_absolute():
+            image_path = Path(__file__).resolve().parent.parent / image_path
+        car_image = pygame.image.load(str(image_path)).convert_alpha()
 
         car_image = pygame.transform.scale(
             car_image,
             (CAR_WIDTH, CAR_HEIGHT)
         )
 
-        # Les sprites fournis dans le dossier cars sont orientes vers le bas.
-        # Le jeu considere l'angle 0 comme une voiture dirigee vers le haut.
-        # On retourne donc le sprite pour aligner son avant avec le mouvement.
+        # Les sprites sont orientes vers le bas.
+        # Le jeu considere l'angle 0 comme vers le haut.
         car_image = pygame.transform.rotate(car_image, 180)
 
         return car_image
@@ -203,6 +210,7 @@ class Car:
         """
 
         self.invulnerable_timer = duration
+        self.star_duration = duration
 
     def apply_slow(self, duration):
         """
@@ -225,6 +233,7 @@ class Car:
             return False
 
         self.speed = 0.0
+        self.velocity_angle = self.angle
         self.stopped_timer = duration
         return True
 
@@ -233,21 +242,17 @@ class Car:
         Met a jour la duree de tous les effets temporaires.
         """
 
-        # Mise a jour du boost
         self.update_boost()
 
-        # Mise a jour du ralentissement
         if self.slow_timer > 0:
             self.slow_timer -= 1
 
-        # Mise a jour de l'arret force
         if self.stopped_timer > 0:
             self.stopped_timer -= 1
 
             if self.stopped_timer > 0:
                 self.speed = 0.0
 
-        # Mise a jour de l'invulnerabilite
         if self.invulnerable_timer > 0:
             self.invulnerable_timer -= 1
 
