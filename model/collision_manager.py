@@ -65,6 +65,7 @@ class CollisionManager:
         if self.collides(car, circuit):
             car.x, car.y = old_x, old_y
             car.speed = 0.0
+            car.lateral_speed = 0.0
             car.velocity_angle = car.angle
             return True
 

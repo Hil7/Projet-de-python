@@ -255,6 +255,8 @@ def load_circuit(json_path):
     level = data["level"]
     difficulty = data["difficulty"]
     laps = data["laps"]
+    if type(laps) is not int or laps < 1:
+        raise ValueError("Le nombre de tours doit etre un entier positif.")
 
     # Couleur des cases vides
     void_color = data.get("void_color", [0, 0, 0])

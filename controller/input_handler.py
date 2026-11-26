@@ -9,6 +9,7 @@ MAPPING_JOUEUR1 = {
     pygame.K_LEFT: "turn_left",
     pygame.K_RIGHT: "turn_right",
     pygame.K_SPACE: "freinage",
+    pygame.K_RSHIFT: "drift",
 }
 
 # Joueur 2 : commandes AZERTY (QZSD)
@@ -18,6 +19,7 @@ MAPPING_JOUEUR2 = {
     pygame.K_s: "reculer",
     pygame.K_d: "turn_right",
     pygame.K_LSHIFT: "freinage",
+    pygame.K_LCTRL: "drift",
 }
 
 

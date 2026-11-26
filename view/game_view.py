@@ -806,7 +806,7 @@ class GameView:
             self.screen.blit(detail_surface, detail_surface.get_rect(center=(rect.centerx, y + 54)))
 
         # Panneau des commandes conserve en bas de l'ecran.
-        panel_height = 185
+        panel_height = 205
         panel_y = screen_height - panel_height - 10
         panel = pygame.Rect(15, panel_y, WINDOW_WIDTH - 30, panel_height)
         pygame.draw.rect(self.screen, COLOR_PANEL, panel, border_radius=10)
@@ -817,11 +817,13 @@ class GameView:
 
         player1_controls = [
             "JOUEUR 1", "Fleche haut : accelerer", "Fleche bas : reculer",
-            "Fleches gauche/droite : tourner", "Espace : freiner", "E : utiliser un objet", "R : débloquer"
+            "Fleches gauche/droite : tourner", "Espace : freiner", "E : utiliser un objet",
+            "R : débloquer", "Shift droit : déraper"
         ]
         player2_controls = [
             "JOUEUR 2", "Z : accelerer", "S : reculer", "Q / D : tourner",
-            "Shift gauche : freiner", "F : utiliser un objet", "Backspace : débloquer"
+            "Shift gauche : freiner", "F : utiliser un objet", "Backspace : débloquer",
+            "Ctrl gauche : déraper"
         ]
 
         # Les commandes sont espacees de 19 pixels pour rester lisibles.

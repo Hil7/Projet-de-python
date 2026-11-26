@@ -61,6 +61,7 @@ Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez le
 - Espace : freiner
 - E : utiliser un boost
 - R : débloquer
+- Shift droit : déraper (frein à main)
 
 **JOUEUR 2 :**
 
@@ -70,12 +71,13 @@ Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez le
 - Shift gauche : freiner
 - F : utiliser un boost
 - Backspace : débloquer
+- Ctrl gauche : déraper (frein à main)
 
 ### Règles de course et tours
 
 - **Validation d'un tour** : le joueur doit franchir tous les checkpoints (drapeaux jaunes) **dans l'ordre**, puis passer la **case** d'arrivée.
-- **Enchaînement des manches** : dès qu'un joueur termine un tour, la manche s'arrête, le gagnant du tour s'affiche à l'écran, puis la course se réinitialise pour le tour suivant.
-- **Nombre de manches et départage** : un match se joue en **2 manches d'un tour chacune**, avec inversion des positions de départ à la 2e manche pour garantir l'équité. En cas d'égalité (**1 point chacun**), une **3e manche** est lancée avec des positions de départ choisies aléatoirement entre les deux emplacements.
+- **Enchaînement des manches** : dès qu'un joueur termine le nombre de tours prévu pour le circuit, la manche s'arrête, le gagnant s'affiche, puis la course se réinitialise pour la manche suivante.
+- **Nombre de manches et départage** : un match se joue en **2 manches**. Le nombre de tours par manche est défini dans le fichier JSON du circuit (`laps`). Les positions de départ sont inversées à la 2e manche pour garantir l'équité. En cas d'égalité (**1 point chacun**), une **3e manche** est lancée avec des positions de départ choisies aléatoirement entre les deux emplacements.
 - **Appuie sur Entrée** : après les 2 ou 3 tours si vous souhaitez rejouer ce map appuyer sur **entrée** ou sinon **échap** pour revenir à l'accueil.
 
 ## Création et configuration des circuits
@@ -175,8 +177,19 @@ Exemple dans le fichier JSON des obstacles :
 
 ```json
 {
-  {"code": "WHR", "col": 3, "row": 0, "collision": {"width": 40, "height": 10, "offset_x": 0, "offset_y": 6}},
-        
+  "obstacles": [
+    {
+      "code": "WHR",
+      "col": 3,
+      "row": 0,
+      "collision": {
+        "width": 40,
+        "height": 10,
+        "offset_x": 0,
+        "offset_y": 6
+      }
+    }
+  ]
 }
 ```
 

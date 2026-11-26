@@ -1,2 +1,14 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Outils et fichiers temporaires
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

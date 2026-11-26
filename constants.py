@@ -12,6 +12,11 @@ CAR_FREINAGE = 0.01
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
 
+# --- Drift ---
+DRIFT_GRIP_FACTOR = 0.15   # part de l'adherence laterale conservee en drift
+DRIFT_MIN_SPEED = 2.0      # vitesse mini (px/frame) pour pouvoir deraper
+DRIFT_STEER_BOOST = 1.2    # train arriere qui glisse : la voiture pivote plus vite
+
 
 class GameState:
     MENU = "menu"

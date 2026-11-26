@@ -39,6 +39,7 @@ class GameModel:
         # Charge les circuits JSON
         self.tracks = load_all_circuits()
         self.selected_track = 0
+        self.total_laps = 1
 
         # Voitures choisies par les joueurs
         self.car_choices = {
@@ -144,6 +145,7 @@ class GameModel:
         track_data = self.tracks[self.selected_track]
 
         self.track_template = track_data["circuit"]
+        self.total_laps = track_data["laps"]
 
         self.round_number = 1
         self.round_scores = {1: 0, 2: 0}
@@ -163,7 +165,7 @@ class GameModel:
 
         self.race_coordinator = RaceCoordinator(
             checkpoints=self.circuit.checkpoints,
-            total_laps=1,
+            total_laps=self.total_laps,
             player_ids=[1, 2]
         )
 
@@ -376,6 +378,7 @@ class GameModel:
         car.stopped_timer = 0
         car.angle = car.angle % 360
         car.velocity_angle = car.angle
+        car.lateral_speed = 0.0
 
     def show_player_message(
         self,
@@ -682,9 +685,10 @@ class GameModel:
                 car.y = old_y
                 car.speed = 0.0
                 other_car.speed = 0.0
+                car.lateral_speed = 0.0
+                other_car.lateral_speed = 0.0
                 car.velocity_angle = car.angle
                 other_car.velocity_angle = other_car.angle
-
             self.check_void(player_id)
 
             block_event = self.detect_block_passage(player_id)

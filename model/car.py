@@ -10,7 +10,10 @@ from constants import (
     TILE_SIZE,
     CAR_FREINAGE,
     WINDOW_WIDTH,
-    WINDOW_HEIGHT
+    WINDOW_HEIGHT,
+    DRIFT_GRIP_FACTOR,
+    DRIFT_MIN_SPEED,
+    DRIFT_STEER_BOOST
 )
 
 from model.car_spec import CarSpec
@@ -50,6 +53,15 @@ class Car:
         # Direction reelle du mouvement : elle suit progressivement
         # l'orientation de la carrosserie selon l'adherence du terrain.
         self.velocity_angle: float = 0.0
+
+        # --- Drift ---
+        # self.speed        : vitesse LONGITUDINALE (dans l'axe du capot)
+        # self.lateral_speed: vitesse LATERALE (perpendiculaire au capot,
+        #                     > 0 = la voiture glisse vers sa droite)
+        # Le vecteur vitesse reel = speed * avant + lateral_speed * droite.
+        self.lateral_speed: float = 0.0
+        self._drift_input: bool = False  # le joueur tire le frein a main
+        self.drifting: bool = False      # la voiture derape reellement
 
         self.sprite = self.build_sprite()
 
@@ -95,7 +107,7 @@ class Car:
         """
 
         if self.speed != 0:
-            self.angle -= self.spec.handling
+            self._steer(-self.spec.handling)
 
     def turn_right(self) -> None:
         """
@@ -103,47 +115,101 @@ class Car:
         """
 
         if self.speed != 0:
-            self.angle += self.spec.handling
+            self._steer(self.spec.handling)
+
+    def _steer(self, delta_deg: float) -> None:
+        """
+        Tourne le capot de delta_deg degres (> 0 = vers la droite).
+
+        Idee cle du drift : braquer change l'ORIENTATION de la voiture,
+        mais pas la direction dans laquelle elle se deplace (inertie).
+        Vu depuis la voiture, le vecteur vitesse tourne donc de -delta :
+        une partie de la vitesse "avant" se transforme en vitesse laterale.
+        C'est une simple rotation 2D du couple (speed, lateral_speed).
+        """
+
+        if self.drifting:
+            delta_deg *= DRIFT_STEER_BOOST
+
+        d = math.radians(delta_deg)
+        v_f, v_r = self.speed, self.lateral_speed
+
+        self.speed = v_f * math.cos(d) + v_r * math.sin(d)
+        self.lateral_speed = -v_f * math.sin(d) + v_r * math.cos(d)
+        self.angle += delta_deg
+
+    def drift(self) -> None:
+        """
+        Frein a main : demande a la voiture de deraper pendant cette frame.
+        L'effet est applique dans update_position().
+        """
+
+        self._drift_input = True
+
+    def slip_angle(self) -> float:
+        """
+        Angle de derapage en degres : ecart entre la direction du capot
+        et la direction reelle du deplacement (0 = la voiture roule droit).
+        """
+
+        if self.speed == 0 and self.lateral_speed == 0:
+            return 0.0
+
+        return math.degrees(math.atan2(self.lateral_speed, abs(self.speed)))
 
     def update_position(self, terrain=None) -> None:
-        """Met a jour la position avec une inertie laterale dependante du terrain.
-
-        Sur une route adherente, la direction du mouvement suit rapidement
-        la voiture. Sur la glace ou l'eau, elle met plus de temps a changer :
-        la voiture conserve donc davantage son elan et derape dans les virages.
         """
-        grip = getattr(terrain, "grip", 1.0) if terrain is not None else 1.0
-        friction = getattr(terrain, "friction", 1.0) if terrain is not None else 1.0
+        Met a jour la position de la voiture selon le terrain.
+
+        Le parametre peut etre un objet Terrain (avec grip et friction)
+        ou directement une valeur numerique d'adherence.
+        """
+        if isinstance(terrain, (int, float)):
+            grip = float(terrain)
+            friction = 1.0
+        else:
+            grip = getattr(terrain, "grip", 1.0) if terrain is not None else 1.0
+            friction = getattr(terrain, "friction", 1.0) if terrain is not None else 1.0
+
         grip = max(0.0, min(1.0, float(grip)))
         friction = max(0.0, min(1.0, float(friction)))
 
-        # La friction faible des terrains glissants conserve la vitesse.
+        # Le drift est actif uniquement si la voiture roule assez vite.
+        self.drifting = self._drift_input and abs(self.speed) > DRIFT_MIN_SPEED
+        self._drift_input = False
+
+        # Resistance de roulement et frottements de l'air.
         rolling_resistance = 0.002 + 0.008 * friction
         self.speed *= max(0.0, 1.0 - self.spec.drag - rolling_resistance)
+        self.lateral_speed *= 1.0 - self.spec.drag
+
+        # L'adherence reduit la glissade laterale.
+        lateral_grip = grip * (DRIFT_GRIP_FACTOR if self.drifting else 1.0)
+        self.lateral_speed *= 1.0 - lateral_grip
+
         if abs(self.speed) < 0.01:
             self.speed = 0.0
+        if abs(self.lateral_speed) < 0.01:
+            self.lateral_speed = 0.0
 
-        # L'angle de vitesse rattrape progressivement l'orientation du sprite.
-        # Plus le grip est faible, plus le mouvement continue tout droit.
-        angle_difference = (self.angle - self.velocity_angle + 180) % 360 - 180
-        steering_blend = 0.03 + 0.55 * grip
-        self.velocity_angle = (self.velocity_angle + angle_difference * steering_blend) % 360
+        # Repere de la voiture : avant = (sin(a), -cos(a)),
+        # droite = (cos(a), sin(a)).
+        angle_rad = math.radians(self.angle)
+        dx = self.speed * math.sin(angle_rad) + self.lateral_speed * math.cos(angle_rad)
+        dy = -self.speed * math.cos(angle_rad) + self.lateral_speed * math.sin(angle_rad)
 
-        rad = math.radians(self.velocity_angle)
-        self.x += self.speed * math.sin(rad)
-        self.y -= self.speed * math.cos(rad)
+        self.x += dx
+        self.y += dy
+
+        # Conserve la direction reelle du mouvement pour les recuperations.
+        if dx != 0 or dy != 0:
+            self.velocity_angle = math.degrees(math.atan2(dx, -dy)) % 360
+        else:
+            self.velocity_angle = self.angle % 360
 
         margin = max(CAR_WIDTH, CAR_HEIGHT) // 2
-
-        self.x = max(
-            margin,
-            min(WINDOW_WIDTH - margin, self.x)
-        )
-
-        self.y = max(
-            margin,
-            min(WINDOW_HEIGHT - margin, self.y)
-        )
+        self.x = max(margin, min(WINDOW_WIDTH - margin, self.x))
+        self.y = max(margin, min(WINDOW_HEIGHT - margin, self.y))
 
     def build_sprite(self) -> pygame.Surface:
         """
@@ -221,6 +287,7 @@ class Car:
             return False
 
         self.speed *= 0.5
+        self.lateral_speed *= 0.5
         self.slow_timer = duration
         return True
 
@@ -234,6 +301,7 @@ class Car:
 
         self.speed = 0.0
         self.velocity_angle = self.angle
+        self.lateral_speed = 0.0
         self.stopped_timer = duration
         return True
 
@@ -252,6 +320,7 @@ class Car:
 
             if self.stopped_timer > 0:
                 self.speed = 0.0
+                self.lateral_speed = 0.0
 
         if self.invulnerable_timer > 0:
             self.invulnerable_timer -= 1
