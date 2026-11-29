@@ -4,7 +4,7 @@
   "difficulty": "Intermediate",
   "laps": 1,
   "void_color": [5, 42, 30],
-  "background": "fond_png/forest map.png",
+  "background": "fond_png/forest map2.png",
   "grid": [
     ["G","G","G","S","S","S","S","S","S","S","S","S","G","G","G","G"],
     ["G","G","S","S","S","S","S","S","S","S","S","S","S","G","G","G"],
