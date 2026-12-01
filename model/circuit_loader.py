@@ -11,7 +11,7 @@ from model.terrain_map import TILE_MAPPING
 
 from model.grass import Grass
 from model.road import Road
-#from model.dirt import Dirt
+from model.soil import Soil
 from model.ice import Ice
 #from model.rock import Rock
 from model.water import Water
@@ -36,7 +36,7 @@ OBSTACLE_DIR = PROJECT_DIR / "obstacles"
 TERRAIN_CLASSES = {
     "grass": Grass,
     "road": Road,
-    #"soil": Dirt,
+    "soil": Soil,
     "ice": Ice,
     #"rocky": Rock,
     "water": Water,
