@@ -35,7 +35,7 @@ class Circuit:
 
         self.starting_blocks = blocks.get("starting_blocks", [])
         self.checkpoints = blocks.get("checkpoints", [])
-        self.finish_line = blocks.get("finish_line")
+        self.finish_line = blocks.get("finish_line",[])
         self.item_blocks = blocks.get("item_blocks", [])
 
     def is_inside(self, col: int, row: int) -> bool:

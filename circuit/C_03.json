@@ -53,7 +53,12 @@
       {"id": 3, "col": 16, "row": 14}
     ],
     
-    "finish_line": {"col": 4, "row": 6},
+    "finish_line": [
+            {"col": 2, "row": 9},
+            {"col": 3, "row": 9},
+            {"col": 4, "row": 9},
+            {"col": 5, "row": 9}
+        ],
     
     "item_blocks": [
       {"col": 4, "row": 13},

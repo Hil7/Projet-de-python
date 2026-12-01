@@ -112,14 +112,14 @@ def create_blocks(blocks_data):
         return {
             "starting_blocks": [],
             "checkpoints": [],
-            "finish_line": None,
+            "finish_line": [],
             "boosts": [],
             "item_blocks": []
         }
 
     starting_blocks = []
     checkpoints = []
-    finish_line = None
+    finish_line = []
     boosts = []
     item_blocks = []
 
@@ -145,13 +145,12 @@ def create_blocks(blocks_data):
         checkpoints.append(checkpoint)
 
     # Ligne d'arrivee
-    finish_data = blocks_data.get("finish_line")
-
-    if finish_data is not None:
-        finish_line = FinishLine(
+    for finish_data in blocks_data.get("finish_line",[]):
+        finish = FinishLine(
             col=finish_data["col"],
             row=finish_data["row"]
         )
+        finish_line.append(finish)
 
     # Boosts
     for boost_data in blocks_data.get("boosts", []):

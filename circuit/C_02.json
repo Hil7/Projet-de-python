@@ -57,7 +57,11 @@
 
     ],
     
-    "finish_line": {"col": 4, "row": 4},
+    "finish_line": [
+            {"col": 3, "row": 6},
+            {"col": 4, "row": 6},
+            {"col": 5, "row": 6}
+        ],
     
     "item_blocks": [
       {"col": 3, "row": 15},

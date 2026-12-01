@@ -418,30 +418,34 @@ class GameView:
             self.screen.blit(recovery, (rect.x + 8, rect.y + 83))
 
     def _draw_finish_line(self, model: GameModel) -> None:
-        """Affiche un petit drapeau a damier."""
+        """Affiche les cases de la ligne d'arrivée."""
 
-        finish_line = model.circuit.finish_line
+        for finish in model.circuit.finish_line:
 
-        if finish_line is None:
-            return
+            x = finish.col * TILE_SIZE
+            y = finish.row * TILE_SIZE
 
-        center_x = finish_line.col * TILE_SIZE + TILE_SIZE // 2
-        center_y = finish_line.row * TILE_SIZE + TILE_SIZE // 2
+            pygame.draw.rect(
+                self.screen,
+                (255, 255, 255),
+                (x, y, TILE_SIZE, TILE_SIZE)
+            )
 
-        pole_x = center_x - 25
-        pole_top = center_y - 42
-        pole_bottom = center_y + 42
+            square_size = TILE_SIZE // 4
 
-        pygame.draw.line(self.screen, (0, 0, 0), (pole_x, pole_top), (pole_x, pole_bottom), 2)
-
-        # Drapeau a damier de 50 x 30 pixels, fixe en haut du mat.
-        square_size = 10
-
-        for row in range(3):
-            for col in range(5):
-                color = ((255, 255, 255) if (row + col) % 2 == 0 else (0, 0, 0))
-                rect = pygame.Rect(pole_x + col * square_size, pole_top + row * square_size, square_size, square_size)
-                pygame.draw.rect(self.screen, color, rect)
+            for row in range(4):
+                for col in range(4):
+                    if (row + col) % 2 == 0:
+                        pygame.draw.rect(
+                            self.screen,
+                            (0, 0, 0),
+                            (
+                                x + col * square_size,
+                                y + row * square_size,
+                                square_size,
+                                square_size
+                            )
+                        )
     
 
     def _draw_player_progress(self, model: GameModel) -> None:

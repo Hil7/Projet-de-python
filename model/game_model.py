@@ -434,11 +434,10 @@ class GameModel:
             if item_block.col == col and item_block.row == row:
                 return ("item_block", item_block)
 
-        finish_line = self.circuit.finish_line
-
-        if finish_line is not None:
-            if finish_line.col == col and finish_line.row == row:
-                return ("finish_line", finish_line)
+        # Détection de la ligne d'arrivée
+        for finish in self.circuit.finish_line:
+            if finish.col == col and finish.row == row:
+                return ("finish_line", finish)
 
         return None
 
