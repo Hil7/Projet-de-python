@@ -424,11 +424,17 @@ class GameModel:
             if item_block.col == col and item_block.row == row:
                 return ("item_block", item_block)
 
-        finish_line = self.circuit.finish_line
+        finish_lines = self.circuit.finish_line
 
-        if finish_line is not None:
-            if finish_line.col == col and finish_line.row == row:
-                return ("finish_line", finish_line)
+        if finish_lines is not None:
+
+            # Accepte une seule case ou plusieurs cases
+            if not isinstance(finish_lines, (list, tuple)):
+                finish_lines = [finish_lines]
+
+            for finish_line in finish_lines:
+                if finish_line.col == col and finish_line.row == row:
+                    return ("finish_line", finish_line)
 
         return None
 

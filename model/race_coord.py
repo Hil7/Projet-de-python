@@ -3,7 +3,9 @@ class RaceCoordinator:
 
     def __init__(self, checkpoints, total_laps, player_ids=(1, 2)):
         self.total_laps = total_laps
-        self.checkpoints = sorted(checkpoints, key=lambda checkpoint: checkpoint.checkpoint_id)
+        # Un seul checkpoint logique par ID,
+        # même s'il occupe plusieurs cases sur la piste.
+        self.checkpoints = sorted({checkpoint.checkpoint_id: checkpoint for checkpoint in checkpoints}.values(),key=lambda checkpoint: checkpoint.checkpoint_id)
         self.players = {
             player_id: {"laps_completed": 0, "next_checkpoint": 0, "validated_checkpoints": set()}
             for player_id in player_ids

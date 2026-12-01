@@ -65,11 +65,11 @@ def ajouter_grille(
 
 if __name__ == "__main__":
     ajouter_grille(
-        chemin_entree="fond_png/lava map.png",   # Remplacez par le chemin de votre image
-        chemin_sortie="grille_map/lava_grille.png",
-        colonnes=16,
-        lignes=12,
-        taille_case=64,
+        chemin_entree="fond_png/piste1.png",   # Remplacez par le chemin de votre image
+        chemin_sortie="grille_map/RaceTrack_grille.png",
+        colonnes=32,
+        lignes=24,
+        taille_case=24,
         redimensionner_image=True,       # Mettre False pour garder la taille d'origine
         afficher_coordonnees=True,       # Mettre False pour masquer "col,ligne"
     )
