@@ -8,19 +8,18 @@ Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré d
 - Python 3
 - `pip`
 - `pygame`
+- `Pillow` (uniquement pour utiliser `grille.py`)
 
 
 ## Installation des outils externes
 
-- **Tiled** : pour créer les différentes cartes de **16 × 12** tuiles (`Tile Size = 64`).
-- **XnConvert** : pour redimensionner en **64 × 64** les groupes d'images de décors de tailles différentes.
+- **Tiled** : pour créer les différentes cartes de **32 × 24** tuiles (`Tile Size = 32`).
 
 ## Tâches Hillary
 
 - Création et gestion des circuits et terrains
 - Gestion des checkpoints et blocs spéciaux
-- Création et gestion des obstacles
-- Gestion des collisions avec les voitures et les obstacles
+- Gestion des collisions avec les cases de mur `X`
 - Gestion des objets et de leurs effets
 - Participation à l'interface, au contrôleur et aux tests
 - Participation à l'intégration et à la documentation du projet
@@ -82,7 +81,7 @@ Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez le
 
 ## Création et configuration des circuits
 
-Chaque carte repose sur une grille de **16 colonnes × 12 lignes** (`64 px` par case). L'outil `grille.py` permet de superposer une grille numérotée sur une image et d'enregistrer le résultat dans `grille_map`, ce qui facilite le repérage des coordonnées exactes pour placer les blocs, obstacles et décors.
+Chaque carte repose actuellement sur une grille de **32 colonnes × 24 lignes** (`32 px` par case). L'outil `grille.py` permet de superposer une grille numérotée sur une image et d'enregistrer le résultat dans `grille_map`, ce qui facilite le repérage des coordonnées exactes pour placer les blocs et les cases de collision.
 
 Une fois les fichiers JSON prêts, `game_view.py` assemble et affiche le circuit.
 
@@ -91,9 +90,9 @@ Une fois les fichiers JSON prêts, `game_view.py` assemble et affiche le circuit
 Deux méthodes sont possibles :
 
 1. **Via Tiled** : créer le terrain dans Tiled, l'exporter en image, puis placer le fichier dans le dossier `fond_png`.
-2. **Via un fichier `.json`** : définir une matrice `grid` de **16 colonnes × 12 lignes** à l'aide des codes du dictionnaire `terrain_map.py`.
+2. **Via un fichier `.json`** : définir une matrice `grid` de **32 colonnes × 24 lignes** à l'aide des codes du dictionnaire `terrain_map.py`.
 
-> **Important :** même avec la méthode Tiled, la matrice `grid` reste nécessaire pour que la voiture détecte le type de sol et adapte sa physique (adhérence, dérapages, etc.).
+> **Important :** même avec la méthode Tiled, la matrice `grid` reste nécessaire pour que la voiture détecte le type de sol, adapte sa physique (adhérence, dérapages, etc.) et détecte les cases de collision `X`.
 
 Types de terrain (`terrain_map.py`) :
 
@@ -102,10 +101,12 @@ Types de terrain (`terrain_map.py`) :
 - `G` : Herbe (*Grass*)
 - `W` : Eau (*Water*)
 - `S` : Terre (*Soil*)
-- `K` : Roche (*Rocky*)
+- `X` : Mur invisible (*Wall*) — bloque les voitures.
 - `V` : Vide (*Void*) — téléporte la voiture au dernier checkpoint franchi, ou au point de départ si aucun checkpoint n'a encore été validé.
 
-Chaque type de terrain possède son image dans `terrains`, sauf `V` (case vide) qui utilise la couleur RGB définie par `void_color` dans le JSON du circuit :
+Chaque type de terrain possède son image dans `terrains`, sauf `V` (case vide) et `X` (mur invisible). `V` utilise la couleur RGB définie par `void_color` dans le JSON du circuit :
+
+Exemple simplifié de structure JSON (les circuits actuels utilisent une grille de 32 × 24 cases) :
 
 ```json
 {
@@ -156,68 +157,18 @@ Exemple :
 }
 ```
 
-### 3. Ajouter les obstacles
+### 3. Ajouter les cases de collision
 
-Le fichier `decor_map.py` regroupe environ une centaine d'entrées réparties entre **obstacles** (avec collision) et **décors visuels** (`_visual`, sans collision).
-
-Exemples dans `decor_map.py` :
-
-```python
-"R": _visual("Rockycrack", "Rockycrack.png"),
-"R01R": _obstacle("Rock_01_result", "Rock_01_result.png", collision_width=45, collision_height=35),
-```
-
-- `width` et `height` correspondent aux dimensions de la hitbox (et non à la taille du sprite).
-- Trois formes de collision existent : rectangulaire, circulaire et carrée.
-- Les décalages (`offset_x`, `offset_y`) sont exprimés en pixels par rapport au centre de la case :
-  - `offset_x` : positif vers la droite (`5`), négatif vers la gauche (`-5`).
-  - `offset_y` : positif vers le bas (`3`), négatif vers le haut (`-3`).
-
-Exemple dans le fichier JSON des obstacles :
-
-```json
-{
-  "obstacles": [
-    {
-      "code": "WHR",
-      "col": 3,
-      "row": 0,
-      "collision": {
-        "width": 40,
-        "height": 10,
-        "offset_x": 0,
-        "offset_y": 6
-      }
-    }
-  ]
-}
-```
-
-### 4. Ajouter les décors (méthode JSON)
-
-Si vous construisez le circuit via JSON, utilisez les éléments de type `visual` de `decor_map.py` dans un fichier JSON dédié aux décors. Ces éléments n'ont aucune collision. Si `width` et `height` sont précisés, ils définissent la taille d'affichage du décor :
-
-```json
-"decorations": [
-  { "code": "B1", "col": 0, "row": 1 },
-  { "code": "B1", "col": 0, "row": 2 },
-  { "code": "B1", "col": 1, "row": 1 },
-  { "code": "B1", "col": 1, "row": 2 },
-  { "code": "F1", "col": 2, "row": 3, "width": 48, "height": 48 },
-  { "code": "F1", "col": 0, "row": 7, "width": 48, "height": 48 },
-  { "code": "F2", "col": 5, "row": 11 }
-]
-```
-
+Le code `X` représente un mur invisible : il n'a pas d'image propre, mais la voiture ne peut pas le traverser. Il est défini dans `model/terrain_map.py` et sa collision est gérée dans `model/collision_manager.py`. Les cases `X` sont directement inscrites dans la grille `grid` du circuit.
 
 ## Collisions et débogage
 
-`model/collision_manager.py` vérifie l'intersection entre la hitbox de chaque voiture et les hitboxes des obstacles (formes rectangulaires et circulaires). En cas de contact, la voiture est replacée à sa position précédente et sa vitesse est annulée.
+`model/collision_manager.py` vérifie l'intersection entre la hitbox de chaque voiture et les cases `X`. En cas de contact, la voiture est replacée à sa position précédente et sa vitesse est amortie.
 
-- **Touche `F3`** : affiche ou masque les hitboxes pendant la course (**rouge** pour les obstacles, **vert** pour les voitures), pratique pour vérifier l'alignement et la taille des zones de collision.
+- **Touche `F3`** : affiche ou masque les hitboxes pendant la course (**vert** pour les voitures et leurs hitboxes), pratique pour vérifier l'alignement et la taille des zones de collision.
 
 
-## Boosts et objets
+## Objets
 
 1. **Banane** : déposée derrière la voiture selon son orientation, avec un délai de sécurité de **25 frames** pour éviter que le lanceur ne la touche immédiatement. Lorsqu'une voiture glisse dessus, elle est ralentie, entourée d'un **cercle orange**, et un message s'affiche dans le terminal.
 2. **Bombe** : affiche un compte à rebours au-dessus d'elle. Lorsqu'une voiture est immobilisée par l'explosion, un **contour rouge** entoure la bombe et la voiture.
@@ -232,7 +183,6 @@ Si vous construisez le circuit via JSON, utilisez les éléments de type `visual
 L'IA a été utilisée pour :
 
 1. Structurer et comprendre les étapes de développement du jeu.
-2. Générer du code répétitif (notamment certaines entrées de `decor_map.py`), tout en vérifiant et testant manuellement chaque portion de code.
 3. Aider au débogage.
 4. Vérification de grammaires
 

@@ -4,8 +4,8 @@ class Water(Terrain):
 
     def __init__(self):
         super().__init__(
-            grip=0.05,
-            friction=0.05,
-            traction=0.1,
+            grip=0.0,
+            friction=0.02,
+            traction=0.15,
             image_path="terrains/Water_Tile.png"
         )

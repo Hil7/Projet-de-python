@@ -1,71 +1,96 @@
-import math
 import pygame
 
-from constants import CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+from constants import TILE_SIZE
+from model.wall import Wall
 
 
 class CollisionManager:
-    """Detecte les contacts entre les voitures et les obstacles solides."""
+    """Detecte les collisions entre les voitures et les cases mur X."""
+
+    # Petite marge retiree autour du sprite pour eviter les collisions
+    # provoquees uniquement par les extremites du rectangle englobant.
+    CAR_HITBOX_MARGIN = 10
 
     def __init__(self, tile_size: int = TILE_SIZE):
         self.tile_size = tile_size
 
     def _car_sprite_and_rect(self, car):
-        # Recupere le sprite tourne pour utiliser sa silhouette reelle.
         return car.get_rotated_sprite()
 
-    @staticmethod
-    def _circle_rect_collision(center_x, center_y, radius, rect):
-        closest_x = max(rect.left, min(center_x, rect.right))
-        closest_y = max(rect.top, min(center_y, rect.bottom))
-        dx = center_x - closest_x
-        dy = center_y - closest_y
-        return dx * dx + dy * dy <= radius * radius
+    def _car_collision_mask(self, car_sprite):
+        """Construit une hitbox legerement resserree a partir de l'alpha du sprite."""
+        source_mask = pygame.mask.from_surface(car_sprite)
+        width, height = source_mask.get_size()
+        margin = self.CAR_HITBOX_MARGIN
+        mask = pygame.mask.Mask((width, height))
 
-    def collides(self, car, circuit) -> bool:
-        """Indique si la hitbox de la voiture touche un obstacle du circuit."""
-        car_sprite, car_rect = self._car_sprite_and_rect(car)
-        car_mask = pygame.mask.from_surface(car_sprite)
+        for y in range(margin, max(margin, height - margin)):
+            for x in range(margin, max(margin, width - margin)):
+                if source_mask.get_at((x, y)):
+                    mask.set_at((x, y), 1)
 
-        for obstacle in circuit.obstacles:
-            if obstacle.collision_type == "circle":
-                cx, cy, radius = obstacle.get_collision_circle(self.tile_size)
-                if self._circle_rect_collision(cx, cy, radius, car_rect):
-                    return True
-            else:
-                obstacle_rect = obstacle.get_collision_rect(self.tile_size)
-                if not car_rect.colliderect(obstacle_rect):
+        return mask
+
+    def _collides_with_walls(self, car_rect, car_mask, circuit):
+        """Teste uniquement les cases X, avec la silhouette reduite de la voiture."""
+        rows = getattr(circuit, "grid", [])
+        if not rows:
+            return False
+
+        first_col = max(0, car_rect.left // self.tile_size)
+        last_col = min(len(rows[0]) - 1, car_rect.right // self.tile_size)
+        first_row = max(0, car_rect.top // self.tile_size)
+        last_row = min(len(rows) - 1, car_rect.bottom // self.tile_size)
+
+        for row_idx in range(first_row, last_row + 1):
+            for col_idx in range(first_col, last_col + 1):
+                tile = rows[row_idx][col_idx]
+                if not isinstance(tile.get_terrain(), Wall):
                     continue
 
-                # Le masque evite les faux positifs dus au rectangle englobant
-                # le sprite lorsque la voiture est tournee.
-                obstacle_mask = pygame.mask.Mask(
-                    (obstacle_rect.width, obstacle_rect.height), fill=True
+                wall_rect = pygame.Rect(
+                    col_idx * self.tile_size,
+                    row_idx * self.tile_size,
+                    self.tile_size,
+                    self.tile_size
                 )
+
                 offset = (
-                    obstacle_rect.left - car_rect.left,
-                    obstacle_rect.top - car_rect.top
+                    wall_rect.left - car_rect.left,
+                    wall_rect.top - car_rect.top
                 )
-                if car_mask.overlap(obstacle_mask, offset):
+
+                wall_mask = pygame.mask.Mask(
+                    (self.tile_size, self.tile_size), fill=True
+                )
+
+                if car_mask.overlap(wall_mask, offset):
                     return True
 
         return False
 
-    def move_car(self, car, circuit) -> bool:
-        """Deplace la voiture puis annule son mouvement s'il y a collision.
+    def collides(self, car, circuit) -> bool:
+        """Indique si la hitbox resserree de la voiture touche une case X."""
+        car_sprite, car_rect = self._car_sprite_and_rect(car)
+        car_mask = self._car_collision_mask(car_sprite)
 
-        La position precedente est restauree et la vitesse annulee en cas
-        de contact. Le joueur peut ensuite tourner a l'arret ou utiliser
-        la commande de recuperation.
-        """
+        return self._collides_with_walls(
+            car_rect, car_mask, circuit
+        )
+
+    def move_car(self, car, circuit) -> bool:
+        """Deplace la voiture; en cas de contact, restaure sa position et la repousse."""
         old_x, old_y = car.x, car.y
         terrain = circuit.get_terrain_at_pixel(car.x, car.y)
         car.update_position(terrain)
 
         if self.collides(car, circuit):
             car.x, car.y = old_x, old_y
-            car.speed = 0.0
-            car.lateral_speed = 0.0
+
+            # Petit rebond dans le sens oppose au mouvement qui a provoque
+            # la collision. L'amortissement evite un rebond trop violent.
+            car.speed = -car.speed * 0.25
+            car.lateral_speed = -car.lateral_speed * 0.15
             car.velocity_angle = car.angle
             return True
 

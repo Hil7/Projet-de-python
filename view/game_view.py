@@ -40,9 +40,6 @@ class GameView:
         self.terrain_images = {}
         self.background_images = {}
 
-        # Images des decors et obstacles, chargees une seule fois
-        self.decor_images = {}
-
         # Dossier contenant les images des objets
         self.boost_dir = Path(__file__).resolve().parent.parent / "boost"
 
@@ -52,8 +49,7 @@ class GameView:
             "banane": "banane.png",
             "bombe": "bombe.png",
             "etoile": "etoile.png",
-            "carapace_bleue": "tortue.png",
-            "boost": "fleche.png"
+            "carapace_bleue": "tortue.png"
         }
 
         self.item_images = {}
@@ -186,6 +182,21 @@ class GameView:
             if background_path:
                 self.screen.blit(self.background_images[background_path], (0, 0))
 
+                # Affiche la couleur du void sur les cases V
+                for row_idx, row in enumerate(model.circuit.grid):
+                    for col_idx, tile in enumerate(row):
+
+                        if isinstance(tile.get_terrain(), Void):
+
+                            x = col_idx * TILE_SIZE
+                            y = row_idx * TILE_SIZE
+
+                            pygame.draw.rect(
+                                self.screen,
+                                model.circuit.void_color,
+                                (x, y, TILE_SIZE, TILE_SIZE)
+                            )
+
         # Sans PNG, on conserve l'affichage classique des tiles.
         if not background_path:
             for row_idx, row in enumerate(model.circuit.grid):
@@ -199,13 +210,9 @@ class GameView:
                         image = self._get_tile_image(tile)
                         self.screen.blit(image, (x, y))
 
-        # Affiche les decors et obstacles au-dessus des terrains.
-        self._draw_decorations(model)
-
         # Affichage des blocs
         self._draw_starting_blocks(model)
         self._draw_checkpoints(model)
-        self._draw_boosts(model)
         self._draw_item_blocks(model)
         self._draw_finish_line(model)
 
@@ -242,48 +249,10 @@ class GameView:
 
 
     def _draw_collision_debug(self, model: GameModel) -> None:
-        """Dessine les hitboxes : rouge pour les obstacles, vert pour les voitures."""
-        for obstacle in model.circuit.obstacles:
-            if obstacle.collision_type == "circle":
-                cx, cy, radius = obstacle.get_collision_circle(TILE_SIZE)
-                pygame.draw.circle(self.screen, (255, 40, 40), (cx, cy), radius, 2)
-            else:
-                pygame.draw.rect(self.screen, (255, 40, 40), obstacle.get_collision_rect(TILE_SIZE), 2)
-
+        """Dessine en vert les hitboxes des voitures pour verifier les collisions X."""
         for car in model.cars:
             _, rect = car.get_rotated_sprite()
-            pygame.draw.rect(self.screen, (40, 255, 80), rect, 2)
-
-    def _draw_decorations(self, model: GameModel) -> None:
-        """Affiche les decors visuels et les obstacles du circuit."""
-        for decor in getattr(model.circuit, "decorations", []):
-            if not getattr(decor, "visible", True):
-                continue
-
-            image_path = decor.image_path
-
-            if image_path not in self.decor_images:
-                try:
-                    full_image_path = self.project_dir / image_path
-                    image = pygame.image.load(str(full_image_path)).convert_alpha()
-                    image = pygame.transform.smoothscale(image, (decor.width, decor.height))
-                    self.decor_images[image_path] = image
-                except (pygame.error, FileNotFoundError):
-                    print(f"Impossible de charger le decor : {image_path}")
-                    continue
-
-            x, y = decor.pixel_position(TILE_SIZE)
-
-            # Rapproche les murs des bords de la route.
-            if decor.name == "Wall_h_result":
-                offsets_y = {0: 9, 3: -8, 7: 9, 10: -8}
-                y += offsets_y.get(decor.row, 0)
-
-            elif decor.name == "Wall_V_result":
-                offsets_x = {2: 23, 5: -23, 10: 23, 13: -23}
-                x += offsets_x.get(decor.col, 0)
-
-            self.screen.blit(self.decor_images[image_path], (x, y))
+            pygame.draw.rect(self.screen, (40, 255, 80), rect.inflate(-8, -8), 2)
 
 
     def _draw_starting_blocks(self, model: GameModel) -> None:
@@ -341,28 +310,6 @@ class GameView:
 
             self.screen.blit(text, text.get_rect(center=(pole_x + flag_width // 2, pole_top + flag_height // 2)))
 
-    def _draw_boosts(self, model: GameModel) -> None:
-        """Affiche les boosts en 50 x 50 pixels."""
-
-        original_image = self.item_images.get("boost")
-
-        if original_image is None:
-            return
-
-        size = self.marker_size
-
-        image = pygame.transform.smoothscale(original_image, (size, size))
-
-        for boost in model.circuit.boosts:
-
-            center_x = boost.col * TILE_SIZE + TILE_SIZE // 2
-            center_y = boost.row * TILE_SIZE + TILE_SIZE // 2
-
-            rect = image.get_rect(center=(center_x, center_y))
-
-            self.screen.blit(image, rect)
-
-
     def _draw_item_blocks(self, model: GameModel) -> None:
         """Affiche les blocs d'objets en petite taille."""
 
@@ -411,7 +358,7 @@ class GameView:
 
             self.screen.blit(image, rect)
 
-            # Petit contour lumineux pour distinguer les objets du decor.
+            # Petit contour lumineux pour rendre les objets visibles sur la piste.
             if item_type == "banane":
                 pygame.draw.circle(self.screen, (255, 220, 40), rect.center, size // 2 + 3, 2)
             elif item_type == "bombe":
@@ -463,10 +410,10 @@ class GameView:
                     image = pygame.transform.smoothscale(image, (30, 30))
                     self.screen.blit(image, (rect.x + 8, rect.y + 32))
 
-            key = "E" if player_id == 1 else "F"
+            key = "M" if player_id == 1 else "F"
 
             instruction = self.small_font.render(f"{key} : utiliser l'effet", True, COLOR_TEXT)
-            recovery_key = "R" if player_id == 1 else "Backspace"
+            recovery_key = "Backspace" if player_id == 1 else "R"
             recovery = self.small_font.render(f"{recovery_key} : debloquer", True, (255, 220, 90))
 
             self.screen.blit(instruction, (rect.x + 8, rect.y + 61))

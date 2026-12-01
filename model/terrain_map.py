@@ -20,12 +20,12 @@ TILE_MAPPING = {
         "terrain": "water",
         "image": "terrains/Water_Tile.png"
     },
-    "K": {
-        "terrain": "rocky",
-        "image": "terrains/rocky.png"
-    },
     "V": {
         "terrain": "void",
         "image": None
-    }
+    },
+    "X": {
+            "terrain": "wall",
+            "image": None
+        }
 }

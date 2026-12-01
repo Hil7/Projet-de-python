@@ -7,5 +7,5 @@ class Void(Terrain):
             grip=0,
             friction=0,
             traction=0,
-            image_path="None"
+            image_path=None
         )

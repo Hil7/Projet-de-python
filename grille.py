@@ -4,9 +4,9 @@ from PIL import Image, ImageDraw, ImageFont
 def ajouter_grille(
     chemin_entree: str,
     chemin_sortie: str,
-    colonnes: int = 16,
-    lignes: int = 12,
-    taille_case: int = 64,
+    colonnes: int = 32,
+    lignes: int = 24,
+    taille_case: int = 32,
     redimensionner_image: bool = True,
     couleur_grille: tuple[int, int, int, int] = (255, 255, 0, 160),
     epaisseur: int = 2,
@@ -15,8 +15,8 @@ def ajouter_grille(
     """Superpose une grille (colonnes x lignes) de cases taille_case x taille_case
     sur une image et sauvegarde le résultat.
     """
-    largeur_totale = colonnes * taille_case  # 16 * 64 = 1024
-    hauteur_totale = lignes * taille_case  # 12 * 64 = 768
+    largeur_totale = colonnes * taille_case
+    hauteur_totale = lignes * taille_case
 
     # Ouverture de l'image en RGBA pour supporter la transparence
     img = Image.open(chemin_entree).convert("RGBA")
@@ -65,11 +65,11 @@ def ajouter_grille(
 
 if __name__ == "__main__":
     ajouter_grille(
-        chemin_entree="fond_png/lava map.png",   # Remplacez par le chemin de votre image
-        chemin_sortie="grille_map/lava_grille.png",
-        colonnes=16,
-        lignes=12,
-        taille_case=64,
+        chemin_entree="fond_png/piste1.png",   # Remplacez par le chemin de votre image
+        chemin_sortie="grille_map/P1_grille.png",
+        colonnes=32,
+        lignes=24,
+        taille_case=32,
         redimensionner_image=True,       # Mettre False pour garder la taille d'origine
         afficher_coordonnees=True,       # Mettre False pour masquer "col,ligne"
     )

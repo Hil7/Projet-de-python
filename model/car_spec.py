@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from constants import CAR_ACCELERATION
 
 #Spécifications des voitures

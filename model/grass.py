@@ -4,8 +4,8 @@ class Grass(Terrain):
 
     def __init__(self):
         super().__init__(
-            grip=0.5,
-            friction=0.7,
-            traction=0.5,
+            grip=0.55,
+            friction=0.15,
+            traction=0.65,
             image_path="terrains/Grass_Tile.png"
         )

@@ -422,10 +422,6 @@ class GameModel:
             if checkpoint.col == col and checkpoint.row == row:
                 return ("checkpoint", checkpoint)
 
-        for boost in self.circuit.boosts:
-            if boost.col == col and boost.row == row:
-                return ("boost", boost)
-
         for item_block in self.circuit.item_blocks:
             if item_block.col == col and item_block.row == row:
                 return ("item_block", item_block)
@@ -670,7 +666,7 @@ class GameModel:
             old_x = car.x
             old_y = car.y
 
-            # Deplacement avec detection des obstacles
+            # Deplacement avec detection des collisions sur les cases X
             self.collision_manager.move_car(
                 car,
                 self.circuit
@@ -704,18 +700,7 @@ class GameModel:
 
             block_type, block = block_event
 
-            if block_type == "boost":
-                block.activate(car)
-
-                if block in self.circuit.boosts:
-                    self.circuit.boosts.remove(block)
-
-                self.show_player_message(
-                    player_id,
-                    "Boost recupere !"
-                )
-
-            elif block_type == "item_block":
+            if block_type == "item_block":
                 if block in self.circuit.item_blocks:
                     self.circuit.item_blocks.remove(block)
 

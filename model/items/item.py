@@ -1,6 +1,5 @@
 
 import math
-from math import hypot
 
 
 class PlacedItem:
