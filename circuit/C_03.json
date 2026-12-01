@@ -37,10 +37,20 @@
       {"player": 2, "col": 4, "row": 7,"angle":180}
     ],
     "checkpoints": [
-      {"id": 1, "col": 3, "row": 17},
-      {"id": 2, "col": 20, "row": 20},
-      {"id": 3, "col": 28, "row": 4},
-      {"id": 4, "col": 14, "row": 11}
+      {"id": 1, "col": 14, "row": 19},
+      {"id": 1, "col": 14, "row": 20},
+      {"id": 1, "col": 14, "row": 21},
+      {"id": 1, "col": 14, "row": 22},
+
+      {"id": 2, "col": 26, "row": 5},
+      {"id": 2, "col": 27, "row": 5},
+      {"id": 2, "col": 28, "row": 5},
+      {"id": 2, "col": 29, "row": 5},
+
+      {"id": 3, "col": 16, "row": 11},
+      {"id": 3, "col": 16, "row": 12},
+      {"id": 3, "col": 16, "row": 13},
+      {"id": 3, "col": 16, "row": 14}
     ],
     
     "finish_line": {"col": 4, "row": 6},

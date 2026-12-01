@@ -276,11 +276,8 @@ class GameView:
             self.screen.blit(text, text.get_rect(center=rect.center))
 
     def _draw_checkpoints(self, model: GameModel) -> None:
-        """Affiche les drapeaux des checkpoints avec un mat plus haut."""
+        """Affiche les checkpoints sous forme de cases jaunes numérotées."""
 
-        flag_width = self.marker_size
-        flag_height = 30
-        pole_height = 75
         coordinator = model.race_coordinator
 
         for checkpoint in model.circuit.checkpoints:
@@ -289,26 +286,27 @@ class GameView:
                 if not coordinator.is_checkpoint_visible(checkpoint):
                     continue
 
-            center_x = checkpoint.col * TILE_SIZE + TILE_SIZE // 2
-            center_y = checkpoint.row * TILE_SIZE + TILE_SIZE // 2
+            x = checkpoint.col * TILE_SIZE
+            y = checkpoint.row * TILE_SIZE
 
-            pole_x = center_x - flag_width // 2
-            pole_top = center_y - pole_height // 2
+            # Dessiner la case jaune
+            pygame.draw.rect(
+                self.screen,
+                (255, 210, 0),
+                (x, y, TILE_SIZE, TILE_SIZE)
+            )
 
-            pygame.draw.line(self.screen, (35, 35, 35), (pole_x, pole_top), (pole_x, pole_top + pole_height), 3)
+            # Écrire le numéro au centre
+            text = pygame.font.SysFont("Arial", 18, bold=True).render(
+                str(checkpoint.checkpoint_id),
+                True,
+                (30, 30, 30)
+            )
 
-            points = [
-                (pole_x, pole_top),
-                (pole_x + flag_width, pole_top),
-                (pole_x + flag_width - 2, pole_top + flag_height),
-                (pole_x, pole_top + flag_height)
-            ]
-
-            pygame.draw.polygon(self.screen, (255, 210, 0), points)
-
-            text = pygame.font.SysFont("Arial", 10, bold=True).render(str(checkpoint.checkpoint_id), True, (30, 30, 30))
-
-            self.screen.blit(text, text.get_rect(center=(pole_x + flag_width // 2, pole_top + flag_height // 2)))
+            self.screen.blit(
+                text,
+                text.get_rect(center=(x + TILE_SIZE // 2, y + TILE_SIZE // 2))
+            )
 
     def _draw_item_blocks(self, model: GameModel) -> None:
         """Affiche les blocs d'objets en petite taille."""
