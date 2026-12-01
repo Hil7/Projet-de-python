@@ -34,8 +34,8 @@
 
   "blocks": {
     "starting_blocks": [
-      {"player": 1, "col": 4, "row": 6},
-      {"player": 2, "col": 6, "row": 6}
+      {"player": 1, "col": 4, "row": 6,"angle":180},
+      {"player": 2, "col": 6, "row": 6,"angle":180}
     ],
     "checkpoints": [
       {"id": 1, "col": 5, "row": 11},

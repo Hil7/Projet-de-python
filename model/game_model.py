@@ -156,7 +156,7 @@ class GameModel:
         self.round_scores = {1: 0, 2: 0}
         self.round_winner = None
         self.match_winner = None
-        self.start_order = [1, 2]
+        self.start_order = [2, 1]
 
         self._initialize_round()
 
@@ -223,6 +223,7 @@ class GameModel:
             start_order = [1, 2]
 
         start_positions = {}
+        start_angles={}
 
         for player_id in [1, 2]:
             block_id = start_order[player_id - 1]
@@ -240,8 +241,10 @@ class GameModel:
                     start_block.col,
                     start_block.row
                 )
+                start_angles[player_id]=start_block.angle
             else:
                 start_positions[player_id] = (player_id, 1)
+                start_angles[player_id]=0
 
         self.cars = [
             Car(
@@ -255,7 +258,12 @@ class GameModel:
                 spec=CAR_SPECS[self.car_choices[2]]
             )
         ]
-
+        #Applique l'orientation definie dans le circuit
+        self.cars[0].angle=start_angles[1]
+        self.cars[1].angle=start_angles[2]
+        for car in self.cars:
+            car.velocity_angle=car.angle
+            
         self.car = self.cars[0]
         self.opponent_car = self.cars[1]
 
