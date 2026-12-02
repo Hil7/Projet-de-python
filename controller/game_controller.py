@@ -16,9 +16,7 @@ class GameController:
 
     def __init__(self):
         """Prépare la fenêtre, le modèle, la vue et les commandes."""
-        self.screen = pygame.display.set_mode(
-            (WINDOW_WIDTH, WINDOW_HEIGHT)
-        )
+        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 
         self.clock = pygame.time.Clock()
 

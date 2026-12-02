@@ -72,12 +72,7 @@ def create_blocks(blocks_data: dict):
     """Crée les blocs de départ, checkpoints, arrivée et objets du circuit."""
     blocks_data = blocks_data or {}
     starting_blocks = [
-        StartingBlock(
-            col=data["col"],
-            row=data["row"],
-            player_id=data["player"],
-            angle=data.get("angle", 0),
-        )
+        StartingBlock(col=data["col"], row=data["row"], player_id=data["player"], angle=data.get("angle", 0))
         for data in blocks_data.get("starting_blocks", [])
     ]
     checkpoints = [
@@ -92,10 +87,7 @@ def create_blocks(blocks_data: dict):
         finish_data = [finish_data]
     finish_line = [FinishLine(col=data["col"], row=data["row"]) for data in finish_data]
 
-    item_blocks = [
-        ItemBlock(col=data["col"], row=data["row"])
-        for data in blocks_data.get("item_blocks", [])
-    ]
+    item_blocks = [ItemBlock(col=data["col"], row=data["row"]) for data in blocks_data.get("item_blocks", [])]
     return {
         "starting_blocks": starting_blocks,
         "checkpoints": checkpoints,
@@ -127,12 +119,7 @@ def load_circuit(json_path: Path) -> dict:
 
     grid = create_grid(data["grid"])
     blocks = create_blocks(data.get("blocks", {}))
-    circuit = Circuit(
-        grid,
-        blocks=blocks,
-        void_color=void_color,
-        background_path=data.get("background"),
-    )
+    circuit = Circuit(grid, blocks=blocks, void_color=void_color, background_path=data.get("background"))
     return {"name": name, "level": level, "difficulty": difficulty, "laps": laps, "circuit": circuit}
 
 

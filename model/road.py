@@ -6,9 +6,4 @@ class Road(Terrain):
     """Terrain de type route avec ses propriétés physiques."""
 
     def __init__(self) -> None:
-        super().__init__(
-            grip=1.0,
-            friction=0.9,
-            traction=1.0,
-            image_path="terrains/Road.png"
-        )
+        super().__init__(grip=1.0, friction=0.9, traction=1.0, image_path="terrains/Road.png")

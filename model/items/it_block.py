@@ -12,13 +12,7 @@ class ItemBlock(Block):
     Donne un objet aleatoire au joueur selon sa rarete.
     """
 
-    ITEMS = [
-        ("champignon", 45),
-        ("banane", 30),
-        ("bombe", 20),
-        ("etoile", 8),
-        ("carapace_bleue", 2)
-    ]
+    ITEMS = [("champignon", 45), ("banane", 30), ("bombe", 20), ("etoile", 8), ("carapace_bleue", 2)]
 
     def __init__(self, col, row):
         super().__init__(col, row)

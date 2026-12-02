@@ -71,9 +71,7 @@ class Car:
 
         traction = getattr(terrain, "traction", 1.0) if terrain is not None else 1.0
         traction = max(0.05, min(1.0, float(traction)))
-        acceleration = (
-            CAR_ACCELERATION * self.spec.acceleration + self.boost_power
-        ) * traction
+        acceleration = (CAR_ACCELERATION * self.spec.acceleration + self.boost_power) * traction
 
         if self.slow_timer > 0:
             acceleration *= 0.5
@@ -221,10 +219,7 @@ class Car:
             image_path = Path(__file__).resolve().parent.parent / image_path
         car_image = pygame.image.load(str(image_path)).convert_alpha()
 
-        car_image = pygame.transform.scale(
-            car_image,
-            (CAR_WIDTH, CAR_HEIGHT)
-        )
+        car_image = pygame.transform.scale(car_image, (CAR_WIDTH, CAR_HEIGHT))
 
         # Les sprites sont orientes vers le bas.
         # Le jeu considere l'angle 0 comme vers le haut.
@@ -237,14 +232,9 @@ class Car:
         Prépare le sprite de la voiture pour son affichage.
         """
 
-        rotated = pygame.transform.rotate(
-            self.sprite,
-            -self.angle
-        )
+        rotated = pygame.transform.rotate(self.sprite, -self.angle)
 
-        rect = rotated.get_rect(
-            center=(int(self.x), int(self.y))
-        )
+        rect = rotated.get_rect(center=(int(self.x), int(self.y)))
 
         return rotated, rect
 
@@ -340,20 +330,10 @@ class Car:
             })
 
         if self.slow_timer > 0:
-            effects.append({
-                "name": "Banane",
-                "timer": self.slow_timer,
-                "duration": 120,
-                "image": "banane"
-            })
+            effects.append({"name": "Banane", "timer": self.slow_timer, "duration": 120, "image": "banane"})
 
         if self.stopped_timer > 0:
-            effects.append({
-                "name": "Bombe",
-                "timer": self.stopped_timer,
-                "duration": 90,
-                "image": "bombe"
-            })
+            effects.append({"name": "Bombe", "timer": self.stopped_timer, "duration": 90, "image": "bombe"})
 
         if self.invulnerable_timer > 0:
             effects.append({

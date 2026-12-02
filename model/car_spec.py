@@ -12,14 +12,7 @@ class CarSpec:
                      la voiture).
     - name / image_path : design, purement esthetique.
     """
-    def __init__(
-        self,
-        name: str,
-        image_path: str,
-        acceleration: float,
-        handling: float,
-        drag: float,
-    ):
+    def __init__(self, name: str, image_path: str, acceleration: float, handling: float, drag: float):
         self.name: str = name
         self.image_path: str = image_path
         self.acceleration: float = acceleration

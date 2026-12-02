@@ -274,11 +274,7 @@ class GameView:
             y = checkpoint.row * TILE_SIZE
 
             # Dessiner la case jaune
-            pygame.draw.rect(
-                self.screen,
-                (255, 210, 0),
-                (x, y, TILE_SIZE, TILE_SIZE)
-            )
+            pygame.draw.rect(self.screen, (255, 210, 0), (x, y, TILE_SIZE, TILE_SIZE))
 
             # Écrire le numéro au centre.
             text = pygame.font.SysFont("Arial", 18, bold=True).render(
@@ -403,11 +399,7 @@ class GameView:
             x = finish.col * TILE_SIZE
             y = finish.row * TILE_SIZE
 
-            pygame.draw.rect(
-                self.screen,
-                (255, 255, 255),
-                (x, y, TILE_SIZE, TILE_SIZE)
-            )
+            pygame.draw.rect(self.screen, (255, 255, 255), (x, y, TILE_SIZE, TILE_SIZE))
 
             square_size = TILE_SIZE // 4
 
@@ -483,11 +475,7 @@ class GameView:
 
         cx = WINDOW_WIDTH // 2
 
-        title = self.title_font.render(
-            "Choisissez votre voiture",
-            True,
-            COLOR_ACCENT
-        )
+        title = self.title_font.render("Choisissez votre voiture", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 55)))
 
         # Valeurs de reference pour normaliser les barres
@@ -541,11 +529,7 @@ class GameView:
             )
             self.screen.blit(speed, (panel.x + 40, panel.y + 495))
 
-        hint = self.small_font.render(
-            "Entrée : lancer la course   |   Échap : revenir",
-            True,
-            COLOR_TEXT
-        )
+        hint = self.small_font.render("Entrée : lancer la course   |   Échap : revenir", True, COLOR_TEXT)
         self.screen.blit(hint, hint.get_rect(center=(cx, self.screen.get_height() - 40)))
 
     def _draw_track_selection(self, model: GameModel) -> None:
@@ -595,10 +579,7 @@ class GameView:
             if len(detail) > 25:
                 detail = detail[:23] + ".."
             detail_surface = pygame.font.SysFont("Arial", 13).render(detail, True, COLOR_TEXT)
-            self.screen.blit(
-                detail_surface,
-                detail_surface.get_rect(center=(rect.centerx, y + 54)),
-            )
+            self.screen.blit(detail_surface, detail_surface.get_rect(center=(rect.centerx, y + 54)))
 
         # Panneau des commandes conserve en bas de l'ecran.
         panel_height = 205
@@ -732,9 +713,7 @@ class GameView:
         pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=20)
         pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 4, border_radius=20)
 
-        title = pygame.font.SysFont("Arial", 58, bold=True).render(
-            "VICTOIRE FINALE !", True, COLOR_ACCENT
-        )
+        title = pygame.font.SysFont("Arial", 58, bold=True).render("VICTOIRE FINALE !", True, COLOR_ACCENT)
         winner = pygame.font.SysFont("Arial", 54, bold=True).render(
             model.player_names[model.match_winner], True, COLOR_TEXT
         )
@@ -743,11 +722,7 @@ class GameView:
             True,
             COLOR_TEXT,
         )
-        instruction = self.small_font.render(
-            "Entrée : rejouer | Échap : revenir au menu",
-            True,
-            COLOR_ACCENT,
-        )
+        instruction = self.small_font.render("Entrée : rejouer | Échap : revenir au menu", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 300)))
         self.screen.blit(winner, winner.get_rect(center=(WINDOW_WIDTH // 2, 390)))
         self.screen.blit(score, score.get_rect(center=(WINDOW_WIDTH // 2, 455)))
@@ -811,10 +786,7 @@ class GameView:
             return
 
         # Fond légèrement transparent
-        overlay = pygame.Surface(
-            (WINDOW_WIDTH, self.screen.get_height()),
-            pygame.SRCALPHA
-        )
+        overlay = pygame.Surface((WINDOW_WIDTH, self.screen.get_height()), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 100))
         self.screen.blit(overlay, (0, 0))
 
@@ -822,11 +794,6 @@ class GameView:
         font = pygame.font.SysFont("Arial", 110, bold=True)
         text = font.render(message, True, COLOR_ACCENT)
 
-        rect = text.get_rect(
-            center=(
-                WINDOW_WIDTH // 2,
-                self.screen.get_height() // 2
-            )
-        )
+        rect = text.get_rect(center=(WINDOW_WIDTH // 2, self.screen.get_height() // 2))
 
         self.screen.blit(text, rect)

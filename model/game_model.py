@@ -107,9 +107,7 @@ class GameModel:
         if player_id not in self.car_choices:
             return
 
-        self.car_choices[player_id] = (
-            self.car_choices[player_id] + direction
-        ) % len(CAR_SPECS)
+        self.car_choices[player_id] = (self.car_choices[player_id] + direction) % len(CAR_SPECS)
 
     def load_circuit(self) -> None:
         """Prépare un match et charge une copie neuve du circuit."""
@@ -171,10 +169,7 @@ class GameModel:
             block_id = start_order[player_id - 1]
 
             start_block = next(
-                (
-                    block for block in self.circuit.starting_blocks
-                    if block.player_id == block_id
-                ),
+                (block for block in self.circuit.starting_blocks if block.player_id == block_id),
                 None
             )
 
@@ -521,11 +516,7 @@ class GameModel:
             self.collision_manager.move_car(car, self.circuit)
 
             # Collision entre les deux voitures
-            other_car = (
-                self.cars[1]
-                if player_id == 1
-                else self.cars[0]
-            )
+            other_car = (self.cars[1] if player_id == 1 else self.cars[0])
 
             car_rect = car.get_rotated_sprite()[1].inflate(-10, -10)
             other_rect = other_car.get_rotated_sprite()[1].inflate(-10, -10)
