@@ -1,8 +1,8 @@
+"""Association des touches du clavier aux actions des joueurs."""
 
 import pygame
 
-
-# Joueur 1 : fleches directionnelles
+# Joueur 1 : flèches directionnelles
 MAPPING_JOUEUR1 = {
     pygame.K_UP: "accelerate",
     pygame.K_DOWN: "reculer",
@@ -22,10 +22,9 @@ MAPPING_JOUEUR2 = {
     pygame.K_LSHIFT: "drift",
 }
 
-
 class InputHandler:
     """
-    Gere la detection des touches du clavier.
+    Gère la detection des touches du clavier.
 
     Joueur 1 : haut = avancer, bas = reculer,
     gauche/droite = tourner.
@@ -35,6 +34,7 @@ class InputHandler:
     """
 
     def __init__(self):
+        """Associe les dictionnaires de touches aux deux joueurs."""
         self.mapping1 = MAPPING_JOUEUR1
         self.mapping2 = MAPPING_JOUEUR2
 

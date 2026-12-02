@@ -1,3 +1,4 @@
+"""Correspondance entre les codes de la grille JSON et les terrains."""
 
 TILE_MAPPING = {
     "R": {
@@ -25,7 +26,7 @@ TILE_MAPPING = {
         "image": None
     },
     "X": {
-            "terrain": "wall",
-            "image": None
-        }
+        "terrain": "wall",
+        "image": None
+    }
 }

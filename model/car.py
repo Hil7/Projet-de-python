@@ -1,3 +1,4 @@
+"""Physique, déplacements et effets temporaires des voitures."""
 
 import pygame
 import math
@@ -18,12 +19,11 @@ from constants import (
 
 from model.car_spec import CarSpec
 
-
 class Car:
     """
-    Represente la voiture du joueur.
+    Représente la voiture du joueur.
 
-    Gere sa position, sa vitesse, son orientation,
+    Gère sa position, sa vitesse, son orientation,
     ses effets temporaires et son sprite.
     """
 
@@ -34,10 +34,10 @@ class Car:
         self.speed: float = 0.0
         self.max_speed = 12.0
 
-        # Caracteristiques du modele choisi
+        # Caractéristiques du modèle choisi
         self.spec = spec
 
-        # Bonus d'acceleration temporaire
+        # Bonus d'accélération temporaire
         self.boost_power = 0.0
         self.boost_timer = 0
         self.boost_source = None
@@ -46,12 +46,11 @@ class Car:
         self.slow_timer = 0
         self.stopped_timer = 0
         self.invulnerable_timer = 0
-        self.star_duration = 0
 
         # Orientation de la voiture
         self.angle: float = 0.0
         # Direction reelle du mouvement : elle suit progressivement
-        # l'orientation de la carrosserie selon l'adherence du terrain.
+        # l'orientation de la carrosserie selon l'adhérence du terrain.
         self.velocity_angle: float = 0.0
 
         # --- Drift ---
@@ -82,7 +81,7 @@ class Car:
         self.speed = min(self.speed + acceleration, self.max_speed)
 
     def freinage(self, terrain=None) -> None:
-        """Freine sans inverser le sens de deplacement."""
+        """Freine sans inverser le sens de déplacement."""
         if self.stopped_timer > 0:
             self.speed = 0.0
             return
@@ -99,7 +98,8 @@ class Car:
         if self.stopped_timer > 0:
             return
         traction = getattr(terrain, "traction", 1.0) if terrain is not None else 1.0
-        self.speed = max(self.speed - CAR_ACCELERATION * max(0.05, min(1.0, float(traction))), -2.0)
+        acceleration = CAR_ACCELERATION * max(0.05, min(1.0, float(traction)))
+        self.speed = max(self.speed - acceleration, -2.0)
 
     def turn_left(self) -> None:
         """
@@ -149,7 +149,7 @@ class Car:
     def slip_angle(self) -> float:
         """
         Angle de derapage en degres : ecart entre la direction du capot
-        et la direction reelle du deplacement (0 = la voiture roule droit).
+        et la direction reelle du déplacement (0 = la voiture roule droit).
         """
 
         if self.speed == 0 and self.lateral_speed == 0:
@@ -159,10 +159,10 @@ class Car:
 
     def update_position(self, terrain=None) -> None:
         """
-        Met a jour la position de la voiture selon le terrain.
+        Met à jour la position de la voiture selon le terrain.
 
         Le parametre peut etre un objet Terrain (avec grip et friction)
-        ou directement une valeur numerique d'adherence.
+        ou directement une valeur numerique d'adhérence.
         """
         if isinstance(terrain, (int, float)):
             grip = float(terrain)
@@ -183,7 +183,7 @@ class Car:
         self.speed *= max(0.0, 1.0 - self.spec.drag - rolling_resistance)
         self.lateral_speed *= 1.0 - self.spec.drag
 
-        # L'adherence reduit la glissade laterale.
+        # L'adhérence reduit la glissade laterale.
         lateral_grip = grip * (DRIFT_GRIP_FACTOR if self.drifting else 1.0)
         self.lateral_speed *= 1.0 - lateral_grip
 
@@ -234,7 +234,7 @@ class Car:
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         """
-        Prepare le sprite de la voiture pour son affichage.
+        Prépare le sprite de la voiture pour son affichage.
         """
 
         rotated = pygame.transform.rotate(
@@ -250,7 +250,7 @@ class Car:
 
     def activate_boost(self, power, duration, source="boost"):
         """
-        Active un bonus d'acceleration temporaire.
+        Active un bonus d'accélération temporaire.
         """
 
         self.boost_power = power
@@ -259,8 +259,8 @@ class Car:
 
     def update_boost(self):
         """
-        Diminue la duree du boost.
-        Desactive le bonus lorsqu'il est termine.
+        Diminue la durée du boost.
+        Desactive le bonus lorsqu'il est terminé.
         """
 
         if self.boost_timer > 0:
@@ -276,7 +276,6 @@ class Car:
         """
 
         self.invulnerable_timer = duration
-        self.star_duration = duration
 
     def apply_slow(self, duration):
         """
@@ -307,7 +306,7 @@ class Car:
 
     def update_effects(self):
         """
-        Met a jour la duree de tous les effets temporaires.
+        Met à jour la durée de tous les effets temporaires.
         """
 
         self.update_boost()
@@ -327,14 +326,14 @@ class Car:
 
     def get_active_effects(self):
         """
-        Retourne les effets actifs et leur duree restante.
+        Retourne les effets actifs et leur durée restante.
         """
 
         effects = []
 
         if self.boost_timer > 0:
             effects.append({
-                "name": "champignon",
+                "name": "Champignon",
                 "timer": self.boost_timer,
                 "duration": 90,
                 "image": "champignon"
@@ -342,7 +341,7 @@ class Car:
 
         if self.slow_timer > 0:
             effects.append({
-                "name": "banane",
+                "name": "Banane",
                 "timer": self.slow_timer,
                 "duration": 120,
                 "image": "banane"
@@ -350,7 +349,7 @@ class Car:
 
         if self.stopped_timer > 0:
             effects.append({
-                "name": "bombe",
+                "name": "Bombe",
                 "timer": self.stopped_timer,
                 "duration": 90,
                 "image": "bombe"
@@ -358,7 +357,7 @@ class Car:
 
         if self.invulnerable_timer > 0:
             effects.append({
-                "name": "etoile",
+                "name": "Étoile",
                 "timer": self.invulnerable_timer,
                 "duration": 600,
                 "image": "etoile"

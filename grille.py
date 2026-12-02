@@ -1,17 +1,9 @@
 from PIL import Image, ImageDraw, ImageFont
 
-
-def ajouter_grille(
-    chemin_entree: str,
-    chemin_sortie: str,
-    colonnes: int = 32,
-    lignes: int = 24,
-    taille_case: int = 32,
-    redimensionner_image: bool = True,
-    couleur_grille: tuple[int, int, int, int] = (255, 255, 0, 160),
-    epaisseur: int = 2,
-    afficher_coordonnees: bool = True,
-) -> None:
+def ajouter_grille(chemin_entree: str, chemin_sortie: str, colonnes: int = 32, lignes: int = 24, taille_case: int = 32, 
+    redimensionner_image: bool = True, couleur_grille: tuple[int, int, int, int] = (255, 255, 0, 160), 
+    epaisseur: int = 2, afficher_coordonnees: bool = True) -> None:
+    
     """Superpose une grille (colonnes x lignes) de cases taille_case x taille_case
     sur une image et sauvegarde le résultat.
     """
@@ -24,9 +16,7 @@ def ajouter_grille(
     # Optionnel : redimensionne l'image pour qu'elle fasse exactement 1024x768
     # (utile si votre capture d'écran a une autre résolution)
     if redimensionner_image:
-        img = img.resize(
-            (largeur_totale, hauteur_totale), Image.Resampling.LANCZOS
-        )
+        img = img.resize((largeur_totale, hauteur_totale), Image.Resampling.LANCZOS)
 
     # Calque transparent pour dessiner la grille proprement
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -62,11 +52,10 @@ def ajouter_grille(
     resultat.save(chemin_sortie)
     print(f"Image sauvegardée sous : {chemin_sortie} ({resultat.size[0]}x{resultat.size[1]})")
 
-
 if __name__ == "__main__":
     ajouter_grille(
-        chemin_entree="fond_png/piste1.png",   # Remplacez par le chemin de votre image
-        chemin_sortie="grille_map/P1_grille.png",
+        chemin_entree="fond_png/snow_map.png",   # Remplacez par le chemin de votre image
+        chemin_sortie="grille_map/SM_grille.png",
         colonnes=32,
         lignes=24,
         taille_case=32,

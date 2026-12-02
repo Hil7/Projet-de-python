@@ -1,20 +1,23 @@
+"""Détection et résolution des collisions avec les murs du circuit."""
+
 import pygame
 
 from constants import TILE_SIZE
 from model.wall import Wall
 
-
 class CollisionManager:
-    """Detecte les collisions entre les voitures et les cases mur X."""
+    """Détecte les collisions entre les voitures et les cases mur X."""
 
     # Petite marge retiree autour du sprite pour eviter les collisions
     # provoquees uniquement par les extremites du rectangle englobant.
     CAR_HITBOX_MARGIN = 10
 
     def __init__(self, tile_size: int = TILE_SIZE):
+        """Mémorise la taille des cases utilisées pour les collisions."""
         self.tile_size = tile_size
 
     def _car_sprite_and_rect(self, car):
+        """Retourne le sprite orienté de la voiture et son rectangle."""
         return car.get_rotated_sprite()
 
     def _car_collision_mask(self, car_sprite):
@@ -55,15 +58,9 @@ class CollisionManager:
                     self.tile_size
                 )
 
-                offset = (
-                    wall_rect.left - car_rect.left,
-                    wall_rect.top - car_rect.top
-                )
+                offset = (wall_rect.left - car_rect.left, wall_rect.top - car_rect.top)
 
-                wall_mask = pygame.mask.Mask(
-                    (self.tile_size, self.tile_size), fill=True
-                )
-
+                wall_mask = pygame.mask.Mask((self.tile_size, self.tile_size), fill=True)
                 if car_mask.overlap(wall_mask, offset):
                     return True
 
@@ -74,9 +71,7 @@ class CollisionManager:
         car_sprite, car_rect = self._car_sprite_and_rect(car)
         car_mask = self._car_collision_mask(car_sprite)
 
-        return self._collides_with_walls(
-            car_rect, car_mask, circuit
-        )
+        return self._collides_with_walls(car_rect, car_mask, circuit)
 
     def move_car(self, car, circuit) -> bool:
         """Deplace la voiture; en cas de contact, restaure sa position et la repousse."""

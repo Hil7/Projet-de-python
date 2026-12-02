@@ -1,9 +1,9 @@
+"""Blocs qui attribuent un objet aléatoire aux joueurs."""
 
 import random
 
 from model.blocks.block import Block
 from model.items.item import Item
-
 
 class ItemBlock(Block):
     """
@@ -27,14 +27,9 @@ class ItemBlock(Block):
         """
         Tire un objet aleatoire selon les probabilites definies.
         """
-
+        
         item_types = [item[0] for item in self.ITEMS]
         probabilities = [item[1] for item in self.ITEMS]
-
-        selected_item = random.choices(
-            item_types,
-            weights=probabilities,
-            k=1
-        )[0]
+        selected_item = random.choices(item_types, weights=probabilities, k=1)[0]
 
         return Item(selected_item)

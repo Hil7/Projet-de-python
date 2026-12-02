@@ -1,25 +1,31 @@
 from constants import CAR_ACCELERATION
 
-#Spécifications des voitures
+# Caractéristiques des modèles de voitures
 class CarSpec:
     """
-    Caracteristiques d'un modele de voiture.
+    Caractéristiques d un modèle de voiture.
 
     - acceleration : multiplicateur de CAR_ACCELERATION.
-    - handling     : maniabilite, en degres tournes par frame.
-    - drag         : aerodynamisme, part de la vitesse perdue a chaque
+    - handling     : maniabilité, en degrés tournés par image.
+    - drag         : aérodynamisme, part de la vitesse perdue a chaque
                      frame (plus la valeur est petite, meilleure est
                      la voiture).
     - name / image_path : design, purement esthetique.
     """
-    def __init__(self, name: str, image_path: str, acceleration: float, handling: float, drag: float):
+    def __init__(
+        self,
+        name: str,
+        image_path: str,
+        acceleration: float,
+        handling: float,
+        drag: float,
+    ):
         self.name: str = name
         self.image_path: str = image_path
         self.acceleration: float = acceleration
         self.handling: float = handling
         self.drag: float = drag
 
-    #propriété : renvoie la vitesse maximale approximative de la voiture, en fonction de son acceleration et de son drag.
     def top_speed(self) -> float:
         """Vitesse maximale approximative (acceleration / frottements)."""
         return CAR_ACCELERATION * self.acceleration / self.drag

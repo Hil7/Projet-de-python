@@ -1,8 +1,11 @@
+"""Définition du terrain : eau."""
+
 from model.terrain import Terrain
 
 class Water(Terrain):
+    """Terrain de type eau avec ses propriétés physiques."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(
             grip=0.0,
             friction=0.02,

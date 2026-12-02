@@ -1,3 +1,4 @@
+"""Représentation d un circuit et accès à ses cases."""
 
 from typing import Optional
 
@@ -5,23 +6,17 @@ from model.road_tile import RoadTile
 from constants import TILE_SIZE
 from model.void import Void
 
-
 class Circuit:
+    """Grille de terrain et blocs spéciaux composant un circuit."""
 
-    def __init__(
-        self,
-        grid: list[list[RoadTile]],
-        blocks=None,
-        void_color=(0, 0, 0),
-        background_path=None
-    ):
+    def __init__(self, grid: list[list[RoadTile]], blocks=None, void_color=(0, 0, 0), background_path=None):
         self.grid = grid
 
         # Dimensions de la grille
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
-        # Terrain utilise lorsque la voiture sort du circuit
+        # Terrain utilisé lorsque la voiture sort du circuit
         self.void_terrain = Void()
 
         # Couleur RGB des cases vides
@@ -40,14 +35,14 @@ class Circuit:
 
     def is_inside(self, col: int, row: int) -> bool:
         """
-        Verifie si une position (col, row) se trouve
+        Vérifie si une position (col, row) se trouve
         dans les limites de la grille.
         """
         return 0 <= row < self.rows and 0 <= col < self.cols
 
     def get_tile(self, col: int, row: int) -> Optional[RoadTile]:
         """
-        Recupere une case a partir de ses coordonnees.
+        Récupère une case a partir de ses coordonnees.
         """
         if self.is_inside(col, row):
             return self.grid[row][col]
@@ -65,7 +60,7 @@ class Circuit:
 
     def get_terrain_at_pixel(self, px: float, py: float):
         """
-        Recupere le terrain situe sous une position en pixels.
+        Récupère le terrain situe sous une position en pixels.
 
         Retourne Void si la position est en dehors du circuit
         ou si la case correspond a un terrain Void.

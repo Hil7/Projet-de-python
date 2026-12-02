@@ -1,8 +1,11 @@
+"""Définition du terrain : route."""
+
 from model.terrain import Terrain
 
 class Road(Terrain):
+    """Terrain de type route avec ses propriétés physiques."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(
             grip=1.0,
             friction=0.9,

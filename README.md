@@ -1,207 +1,130 @@
-# Projet de Python
+# Jeu de course automobile 2D
 
-Implémentation d'un jeu de course de voitures en 2D avec **Pygame**, inspiré de *Mario Kart* et de *Trackmania*.
+Jeu de course à deux joueurs développé en Python avec **Pygame**. Le projet suit une architecture MVC (modèle, vue, contrôleur) et propose plusieurs circuits, des terrains aux propriétés physiques différentes, des objets et un système de manches.
 
+## Installation et lancement
 
-## Prérequis
+Prérequis : **Python 3.9 ou une version ultérieure**.
 
-- Python 3
-- `pip`
-- `pygame`
-- `Pillow` (uniquement pour utiliser `grille.py`)
+Depuis le dossier du projet :
 
-
-## Installation des outils externes
-
-- **Tiled** : pour créer les différentes cartes de **32 × 24** tuiles (`Tile Size = 32`).
-
-## Tâches Hillary
-
-- Création et gestion des circuits et terrains
-- Gestion des checkpoints et blocs spéciaux
-- Gestion des collisions avec les cases de mur `X`
-- Gestion des objets et de leurs effets
-- Participation à l'interface, au contrôleur et aux tests
-- Participation à l'intégration et à la documentation du projet
-
-## Tâches Janna
-
-
-
-## Tâches Vanessa
-
-- Dessiner les automates
-- Gestion des commandes du deuxième joueur
-- Faire en sorte que les voiture ne se roule pas dessus
-- Faire le décompte au début d'une course (3,2,1,GO)
-- Gestion du chronométrage
-- Afficher le vainqueur et le temps réalisé
-- Pouvoir revenir sur le menu ou relancer une partie lorsqu'une partie est terminée
-
-
-## Architecture : MVC
-
-- **Modèle (M)** : connaît la position des voitures, leur vitesse, la structure du circuit, l'état des checkpoints franchis et le vainqueur de la course. Il ne connaît ni le clavier ni l'écran : il ne dessine rien et ne lit aucune touche.
-- **Vue (V)** : gère l'affichage avec `pygame`. Elle lit l'état du modèle et le dessine à l'écran sans jamais le modifier.
-- **Contrôleur (C)** : fait le lien entre l'utilisateur et le programme. Il lit les événements du clavier, les traduit en actions sur le modèle et exécute la boucle principale du jeu.
-
-
-## Déroulement du jeu
-
-### Navigation et contrôles
-
-Appuyez sur **Entrée** pour accéder à la sélection des circuits, utilisez les **flèches** pour choisir un circuit, puis appuyez sur **Entrée**. Lors de la première sélection, chaque joueur saisit son nom : le joueur 1 écrit son nom et appuie sur **Entrée**, puis le joueur 2 fait de même. **Tab** permet de changer de champ et **Retour arrière** d'effacer. Après validation, les joueurs choisissent leur voiture (joueur 1 : flèches gauche/droite ; joueur 2 : Q/D), puis appuient sur **Entrée** pour lancer le compte à rebours. Les noms restent mémorisés pendant toute la session. **Échap** permet de revenir à l'écran précédent.
-
-**JOUEUR 1 :**
-
-- Flèche haut : accélérer
-- Flèche bas : reculer
-- Flèches gauche/droite : tourner
-- Ctrl droit : freiner
-- M : utiliser un objet
-- Backspace : débloquer
-- Shift droit : déraper (frein à main)
-
-**JOUEUR 2 :**
-
-- Z : accélérer
-- S : reculer
-- Q / D : tourner
-- Ctrl gauche : freiner
-- F : utiliser un objet
-- R : débloquer
-- Shift gauche : déraper (frein à main)
-
-### Règles de course et tours
-
-- **Validation d'un tour** : le joueur doit franchir tous les checkpoints (drapeaux jaunes) **dans l'ordre**, puis passer la **case** d'arrivée.
-- **Enchaînement des manches** : dès qu'un joueur termine le nombre de tours prévu pour le circuit, la manche s'arrête, le gagnant s'affiche, puis la course se réinitialise pour la manche suivante.
-- **Nombre de manches et départage** : un match se joue en **2 manches minimum et 3 maximum**. Chaque manche correspond à **1 seul tour** sur tous les circuits (`"laps": 1` dans les fichiers JSON). La 1re manche utilise les positions de départ habituelles. Pour la 2e manche, les positions des deux joueurs sont inversées. Si le score est de **1 - 1** après ces deux manches, une 3e manche décisive est lancée avec une attribution aléatoire des deux positions de départ. Le joueur qui atteint **2 manches gagnées** remporte le match. Un compte à rebours est affiché au début de chaque manche.
-- **Appuie sur Entrée** : après les 2 ou 3 manches, appuyez sur **Entrée** pour rejouer le circuit ou sur **Échap** pour revenir au menu. Les noms et les scores généraux sont conservés pendant toute la session, même si vous changez de circuit ou relancez une partie. Chaque manche gagnée ajoute une victoire au score général du joueur. Depuis le menu principal, appuyez sur **Échap** pour afficher le classement cumulé et le vainqueur de la session ; appuyez ensuite sur **Échap** ou **Entrée** pour fermer le jeu.
-
-## Création et configuration des circuits
-
-Chaque carte repose actuellement sur une grille de **32 colonnes × 24 lignes** (`32 px` par case). L'outil `grille.py` permet de superposer une grille numérotée sur une image et d'enregistrer le résultat dans `grille_map`, ce qui facilite le repérage des coordonnées exactes pour placer les blocs et les cases de collision.
-
-Une fois les fichiers JSON prêts, `game_view.py` assemble et affiche le circuit.
-
-### 1. Créer la carte (terrains)
-
-Deux méthodes sont possibles :
-
-1. **Via Tiled** : créer le terrain dans Tiled, l'exporter en image, puis placer le fichier dans le dossier `fond_png`.
-2. **Via un fichier `.json`** : définir une matrice `grid` de **32 colonnes × 24 lignes** à l'aide des codes du dictionnaire `terrain_map.py`.
-
-> **Important :** même avec la méthode Tiled, la matrice `grid` reste nécessaire pour que la voiture détecte le type de sol, adapte sa physique (adhérence, dérapages, etc.) et détecte les cases de collision `X`.
-
-Types de terrain (`terrain_map.py`) :
-
-- `R` : Route (*Road*)
-- `I` : Glace (*Ice*)
-- `G` : Herbe (*Grass*)
-- `W` : Eau (*Water*)
-- `S` : Terre (*Soil*)
-- `X` : Mur invisible (*Wall*) — bloque les voitures.
-- `V` : Vide (*Void*) — téléporte la voiture au dernier checkpoint franchi, ou au point de départ si aucun checkpoint n'a encore été validé.
-
-Chaque type de terrain possède son image dans `terrains`, sauf `V` (case vide) et `X` (mur invisible). `V` utilise la couleur RGB définie par `void_color` dans le JSON du circuit :
-
-Exemple simplifié de structure JSON (les circuits actuels utilisent une grille de 32 × 24 cases) :
-
-```json
-{
-  "void_color": [0, 0, 0],
-  "grid": [
-    ["G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "G", "G", "G", "G", "G", "G", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "G", "G", "G", "G", "G", "G", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "G", "G", "G", "G", "G", "G", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "G", "G", "G", "G", "G", "G", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "G", "G", "G", "G", "G", "G", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R", "G", "G", "G"],
-    ["G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G"],
-    ["G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G"]
-  ]
-}
+```bash
+python -m pip install -r requirements.txt
+python main.py
 ```
 
-### 2. Ajouter les blocs spéciaux
+`Pillow` est utilisé uniquement par l outil facultatif `grille.py`, qui permet de générer une grille de coordonnées sur une image de circuit.
 
-Dans la section `blocks` du JSON du circuit, renseignez :
+## Déroulement d une partie
 
-- Les positions de départ des 2 joueurs (`starting_blocks`)
-- Les checkpoints ordonnés (`checkpoints`)
-- La ligne d'arrivée (`finish_line`)
-- Les cases de boost (`item_blocks`)
+1. Dans le menu, appuyez sur **Entrée**.
+2. Choisissez un circuit avec les flèches directionnelles, puis validez avec **Entrée**.
+3. Saisissez le nom du joueur 1, validez, puis saisissez celui du joueur 2. La touche **Tab** permet de changer de champ et **Retour arrière** d effacer.
+4. Choisissez les voitures : flèches gauche/droite pour le joueur 1, **Q/D** pour le joueur 2.
+5. Appuyez sur **Entrée** pour lancer le compte à rebours.
 
-Exemple :
+Les noms et les scores cumulés sont conservés pendant la session.
 
-```json
-"blocks": {
-  "starting_blocks": [
-    { "player": 1, "col": 4, "row": 2 },
-    { "player": 2, "col": 3, "row": 2 }
-  ],
-  "checkpoints": [
-    { "id": 1, "col": 12, "row": 5 },
-    { "id": 2, "col": 2, "row": 8 }
-  ],
-  "finish_line": { "col": 3, "row": 1 },
-  "item_blocks": [
-    { "col": 6, "row": 1 },
-    { "col": 8, "row": 8 }
-  ]
-}
+## Commandes pendant la course
+
+| Action | Joueur 1 | Joueur 2 |
+|---|---|---|
+| Accélérer | Flèche haut | Z |
+| Reculer | Flèche bas | S |
+| Tourner | Flèches gauche/droite | Q / D |
+| Freiner | Ctrl droit | Ctrl gauche |
+| Utiliser l objet | M | F |
+| Se débloquer | Retour arrière | R |
+| Déraper (frein à main) | Maj droite | Maj gauche |
+| Afficher/masquer les hitboxes | F3 | F3 |
+
+**Échap** permet de revenir à l écran précédent ou au menu selon l écran affiché.
+
+## Règles des manches
+
+- Chaque circuit définit son nombre de tours dans son fichier JSON (`laps`). Les circuits livrés sont configurés pour un tour par manche.
+- Une partie se joue en deux manches. Les positions de départ sont inversées pour la deuxième manche.
+- Si chaque joueur remporte une manche, une troisième manche décisive est lancée avec un ordre de départ choisi aléatoirement.
+- Le vainqueur de chaque manche gagne un point au score du match.
+- Après le match, **Entrée** permet de rejouer le circuit et **Échap** de revenir au menu.
+- Depuis le menu, **Échap** affiche le classement cumulé de la session. Appuyez ensuite sur **Entrée** ou **Échap** pour fermer le jeu.
+
+Pour valider un tour, chaque joueur doit franchir tous les points de contrôle dans l ordre, puis traverser la ligne d arrivée.
+
+## Architecture du projet
+
+```text
+.
+├── boost/                 # Images des objets
+├── cars/                  # Images des voitures
+├── circuit/               # Définition JSON des circuits
+├── controller/            # Boucle de jeu et commandes clavier
+├── fond_png/              # Images de fond des circuits
+├── grille_map/            # Images avec grille de coordonnées
+├── model/                 # Physique, circuits, collisions et règles
+│   ├── blocks/            # Départ, points de contrôle et arrivée
+│   └── items/              # Objets utilisables et objets déposés
+├── terrains/              # Textures des terrains
+├── view/                  # Affichage Pygame
+├── constants.py           # Dimensions, couleurs et paramètres communs
+├── grille.py              # Outil facultatif de génération de grille
+└── main.py                # Point d entrée
 ```
 
-### 3. Ajouter les cases de collision
+- **Modèle** : conserve l état de la partie, les voitures, les circuits, les terrains, les collisions et les objets.
+- **Vue** : affiche les menus, les circuits, les voitures, les informations de course et les résultats.
+- **Contrôleur** : traite les événements, traduit les commandes et orchestre les mises à jour.
 
-Le code `X` représente un mur invisible : il n'a pas d'image propre, mais la voiture ne peut pas le traverser. Il est défini dans `model/terrain_map.py` et sa collision est gérée dans `model/collision_manager.py`. Les cases `X` sont directement inscrites dans la grille `grid` du circuit.
+## Ajouter ou modifier un circuit
 
-## Collisions et débogage
+Les circuits sont définis dans `circuit/*.json`. Chaque fichier contient notamment :
 
-`model/collision_manager.py` vérifie l'intersection entre la hitbox de chaque voiture et les cases `X`. En cas de contact, la voiture est replacée à sa position précédente et sa vitesse est amortie.
+- `name`, `level`, `difficulty` et `laps` : informations affichées dans la sélection ;
+- `background` : chemin de l image de fond ;
+- `void_color` : couleur RGB utilisée pour les cases vides ;
+- `grid` : matrice des types de terrain ;
+- `blocks` : positions de départ, points de contrôle, ligne d arrivée et blocs d objets.
 
-- **Touche `F3`** : affiche ou masque les hitboxes pendant la course (**vert** pour les voitures et leurs hitboxes), pratique pour vérifier l'alignement et la taille des zones de collision.
+La grille des circuits fournis comporte **32 colonnes et 24 lignes**, avec des cases de **32 × 32 pixels**.
 
+Codes de terrain :
 
-## Objets
+| Code | Terrain | Comportement |
+|---|---|---|
+| `R` | Route | Adhérence et traction élevées |
+| `G` | Herbe | Adhérence et traction réduites |
+| `S` | Terre | Comportement intermédiaire |
+| `I` | Glace | Faible adhérence, dérapage important |
+| `W` | Eau | Très faible adhérence et traction |
+| `X` | Mur invisible | Bloque les voitures |
+| `V` | Vide | Replace la voiture au dernier point de contrôle valide |
 
-1. **Banane** : déposée derrière la voiture selon son orientation, avec un délai de sécurité de **25 frames** pour éviter que le lanceur ne la touche immédiatement. Lorsqu'une voiture glisse dessus, elle est ralentie, entourée d'un **cercle orange**, et un message s'affiche dans le terminal.
-2. **Bombe** : affiche un compte à rebours au-dessus d'elle. Lorsqu'une voiture est immobilisée par l'explosion, un **contour rouge** entoure la bombe et la voiture.
-3. **Carapace bleue** : part de la voiture qui l'active et envoie une bombe vers la voiture adverse. À l'impact, elle immobilise la cible et l'entoure d'un **contour rouge**.
-4. **Étoile** : protège contre les effets des objets et entoure la voiture d'un contour **jaune**.
-5. **Champignon** : augmente la vitesse de la voiture et l'entoure d'un contour **bleu**.
+Les valeurs physiques (`grip`, `friction`, `traction`) sont définies dans les classes de terrain du dossier `model/`.
 
+### Outil de grille
 
+Pour générer une image quadrillée, modifiez si nécessaire les chemins dans le bloc `if __name__ == "__main__":` de `grille.py`, puis exécutez :
 
-## Utilisation de l'IA
+```bash
+python grille.py
+```
 
-L'IA a été utilisée pour :
+L image générée est enregistrée dans `grille_map/`.
 
-1. Structurer et comprendre les étapes de développement du jeu.
-3. Aider au débogage.
-4. Vérification de grammaires
+## Objets disponibles
 
+- **Champignon** : augmente temporairement la vitesse.
+- **Banane** : ralentit une voiture qui la touche.
+- **Bombe** : explose après un compte à rebours et peut immobiliser les voitures proches.
+- **Étoile** : rend temporairement la voiture invulnérable aux effets des objets.
+- **Carapace bleue** : poursuit la voiture adverse et l immobilise en cas d impact.
 
+## Débogage
 
-## Physique des terrains
-
-La voiture utilise les propriétés `grip`, `friction` et `traction` du terrain situé sous elle :
-- la **traction** influence l'accélération et la marche arrière ;
-- la **friction** influence le ralentissement et le freinage ;
-- l'**adhérence (`grip`)** détermine à quelle vitesse la direction du mouvement suit l'orientation de la voiture.
-
-La route offre une conduite plus précise. Sur la glace et l'eau, la voiture conserve davantage son élan et la direction de son mouvement suit plus lentement la carrosserie : elle peut donc déraper dans les virages.
-
-
+Pendant une course, appuyez sur **F3** pour afficher ou masquer les hitboxes des voitures. Cet affichage permet de vérifier les collisions avec les cases `X`.
 
 ## Contributrices
 
-- RANGASAMY Hillary (21306565)
-- BEKARI Janna (21305747)
-- WANG Vanessa (21301753)
-
+- Hillary Rangasamy
+- Janna Bekari
+- Vanessa Wang

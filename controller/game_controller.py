@@ -1,26 +1,21 @@
-
 import pygame
-import sys
 
-from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
-    GameState
-)
+from constants import (WINDOW_WIDTH, WINDOW_HEIGHT, FPS,GameState)
 
 from model.game_model import GameModel
 from view.game_view import GameView
 from controller.input_handler import InputHandler
 
-
 class GameController:
     """
-    Gere le deroulement du jeu.
+    Gère le déroulement du jeu.
 
-    Coordonne les entrees des joueurs, la mise a jour
-    du modele et l'affichage de la vue.
+    Coordonne les entrées des joueurs, la mise à jour
+    du modèle et l'affichage de la vue.
     """
 
     def __init__(self):
+        """Prépare la fenêtre, le modèle, la vue et les commandes."""
         self.screen = pygame.display.set_mode(
             (WINDOW_WIDTH, WINDOW_HEIGHT)
         )
@@ -31,28 +26,23 @@ class GameController:
         self.view = GameView(self.screen)
         self.input_handler = InputHandler()
 
-        self.model.countdown_start = 0
-
         self.running = True
 
         self.round_result_started = 0
         self.round_result_duration = 3000
 
     def run(self) -> None:
-        """
-        Lance la boucle principale du jeu.
-        """
+        """Exécute la boucle principale du jeu."""
 
         while self.running:
             self.handle_events()
             self.update()
             self.render()
-
             self.clock.tick(FPS)
 
     def handle_events(self) -> None:
         """
-        Recupere et traite les evenements Pygame.
+        Récupère et traite les événements Pygame.
         """
 
         for event in pygame.event.get():
@@ -72,7 +62,7 @@ class GameController:
 
     def handle_keydown(self, key: int) -> None:
         """
-        Traite les touches selon l'etat actuel du jeu.
+        Traite les touches selon l état actuel du jeu.
         """
 
         state = self.model.state
@@ -105,12 +95,9 @@ class GameController:
             elif key == pygame.K_ESCAPE:
                 self.model.state = GameState.MENU
 
-        elif state == GameState.COUNTDOWN:
-            pass
-
     def handle_menu_key(self, key: int) -> None:
         """
-        Gere les commandes du menu principal.
+        Gère les commandes du menu principal.
         """
 
         if key == pygame.K_RETURN:
@@ -121,7 +108,7 @@ class GameController:
 
     def handle_track_selection_key(self, key: int) -> None:
         """
-        Gere les commandes de selection du circuit.
+        Gère les commandes de sélection du circuit.
         """
 
         if key == pygame.K_LEFT:
@@ -180,8 +167,8 @@ class GameController:
 
     def handle_car_selection_key(self, key: int) -> None:
         """
-        Gere le choix des voitures.
-        Joueur 1 : fleches.
+        Gère le choix des voitures.
+        Joueur 1 : flèches.
         Joueur 2 : Q / D.
         """
 
@@ -207,7 +194,7 @@ class GameController:
 
     def handle_racing_key(self, key: int) -> None:
         """
-        Gere les commandes ponctuelles pendant la course.
+        Gère les commandes ponctuelles pendant la course.
         """
 
         if key == pygame.K_ESCAPE:
@@ -230,14 +217,11 @@ class GameController:
 
     def update(self) -> None:
         """
-        Met a jour la course et les transitions entre les manches.
+        Met à jour la course et les transitions entre les manches.
         """
 
         if self.model.state == GameState.ROUND_RESULT:
-            elapsed = (
-                pygame.time.get_ticks()
-                - self.round_result_started
-            )
+            elapsed = (pygame.time.get_ticks() - self.round_result_started)
 
             if elapsed >= self.round_result_duration:
                 self.model.advance_after_round_result()
@@ -247,32 +231,19 @@ class GameController:
                 if self.model.state == GameState.RACING:
                     self.model.state = GameState.COUNTDOWN
                     self.model.countdown_start = pygame.time.get_ticks()
-
             return
 
         if self.model.state == GameState.COUNTDOWN:
-            elapsed = (
-                pygame.time.get_ticks()
-                - self.model.countdown_start
-            )
-
+            elapsed = (pygame.time.get_ticks() - self.model.countdown_start)
             if elapsed >= 4000:
                 self.model.state = GameState.RACING
-                self.model.race_start_time = pygame.time.get_ticks()
-
             return
 
         if self.model.state != GameState.RACING:
             return
 
         coordinator = self.model.race_coordinator
-
         if coordinator is not None and coordinator.winner is not None:
-            self.model.race_duration = (
-                pygame.time.get_ticks()
-                - self.model.race_start_time
-            ) / 1000
-
             self._show_round_result(coordinator.winner)
             return
 
@@ -285,13 +256,7 @@ class GameController:
         self.model.update()
 
         coordinator = self.model.race_coordinator
-
         if coordinator is not None and coordinator.winner is not None:
-            self.model.race_duration = (
-                pygame.time.get_ticks()
-                - self.model.race_start_time
-            ) / 1000
-
             self._show_round_result(coordinator.winner)
 
     def _show_round_result(self, player_id: int) -> None:
@@ -328,14 +293,10 @@ class GameController:
         """
         Demande a la vue de dessiner l'etat actuel du jeu.
         """
-
         self.view.draw(self.model)
 
     def quit(self) -> None:
         """
         Ferme le jeu.
         """
-
         self.running = False
-        pygame.quit()
-        sys.exit()

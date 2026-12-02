@@ -1,3 +1,4 @@
+"""État de la partie et logique principale du jeu."""
 
 import pygame
 import copy
@@ -17,14 +18,15 @@ from model.void import Void
 from model.road import Road
 from model.items import PlacedItem
 
-
 class GameModel:
     """
-    Represente les donnees principales du jeu.
+    Représente les données principales de la partie.
     """
 
     def __init__(self):
+        """Initialise les données, les circuits et les états des deux joueurs."""
         self.state: str = GameState.MENU
+        self.countdown_start = 0
 
         self.circuit: Optional[Circuit] = None
         self.track_template: Optional[Circuit] = None
@@ -47,34 +49,15 @@ class GameModel:
         self.total_laps = 1
 
         # Voitures choisies par les joueurs
-        self.car_choices = {
-            1: 0,
-            2: 1
-        }
+        self.car_choices = {1: 0, 2: 1}
 
         self.cars: list[Car] = []
-        self.car: Optional[Car] = None
-        self.opponent_car: Optional[Car] = None
-
-        self.race_start_time = 0
-        self.race_duration = 0
 
         # Detection des cases
-        self.previous_tiles = {
-            1: None,
-            2: None
-        }
-
-        self.previous_tile = None
+        self.previous_tiles = {1: None, 2: None}
 
         # Positions des checkpoints
-        self.last_checkpoint_positions = {
-            1: None,
-            2: None
-        }
-
-        self.last_checkpoint_position = None
-        self.last_block_event = None
+        self.last_checkpoint_positions = {1: None, 2: None}
 
         # Coordinateur de course
         self.race_coordinator = None
@@ -84,36 +67,23 @@ class GameModel:
         self.collision_debug = False
 
         # Inventaire des joueurs
-        self.held_items = {
-            1: None,
-            2: None
-        }
+        self.held_items = {1: None, 2: None}
 
-        self.held_item = None
         self.placed_items = []
 
         # Messages HUD
-        self.player_messages = {
-            1: "",
-            2: ""
-        }
-
-        self.player_message_timers = {
-            1: 0,
-            2: 0
-        }
+        self.player_messages = {1: "", 2: ""}
+        self.player_message_timers = {1: 0, 2: 0}
 
     def change_track(self, direction: int) -> None:
-        """Deplacement dans la selection des circuits."""
+        """Déplacement dans la sélection des circuits."""
         if not self.tracks:
             return
 
-        self.selected_track = (
-            self.selected_track + direction
-        ) % len(self.tracks)
+        self.selected_track = (self.selected_track + direction) % len(self.tracks)
 
     def move_track(self, column_delta: int, row_delta: int) -> None:
-        """Deplace la selection dans une grille de cinq colonnes."""
+        """Deplace la sélection dans une grille de cinq colonnes."""
         if not self.tracks:
             return
 
@@ -142,7 +112,7 @@ class GameModel:
         ) % len(CAR_SPECS)
 
     def load_circuit(self) -> None:
-        """Prepare un match et charge une copie neuve du circuit."""
+        """Prépare un match et charge une copie neuve du circuit."""
         if not self.tracks:
             print("Aucun circuit disponible.")
             return
@@ -161,7 +131,7 @@ class GameModel:
         self._initialize_round()
 
     def _initialize_round(self) -> None:
-        """Reinitialise la piste et les voitures pour une manche."""
+        """Réinitialise la piste et les voitures pour une manche."""
         if self.track_template is None:
             return
 
@@ -174,44 +144,16 @@ class GameModel:
             player_ids=[1, 2]
         )
 
-        self.race_start_time = 0
-        self.race_duration = 0
+        self.previous_tiles = {1: None, 2: None}
+        self.last_checkpoint_positions = {1: None, 2: None}
+        self.held_items = {1: None, 2: None}
 
-        self.previous_tiles = {
-            1: None,
-            2: None
-        }
-
-        self.previous_tile = None
-        self.last_block_event = None
-
-        self.last_checkpoint_positions = {
-            1: None,
-            2: None
-        }
-
-        self.last_checkpoint_position = None
-
-        self.held_items = {
-            1: None,
-            2: None
-        }
-
-        self.held_item = None
         self.placed_items = []
 
-        self.player_messages = {
-            1: "",
-            2: ""
-        }
-
-        self.player_message_timers = {
-            1: 0,
-            2: 0
-        }
+        self.player_messages = {1: "", 2: ""}
+        self.player_message_timers = {1: 0, 2: 0}
 
         self.round_winner = None
-
         self.spawn_car(self.start_order)
 
     def spawn_car(self, start_order=None) -> None:
@@ -237,11 +179,8 @@ class GameModel:
             )
 
             if start_block is not None:
-                start_positions[player_id] = (
-                    start_block.col,
-                    start_block.row
-                )
-                start_angles[player_id]=start_block.angle
+                start_positions[player_id] = (start_block.col, start_block.row)
+                start_angles[player_id] = start_block.angle
             else:
                 start_positions[player_id] = (player_id, 1)
                 start_angles[player_id]=0
@@ -258,24 +197,16 @@ class GameModel:
                 spec=CAR_SPECS[self.car_choices[2]]
             )
         ]
-        #Applique l'orientation definie dans le circuit
-        self.cars[0].angle=start_angles[1]
-        self.cars[1].angle=start_angles[2]
-        for car in self.cars:
-            car.velocity_angle=car.angle
-            
+        # Applique l'orientation définie dans le circuit.
+        for player_id, car in enumerate(self.cars, start=1):
+            car.angle = start_angles[player_id]
+            car.velocity_angle = car.angle
+
         self.car = self.cars[0]
         self.opponent_car = self.cars[1]
 
         for player_id, car in enumerate(self.cars, start=1):
-            self.last_checkpoint_positions[player_id] = (
-                car.x,
-                car.y
-            )
-
-        self.last_checkpoint_position = (
-            self.last_checkpoint_positions[1]
-        )
+            self.last_checkpoint_positions[player_id] = (car.x, car.y)
 
     def register_round_winner(self, player_id: int) -> None:
         """Enregistre le vainqueur de la manche une seule fois."""
@@ -290,7 +221,7 @@ class GameModel:
         self.total_scores[player_id] += 1
 
     def advance_after_round_result(self) -> None:
-        """Passe a la manche suivante ou termine le match."""
+        """Passe a la manche suivante ou terminer le match."""
         if self.round_number == 1:
             self.round_number = 2
             self.start_order = [2, 1]
@@ -302,9 +233,7 @@ class GameModel:
         if self.round_number == 2:
             if self.round_scores[1] == self.round_scores[2]:
                 self.round_number = 3
-                self.start_order = random.choice(
-                    ([1, 2], [2, 1])
-                )
+                self.start_order = random.choice(([1, 2], [2, 1]))
 
                 self._initialize_round()
                 self.state = GameState.RACING
@@ -332,16 +261,13 @@ class GameModel:
         old_angle = car.angle
 
         checkpoint = self.last_checkpoint_positions.get(player_id)
-
         if checkpoint is not None:
             car.x, car.y = checkpoint
 
             for angle in (old_angle, 0, 90, 180, 270):
                 car.angle = angle
 
-                if not self.collision_manager.collides(
-                    car, self.circuit
-                ):
+                if not self.collision_manager.collides(car, self.circuit):
                     self._reset_car_after_recovery(car)
                     return
 
@@ -354,9 +280,7 @@ class GameModel:
                     x = col_idx * TILE_SIZE + TILE_SIZE // 2
                     y = row_idx * TILE_SIZE + TILE_SIZE // 2
 
-                    road_tiles.append(
-                        (hypot(x - old_x, y - old_y), x, y)
-                    )
+                    road_tiles.append((hypot(x - old_x, y - old_y), x, y))
 
         for _, x, y in sorted(road_tiles):
             car.x = x
@@ -365,17 +289,8 @@ class GameModel:
             for angle in (0, 90, 180, 270):
                 car.angle = angle
 
-                if not self.collision_manager.collides(
-                    car, self.circuit
-                ):
-                    self.last_checkpoint_positions[player_id] = (
-                        x,
-                        y
-                    )
-
-                    if player_id == 1:
-                        self.last_checkpoint_position = (x, y)
-
+                if not self.collision_manager.collides(car, self.circuit):
+                    self.last_checkpoint_positions[player_id] = (x, y)
                     self._reset_car_after_recovery(car)
                     return
 
@@ -388,23 +303,20 @@ class GameModel:
 
     @staticmethod
     def _reset_car_after_recovery(car) -> None:
+        """Réinitialise la vitesse et les effets de mouvement après une récupération."""
         car.speed = 0.0
         car.stopped_timer = 0
         car.angle = car.angle % 360
         car.velocity_angle = car.angle
         car.lateral_speed = 0.0
 
-    def show_player_message(
-        self,
-        player_id: int,
-        message: str,
-        duration: int = 180
-    ):
+    def show_player_message(self, player_id: int, message: str, duration: int = 180) -> None:
+        """Affiche temporairement un message dans le panneau du joueur concerné."""
         self.player_messages[player_id] = message
         self.player_message_timers[player_id] = duration
 
     def detect_block_passage(self, player_id: int):
-        """Detecte les blocs traverses par une voiture."""
+        """Détecte les blocs traverses par une voiture."""
         if self.circuit is None:
             return None
 
@@ -423,9 +335,6 @@ class GameModel:
 
         self.previous_tiles[player_id] = current_tile
 
-        if player_id == 1:
-            self.previous_tile = current_tile
-
         for checkpoint in self.circuit.checkpoints:
             if checkpoint.col == col and checkpoint.row == row:
                 return ("checkpoint", checkpoint)
@@ -442,7 +351,7 @@ class GameModel:
         return None
 
     def check_void(self, player_id: int) -> None:
-        """Verifie si la silhouette de la voiture touche une case vide."""
+        """Vérifie si la silhouette de la voiture touche une case vide."""
         if self.circuit is None:
             return
 
@@ -459,37 +368,19 @@ class GameModel:
                 if not isinstance(tile.get_terrain(), Void):
                     continue
 
-                void_rect = pygame.Rect(
-                    col_idx * TILE_SIZE,
-                    row_idx * TILE_SIZE,
-                    TILE_SIZE,
-                    TILE_SIZE
-                )
-
+                void_rect = pygame.Rect(col_idx * TILE_SIZE, row_idx * TILE_SIZE, TILE_SIZE, TILE_SIZE)
                 if not car_rect.colliderect(void_rect):
                     continue
 
-                void_mask = pygame.mask.Mask(
-                    (TILE_SIZE, TILE_SIZE),
-                    fill=True
-                )
-
-                offset = (
-                    void_rect.left - car_rect.left,
-                    void_rect.top - car_rect.top
-                )
+                void_mask = pygame.mask.Mask((TILE_SIZE, TILE_SIZE), fill=True)
+                offset = (void_rect.left - car_rect.left, void_rect.top - car_rect.top)
 
                 if car_mask.overlap(void_mask, offset):
                     self.respawn_car(player_id)
                     return
 
-    def update_checkpoint_position(
-        self,
-        player_id: int,
-        block_type,
-        result
-    ) -> None:
-        """Met a jour la position du dernier checkpoint valide."""
+    def update_checkpoint_position(self, player_id: int, block_type: str, result: str) -> None:
+        """Met à jour la position du dernier checkpoint validé."""
         if block_type != "checkpoint":
             return
 
@@ -501,16 +392,7 @@ class GameModel:
 
         car = self.cars[player_id - 1]
 
-        self.last_checkpoint_positions[player_id] = (
-            car.x,
-            car.y
-        )
-
-        if player_id == 1:
-            self.last_checkpoint_position = (
-                car.x,
-                car.y
-            )
+        self.last_checkpoint_positions[player_id] = (car.x, car.y)
 
     def use_item(self, player_id: int = 1) -> bool:
         """Utilise l'objet tenu par un joueur."""
@@ -524,20 +406,12 @@ class GameModel:
 
         if item.activate(self, player_id):
             self.held_items[player_id] = None
-
-            if player_id == 1:
-                self.held_item = None
-
             return True
-
         return False
 
-    def get_cars(self):
-        return self.cars
-
     def update_placed_items(self) -> None:
-        """Met a jour les objets poses et leurs collisions."""
-        cars = self.get_cars()
+        """Met à jour les objets poses et leurs collisions."""
+        cars = self.cars
 
         for placed_item in self.placed_items[:]:
 
@@ -565,15 +439,9 @@ class GameModel:
 
                 if distance <= 25:
                     if target_car.apply_stop(90):
-                        self.show_player_message(
-                            target_id,
-                            "Carapace bleue ! Immobilise !"
-                        )
+                        self.show_player_message(target_id, "Carapace bleue ! Voiture immobilisée !")
                     else:
-                        self.show_player_message(
-                            target_id,
-                            "Carapace evitee grace a l'etoile !"
-                        )
+                        self.show_player_message(target_id, "Carapace évitée grâce à l étoile !")
 
                     self.placed_items.remove(placed_item)
 
@@ -584,28 +452,16 @@ class GameModel:
 
             elif placed_item.item_type == "banane":
                 for player_id, car in enumerate(cars, start=1):
-                    if (
-                        placed_item.safe_timer > 0
-                        and player_id == placed_item.owner_id
-                    ):
+                    if (placed_item.safe_timer > 0 and player_id == placed_item.owner_id):
                         continue
 
-                    distance = hypot(
-                        car.x - placed_item.x,
-                        car.y - placed_item.y
-                    )
+                    distance = hypot(car.x - placed_item.x, car.y - placed_item.y)
 
                     if distance < 27:
                         if car.apply_slow(120):
-                            self.show_player_message(
-                                player_id,
-                                "Touche par une banane !"
-                            )
+                            self.show_player_message(player_id, "Touché par une banane !")
                         else:
-                            self.show_player_message(
-                                player_id,
-                                "Banane evitee (etoile) !"
-                            )
+                            self.show_player_message(player_id, "Banane évitée grâce à l étoile !")
 
                         self.placed_items.remove(placed_item)
                         break
@@ -616,22 +472,13 @@ class GameModel:
 
                 if placed_item.timer <= 0:
                     for player_id, car in enumerate(cars, start=1):
-                        distance = hypot(
-                            car.x - placed_item.x,
-                            car.y - placed_item.y
-                        )
+                        distance = hypot(car.x - placed_item.x, car.y - placed_item.y)
 
                         if distance <= placed_item.radius:
                             if car.apply_stop(90):
-                                self.show_player_message(
-                                    player_id,
-                                    "BOUM ! Voiture immobilisee !"
-                                )
+                                self.show_player_message(player_id, "Explosion ! Voiture immobilisée !")
                             else:
-                                self.show_player_message(
-                                    player_id,
-                                    "Explosion evitee (etoile) !"
-                                )
+                                self.show_player_message(player_id, "Explosion évitée grâce à l étoile !")
 
                     self.placed_items.remove(placed_item)
 
@@ -648,17 +495,14 @@ class GameModel:
                     print("Explosion !")
 
     def update(self) -> None:
-        """Met a jour les donnees du jeu pendant la course."""
+        """Met à jour les donnees du jeu pendant la course."""
         if self.state != GameState.RACING:
             return
 
         if self.circuit is None or len(self.cars) != 2:
             return
 
-        if (
-            self.race_coordinator is not None
-            and self.race_coordinator.winner is not None
-        ):
+        if (self.race_coordinator is not None and self.race_coordinator.winner is not None):
             return
 
         for car in self.cars:
@@ -673,11 +517,8 @@ class GameModel:
             old_x = car.x
             old_y = car.y
 
-            # Deplacement avec detection des collisions sur les cases X
-            self.collision_manager.move_car(
-                car,
-                self.circuit
-            )
+            # Déplacement avec detection des collisions sur les cases X
+            self.collision_manager.move_car(car, self.circuit)
 
             # Collision entre les deux voitures
             other_car = (
@@ -713,58 +554,25 @@ class GameModel:
 
                 if self.held_items[player_id] is None:
                     self.held_items[player_id] = block.get_random_item()
-
-                    if player_id == 1:
-                        self.held_item = self.held_items[player_id]
-
-                    item_name = (
-                        self.held_items[player_id]
-                        .item_type.replace("_", " ").capitalize()
-                    )
-
-                    self.show_player_message(
-                        player_id,
-                        f"{item_name} recupere !"
-                    )
+                    item_name = (self.held_items[player_id].item_type.replace("_", " ").capitalize())
+                    self.show_player_message(player_id, f"{item_name} récupéré !")
 
                 else:
-                    self.show_player_message(
-                        player_id,
-                        "Inventaire plein !"
-                    )
+                    self.show_player_message(player_id, "Inventaire plein !")
 
             else:
-                result = self.race_coordinator.handle_block(
-                    player_id=player_id,
-                    block_type=block_type,
-                    block=block
-                )
-
-                self.update_checkpoint_position(
-                    player_id,
-                    block_type,
-                    result
-                )
+                result = self.race_coordinator.handle_block(player_id=player_id, block_type=block_type, block=block)
+                self.update_checkpoint_position(player_id, block_type, result)
 
                 if result == "checkpoint_validated":
-                    self.show_player_message(
-                        player_id,
-                        f"Checkpoint {block.checkpoint_id} valide !"
-                    )
+                    self.show_player_message(player_id, f"Point de contrôle {block.checkpoint_id} validé !")
 
                 elif result == "lap_completed":
                     laps = self.race_coordinator.get_laps(player_id)
-
-                    self.show_player_message(
-                        player_id,
-                        f"Tour {laps}/{self.race_coordinator.total_laps} termine !"
-                    )
+                    self.show_player_message(player_id, f"Tour {laps}/{self.race_coordinator.total_laps} terminé !")
 
                 elif result == "winner":
-                    self.show_player_message(
-                        player_id,
-                        "VICTOIRE !"
-                    )
+                    self.show_player_message(player_id, "VICTOIRE !")
 
         for player_id in [1, 2]:
             if self.player_message_timers[player_id] > 0:

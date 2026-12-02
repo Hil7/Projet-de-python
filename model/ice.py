@@ -1,8 +1,11 @@
+"""Définition du terrain : glace."""
+
 from model.terrain import Terrain
 
 class Ice(Terrain):
+    """Terrain de type glace avec ses propriétés physiques."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(
             grip=0.05,
             friction=0.01,

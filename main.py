@@ -1,19 +1,18 @@
+"""Point d entrée du jeu de course automobile."""
 
 import pygame
+
 from controller.game_controller import GameController
 
-# Ne contient pas directement la logique du jeu.
-# Il delegue cette responsabilite au controleur.
-
-def main():
+def main() -> None:
+    """Initialise Pygame et lance le contrôleur du jeu."""
     pygame.init()
-    pygame.display.set_caption("Projet Python - Jeu de course 2D")
+    pygame.display.set_caption("Jeu de course automobile 2D")
 
-    controller = GameController()
-    controller.run()
-
-    pygame.quit()
-
+    try:
+        GameController().run()
+    finally:
+        pygame.quit()
 
 if __name__ == "__main__":
     main()
