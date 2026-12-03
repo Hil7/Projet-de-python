@@ -310,6 +310,7 @@ class GameView:
             _, rect = car.get_rotated_sprite()
             pygame.draw.rect(self.screen, (40, 255, 80), rect.inflate(-8, -8), 2)
 
+    
     def _draw_starting_blocks(self, model: GameModel) -> None:
         """Affiche les positions de départ des joueurs."""
 
@@ -319,12 +320,19 @@ class GameView:
             x = block.col * TILE_SIZE + (TILE_SIZE - size) // 2
             y = block.row * TILE_SIZE + (TILE_SIZE - size) // 2
 
+            # Associe chaque bloc au joueur qui l'utilise.
+            player_id = model.start_order.index(block.player_id) + 1
+
             rect = pygame.Rect(x, y, size, size)
-            color = (50, 120, 255) if block.player_id == 1 else (255, 70, 70)
+            color = (50, 120, 255) if player_id == 1 else (255, 70, 70)
+
             pygame.draw.rect(self.screen, color, rect, border_radius=3)
 
-            text = pygame.font.SysFont("Arial", 10, bold=True).render(str(block.player_id), True, (255, 255, 255))
+            text = pygame.font.SysFont("Arial", 10, bold=True).render(
+                str(player_id), True, (255, 255, 255)
+            )
             self.screen.blit(text, text.get_rect(center=rect.center))
+
 
     
     def _draw_checkpoints(self, model: GameModel) -> None:
