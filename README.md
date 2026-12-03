@@ -13,17 +13,17 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-`Pillow` est utilisé uniquement par l outil facultatif `grille.py`, qui permet de générer une grille de coordonnées sur une image de circuit.
+`Pillow` est utilisé uniquement par l'outil facultatif `grille.py`, qui permet de générer une grille de coordonnées sur une image de circuit.
 
-## Déroulement d une partie
+## Déroulement d'une partie
 
 1. Dans le menu, appuyez sur **Entrée**.
-2. Choisissez un circuit avec les flèches directionnelles, puis validez avec **Entrée**.
-3. Saisissez le nom du joueur 1, validez, puis saisissez celui du joueur 2. La touche **Tab** permet de changer de champ et **Retour arrière** d effacer.
+2. Choisissez un circuit avec les flèches gauche ou droit, puis validez avec **Entrée**.
+3. Saisissez le nom du joueur 1, validez, puis saisissez celui du joueur 2. La touche **Tab** permet de changer de champ et **Retour arrière** d'effacer.
 4. Choisissez les voitures : flèches gauche/droite pour le joueur 1, **Q/D** pour le joueur 2.
 5. Appuyez sur **Entrée** pour lancer le compte à rebours.
 
-Les noms et les scores cumulés sont conservés pendant la session.
+Les noms et les scores cumulés sont conservés pendant la session. Le dérapage est généré automatiquement lorsque la voiture prend un virage à vitesse suffisante ; aucune touche de frein à main n'est nécessaire.
 
 ## Commandes pendant la course
 
@@ -35,21 +35,19 @@ Les noms et les scores cumulés sont conservés pendant la session.
 | Freiner | Ctrl droit | Ctrl gauche |
 | Utiliser l objet | M | F |
 | Se débloquer | Retour arrière | R |
-| Déraper (frein à main) | Maj droite | Maj gauche |
 | Afficher/masquer les hitboxes | F3 | F3 |
 
 **Échap** permet de revenir à l écran précédent ou au menu selon l écran affiché.
 
 ## Règles des manches
 
-- Chaque circuit définit son nombre de tours dans son fichier JSON (`laps`). Les circuits livrés sont configurés pour un tour par manche.
-- Une partie se joue en deux manches. Les positions de départ sont inversées pour la deuxième manche.
+- Une partie se joue en deux manches. Le joueur 1 commence sur le départ 1 et le joueur 2 sur le départ 2 ; les positions sont inversées pour la deuxième manche.
 - Si chaque joueur remporte une manche, une troisième manche décisive est lancée avec un ordre de départ choisi aléatoirement.
 - Le vainqueur de chaque manche gagne un point au score du match.
 - Après le match, **Entrée** permet de rejouer le circuit et **Échap** de revenir au menu.
 - Depuis le menu, **Échap** affiche le classement cumulé de la session. Appuyez ensuite sur **Entrée** ou **Échap** pour fermer le jeu.
 
-Pour valider un tour, chaque joueur doit franchir tous les points de contrôle dans l ordre, puis traverser la ligne d arrivée.
+Pour valider un tour, chaque joueur doit franchir tous les points de contrôle dans l'ordre, puis traverser la ligne d arrivée.
 
 ## Architecture du projet
 
@@ -99,7 +97,14 @@ Codes de terrain :
 | `X` | Mur invisible | Bloque les voitures |
 | `V` | Vide | Replace la voiture au dernier point de contrôle valide |
 
-Les valeurs physiques (`grip`, `friction`, `traction`) sont définies dans les classes de terrain du dossier `model/`.
+Chaque terrain possède trois propriétés physiques (`grip`, `friction`, `traction`) qui sont définies dans les classes de terrain du dossier `model/`. Ils sont définies par des valeurs comprises entre 0 et 1 :
+
+- Grip (adhérence) : détermine l'accroche des pneus sur le terrain. Plus la valeur est élevée, moins la voiture glisse latéralement.
+- Friction (frottement) : influence la résistance au roulement ainsi que l'efficacité du freinage.
+- Traction (motricité) : détermine l'efficacité de l'accélération de la voiture sur le terrain.
+
+Ces paramètres permettent de modifier le comportement des voitures selon la surface parcourue, notamment leur accélération, leur freinage et leurs dérapages.
+
 
 ### Outil de grille
 
@@ -122,6 +127,27 @@ L image générée est enregistrée dans `grille_map/`.
 ## Débogage
 
 Pendant une course, appuyez sur **F3** pour afficher ou masquer les hitboxes des voitures. Cet affichage permet de vérifier les collisions avec les cases `X`.
+
+## Tâches réalisées
+
+### Janna
+- Ajout d'une deuxième voiture et de plusieurs modèles de voitures.
+- Mise en place du dérapage propre aux voitures et ajustement de leur comportement physique.
+- Amélioration de l'esthétique des menus et des écrans du jeu.
+- Création des maps.
+
+### Hillary
+- Développement et intégration des circuits.
+- Mise en place et intégration des objets et des boosts.
+- Travail sur la gestion des collisions et les commandes des joueurs.
+- Amélioration de l'organisation du projet.
+
+### Vanessa
+- Conception des automates.
+- Gestion des commandes de déplacement des joueurs.
+- Mise en place du compte à rebours avant le départ.
+- Réglage de l'orientation des voitures au départ et collisions.
+
 
 ## Contributrices
 

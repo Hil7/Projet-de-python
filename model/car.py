@@ -49,18 +49,17 @@ class Car:
 
         # Orientation de la voiture
         self.angle: float = 0.0
-        # Direction reelle du mouvement : elle suit progressivement
-        # l'orientation de la carrosserie selon l'adhérence du terrain.
+
+        # Direction reelle du mouvement; suit progressivement l'orientation de la carrosserie selon l'adhérence du terrain.
         self.velocity_angle: float = 0.0
 
         # --- Drift ---
         # self.speed        : vitesse LONGITUDINALE (dans l'axe du capot)
-        # self.lateral_speed: vitesse LATERALE (perpendiculaire au capot,
-        #                     > 0 = la voiture glisse vers sa droite)
+        # self.lateral_speed: vitesse LATERALE (perpendiculaire au capot, > 0 = la voiture glisse vers sa droite)
         # Le vecteur vitesse reel = speed * avant + lateral_speed * droite.
         self.lateral_speed: float = 0.0
-        self._drift_input: bool = False  # le joueur tire le frein a main
-        self.drifting: bool = False      # la voiture derape reellement
+        self._steering_input: bool = False  # le joueur braque pendant cette frame
+        self.drifting: bool = False         # derive generee automatiquement par le virage
 
         self.sprite = self.build_sprite()
 
@@ -103,7 +102,6 @@ class Car:
         """
         Fait tourner la voiture vers la gauche.
         """
-
         if self.speed != 0:
             self._steer(-self.spec.handling)
 
@@ -111,7 +109,6 @@ class Car:
         """
         Fait tourner la voiture vers la droite.
         """
-
         if self.speed != 0:
             self._steer(self.spec.handling)
 
@@ -129,6 +126,7 @@ class Car:
         if self.drifting:
             delta_deg *= DRIFT_STEER_BOOST
 
+        self._steering_input = True
         d = math.radians(delta_deg)
         v_f, v_r = self.speed, self.lateral_speed
 
@@ -136,20 +134,11 @@ class Car:
         self.lateral_speed = -v_f * math.sin(d) + v_r * math.cos(d)
         self.angle += delta_deg
 
-    def drift(self) -> None:
-        """
-        Frein a main : demande a la voiture de deraper pendant cette frame.
-        L'effet est applique dans update_position().
-        """
-
-        self._drift_input = True
-
     def slip_angle(self) -> float:
         """
         Angle de derapage en degres : ecart entre la direction du capot
         et la direction reelle du déplacement (0 = la voiture roule droit).
         """
-
         if self.speed == 0 and self.lateral_speed == 0:
             return 0.0
 
@@ -172,16 +161,22 @@ class Car:
         grip = max(0.0, min(1.0, float(grip)))
         friction = max(0.0, min(1.0, float(friction)))
 
-        # Le drift est actif uniquement si la voiture roule assez vite.
-        self.drifting = self._drift_input and abs(self.speed) > DRIFT_MIN_SPEED
-        self._drift_input = False
+        # Drift naturel : un virage pris avec assez de vitesse fait glisser progressivement l'arriere. 
+        # La derive persiste tant que l'inertie laterale reste presente, sans aucune commande de frein a main.
+        lateral_threshold = 0.08 if self.drifting else 0.16
+        self.drifting = (
+            abs(self.speed) > DRIFT_MIN_SPEED
+            and abs(self.lateral_speed) > lateral_threshold
+            and (self._steering_input or self.drifting)
+        )
+        self._steering_input = False
 
         # Resistance de roulement et frottements de l'air.
         rolling_resistance = 0.002 + 0.008 * friction
         self.speed *= max(0.0, 1.0 - self.spec.drag - rolling_resistance)
         self.lateral_speed *= 1.0 - self.spec.drag
 
-        # L'adhérence reduit la glissade laterale.
+        # adhérence reduit la glissade laterale.
         lateral_grip = grip * (DRIFT_GRIP_FACTOR if self.drifting else 1.0)
         self.lateral_speed *= 1.0 - lateral_grip
 
@@ -231,9 +226,7 @@ class Car:
         """
         Prépare le sprite de la voiture pour son affichage.
         """
-
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
-
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
 
         return rotated, rect
@@ -242,7 +235,6 @@ class Car:
         """
         Active un bonus d'accélération temporaire.
         """
-
         self.boost_power = power
         self.boost_timer = duration
         self.boost_source = source
@@ -252,7 +244,6 @@ class Car:
         Diminue la durée du boost.
         Desactive le bonus lorsqu'il est terminé.
         """
-
         if self.boost_timer > 0:
             self.boost_timer -= 1
 
@@ -264,14 +255,12 @@ class Car:
         """
         Active l'invulnerabilite temporaire.
         """
-
         self.invulnerable_timer = duration
 
     def apply_slow(self, duration):
         """
         Ralentit la voiture temporairement.
         """
-
         if self.invulnerable_timer > 0:
             return False
 
@@ -284,7 +273,6 @@ class Car:
         """
         Arrete la voiture temporairement.
         """
-
         if self.invulnerable_timer > 0:
             return False
 
@@ -298,7 +286,6 @@ class Car:
         """
         Met à jour la durée de tous les effets temporaires.
         """
-
         self.update_boost()
 
         if self.slow_timer > 0:
@@ -318,16 +305,10 @@ class Car:
         """
         Retourne les effets actifs et leur durée restante.
         """
-
         effects = []
 
         if self.boost_timer > 0:
-            effects.append({
-                "name": "Champignon",
-                "timer": self.boost_timer,
-                "duration": 90,
-                "image": "champignon"
-            })
+            effects.append({"name": "Champignon", "timer": self.boost_timer, "duration": 90, "image": "champignon"})
 
         if self.slow_timer > 0:
             effects.append({"name": "Banane", "timer": self.slow_timer, "duration": 120, "image": "banane"})
@@ -336,11 +317,6 @@ class Car:
             effects.append({"name": "Bombe", "timer": self.stopped_timer, "duration": 90, "image": "bombe"})
 
         if self.invulnerable_timer > 0:
-            effects.append({
-                "name": "Étoile",
-                "timer": self.invulnerable_timer,
-                "duration": 600,
-                "image": "etoile"
-            })
+            effects.append({"name": "Étoile", "timer": self.invulnerable_timer, "duration": 600, "image": "etoile"})
 
         return effects

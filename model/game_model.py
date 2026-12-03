@@ -34,6 +34,7 @@ class GameModel:
         # Gestion des manches
         self.round_number = 1
         self.round_scores = {1: 0, 2: 0}
+
         # Scores cumules pendant toute la session, meme entre plusieurs circuits.
         self.total_scores = {1: 0, 2: 0}
         self.player_names = {1: "Joueur 1", 2: "Joueur 2"}
@@ -124,7 +125,7 @@ class GameModel:
         self.round_scores = {1: 0, 2: 0}
         self.round_winner = None
         self.match_winner = None
-        self.start_order = [2, 1]
+        self.start_order = [1, 2]
 
         self._initialize_round()
 
@@ -192,6 +193,7 @@ class GameModel:
                 spec=CAR_SPECS[self.car_choices[2]]
             )
         ]
+
         # Applique l'orientation définie dans le circuit.
         for player_id, car in enumerate(self.cars, start=1):
             car.angle = start_angles[player_id]
@@ -274,7 +276,6 @@ class GameModel:
                 if isinstance(tile.get_terrain(), Road):
                     x = col_idx * TILE_SIZE + TILE_SIZE // 2
                     y = row_idx * TILE_SIZE + TILE_SIZE // 2
-
                     road_tiles.append((hypot(x - old_x, y - old_y), x, y))
 
         for _, x, y in sorted(road_tiles):
@@ -322,7 +323,6 @@ class GameModel:
 
         col = int(car.x // TILE_SIZE)
         row = int(car.y // TILE_SIZE)
-
         current_tile = (col, row)
 
         if current_tile == self.previous_tiles[player_id]:
@@ -478,15 +478,8 @@ class GameModel:
                     self.placed_items.remove(placed_item)
 
                     self.placed_items.append(
-                        PlacedItem(
-                            item_type="explosion",
-                            x=placed_item.x,
-                            y=placed_item.y,
-                            timer=18,
-                            radius=placed_item.radius
-                        )
+                        PlacedItem(item_type="explosion", x=placed_item.x, y=placed_item.y, timer=18, radius=placed_item.radius)
                     )
-
                     print("Explosion !")
 
     def update(self) -> None:

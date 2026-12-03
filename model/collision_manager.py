@@ -4,12 +4,12 @@ import pygame
 
 from constants import TILE_SIZE
 from model.wall import Wall
+import math
 
 class CollisionManager:
     """Détecte les collisions entre les voitures et les cases mur X."""
 
-    # Petite marge retiree autour du sprite pour eviter les collisions
-    # provoquees uniquement par les extremites du rectangle englobant.
+    # Petite marge retiree autour du sprite pour eviter les collisions, plus la valeur est grand, plus le hitbox est petite
     CAR_HITBOX_MARGIN = 10
 
     def __init__(self, tile_size: int = TILE_SIZE):
@@ -48,19 +48,14 @@ class CollisionManager:
         for row_idx in range(first_row, last_row + 1):
             for col_idx in range(first_col, last_col + 1):
                 tile = rows[row_idx][col_idx]
+
                 if not isinstance(tile.get_terrain(), Wall):
                     continue
 
-                wall_rect = pygame.Rect(
-                    col_idx * self.tile_size,
-                    row_idx * self.tile_size,
-                    self.tile_size,
-                    self.tile_size
-                )
-
+                wall_rect = pygame.Rect(col_idx * self.tile_size, row_idx * self.tile_size, self.tile_size, self.tile_size)
                 offset = (wall_rect.left - car_rect.left, wall_rect.top - car_rect.top)
-
                 wall_mask = pygame.mask.Mask((self.tile_size, self.tile_size), fill=True)
+
                 if car_mask.overlap(wall_mask, offset):
                     return True
 
@@ -74,19 +69,45 @@ class CollisionManager:
         return self._collides_with_walls(car_rect, car_mask, circuit)
 
     def move_car(self, car, circuit) -> bool:
-        """Deplace la voiture; en cas de contact, restaure sa position et la repousse."""
+        """Gère les collisions en permettant de glisser le long des murs."""
+
         old_x, old_y = car.x, car.y
+
         terrain = circuit.get_terrain_at_pixel(car.x, car.y)
         car.update_position(terrain)
 
-        if self.collides(car, circuit):
-            car.x, car.y = old_x, old_y
+        # Position souhaitée
+        new_x, new_y = car.x, car.y
 
-            # Petit rebond dans le sens oppose au mouvement qui a provoque
-            # la collision. L'amortissement evite un rebond trop violent.
-            car.speed = -car.speed * 0.25
-            car.lateral_speed = -car.lateral_speed * 0.15
-            car.velocity_angle = car.angle
-            return True
+        dx = new_x - old_x
+        dy = new_y - old_y
 
-        return False
+        # Test du déplacement horizontal
+        car.x = new_x
+        car.y = old_y
+
+        blocked_x = self.collides(car, circuit)
+        if blocked_x:
+            car.x = old_x
+
+        # Test du déplacement vertical
+        car.y = new_y
+
+        blocked_y = self.collides(car, circuit)
+        if blocked_y:
+            car.y = old_y
+
+        # Conversion de la vitesse dans le repère de la voiture
+        angle = math.radians(car.angle)
+
+        vx = 0.0 if blocked_x else dx
+        vy = 0.0 if blocked_y else dy
+
+        car.speed = vx * math.sin(angle) - vy * math.cos(angle)
+        car.lateral_speed = (vx * math.cos(angle) + vy * math.sin(angle))
+
+        # Actualisation de la direction réelle
+        if vx != 0 or vy != 0:
+            car.velocity_angle = (math.degrees(math.atan2(vx, -vy)) % 360)
+
+        return blocked_x or blocked_y
