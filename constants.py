@@ -7,15 +7,15 @@ TILE_SIZE = 32
 GRID_COLS = 32
 GRID_ROWS = 24
 
-CAR_ACCELERATION = 0.07
+CAR_ACCELERATION = 0.1
 CAR_FREINAGE = 0.01
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
 
 # --- Drift ---
-DRIFT_GRIP_FACTOR = 0.15   # part de l'adherence laterale conservee en drift
-DRIFT_MIN_SPEED = 2.0      # vitesse mini (px/frame) pour pouvoir deraper
-DRIFT_STEER_BOOST = 1.2    # train arriere qui glisse : la voiture pivote plus vite
+DRIFT_GRIP_FACTOR = 0.35   # adherence conservee pendant une derive naturelle
+DRIFT_MIN_SPEED = 1.0      # vitesse mini (px/frame) pour declencher une derive
+DRIFT_STEER_BOOST = 1.08   # leger supplement de rotation pendant la derive
 
 
 class GameState:
@@ -31,8 +31,8 @@ class GameState:
 
 
 # --- Couleurs UI ---
-COLOR_BG = (15, 15, 25)
-COLOR_TEXT = (240, 240, 240)
-COLOR_ACCENT = (255, 200, 0)
-COLOR_PANEL = (30, 30, 50)
-COLOR_PANEL_BORDER = (60, 60, 100)
+COLOR_BG = (222, 184, 135)
+COLOR_TEXT = (0, 0, 0)
+COLOR_ACCENT = (139, 69, 19)
+COLOR_PANEL = (222, 184, 135)
+COLOR_PANEL_BORDER = (139, 69, 19)

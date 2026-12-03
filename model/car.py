@@ -60,8 +60,8 @@ class Car:
         #                     > 0 = la voiture glisse vers sa droite)
         # Le vecteur vitesse reel = speed * avant + lateral_speed * droite.
         self.lateral_speed: float = 0.0
-        self._drift_input: bool = False  # le joueur tire le frein a main
-        self.drifting: bool = False      # la voiture derape reellement
+        self._steering_input: bool = False  # le joueur braque pendant cette frame
+        self.drifting: bool = False         # derive generee automatiquement par le virage
 
         self.sprite = self.build_sprite()
 
@@ -131,20 +131,13 @@ class Car:
         if self.drifting:
             delta_deg *= DRIFT_STEER_BOOST
 
+        self._steering_input = True
         d = math.radians(delta_deg)
         v_f, v_r = self.speed, self.lateral_speed
 
         self.speed = v_f * math.cos(d) + v_r * math.sin(d)
         self.lateral_speed = -v_f * math.sin(d) + v_r * math.cos(d)
         self.angle += delta_deg
-
-    def drift(self) -> None:
-        """
-        Frein a main : demande a la voiture de deraper pendant cette frame.
-        L'effet est applique dans update_position().
-        """
-
-        self._drift_input = True
 
     def slip_angle(self) -> float:
         """
@@ -174,9 +167,16 @@ class Car:
         grip = max(0.0, min(1.0, float(grip)))
         friction = max(0.0, min(1.0, float(friction)))
 
-        # Le drift est actif uniquement si la voiture roule assez vite.
-        self.drifting = self._drift_input and abs(self.speed) > DRIFT_MIN_SPEED
-        self._drift_input = False
+        # Drift naturel : un virage pris avec assez de vitesse fait glisser
+        # progressivement l'arriere. La derive persiste tant que l'inertie
+        # laterale reste presente, sans aucune commande de frein a main.
+        lateral_threshold = 0.08 if self.drifting else 0.16
+        self.drifting = (
+            abs(self.speed) > DRIFT_MIN_SPEED
+            and abs(self.lateral_speed) > lateral_threshold
+            and (self._steering_input or self.drifting)
+        )
+        self._steering_input = False
 
         # Resistance de roulement et frottements de l'air.
         rolling_resistance = 0.002 + 0.008 * friction

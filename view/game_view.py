@@ -12,6 +12,8 @@ from model.game_model import GameModel
 from model.car_spec import CAR_SPECS, CarSpec
 from model.void import Void
 
+FONT = "Projet-de-python\\view\\menu\\fonts\\dogicapixel.ttf"
+
 class GameView:
     """
     Gere l'affichage graphique du jeu.
@@ -22,9 +24,10 @@ class GameView:
 
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
-        self.font = pygame.font.SysFont("Arial", 24)
-        self.title_font = pygame.font.SysFont("Arial", 36)
-        self.small_font = pygame.font.SysFont("Arial", 18)
+        self.font = pygame.font.Font(FONT, 18)
+        self.title_font = pygame.font.Font(FONT, 36)
+        self.small_font = pygame.font.Font(FONT, 10)
+        self.medium_font = pygame.font.Font(FONT, 24)
 
         # Taille des blocs d'objets et des objets poses.
         self.block_size = 40
@@ -42,6 +45,33 @@ class GameView:
 
         # Dossier contenant les images des objets
         self.boost_dir = Path(__file__).resolve().parent.parent / "boost"
+
+        ####################### Images ##################################
+        # Image de fond des boutons du menu
+        menu_path = self.project_dir/ "view/menu/menu_options.png"
+        self.menu_button_image = pygame.image.load(str(menu_path)).convert_alpha()
+        self.menu_button_image = pygame.transform.smoothscale(self.menu_button_image,(495, 371))
+
+        # Image entrée du nom du joueur
+        self.name_player_image = pygame.image.load(str(menu_path)).convert_alpha()
+        self.name_player_image = pygame.transform.smoothscale(self.name_player_image,(495, 371))
+
+        # Image du panneau de résultat final
+        result_path = self.project_dir / "view/menu/menu_2.png"
+        self.session_result_image = pygame.image.load(str(result_path)).convert_alpha()
+        self.session_result_image = pygame.transform.smoothscale(self.session_result_image,(1536, 1200))
+
+        #Image sélection des voitures
+        car_selection_path = self.project_dir / "view/menu/menu_3.png"
+        self.car_selection_image = pygame.image.load(str(car_selection_path)).convert_alpha()
+        self.car_selection_image = pygame.transform.smoothscale(self.car_selection_image, (2480, 1400))
+
+        #Image pour les blocs spéciaux 
+        special_block_path = self.project_dir / "view/menu/blocs.png"
+        self.special_block_image = pygame.image.load(str(special_block_path)).convert_alpha()
+        self.special_block_image = pygame.transform.smoothscale(self.special_block_image, (40, 40))
+
+        #########################################################################
 
         # Association entre les noms des objets et leurs images
         item_files = {
@@ -66,6 +96,15 @@ class GameView:
 
             except pygame.error:
                 print(f"Impossible de charger l'image : {image_path}")
+
+        self.background_images = {}
+
+        # Images de prévisualisation des circuits
+        self.track_preview_images = {
+            "circuit1" : self.project_dir / "view/fond_png/piste1.png",
+            "circuit2" : self.project_dir / "view/fond_png/Watermap.png",
+            "circuit3" : self.project_dir / "view/fond_png/map_19.png",
+        }
 
     def _get_tile_image(self, tile) -> pygame.Surface:
         """
@@ -131,29 +170,53 @@ class GameView:
 
     def _draw_menu(self, model: GameModel) -> None:
         """
-        Dessine le menu principal.
+        Dessine le menu principal avec les boutons personnalisés.
         """
 
         cx = WINDOW_WIDTH // 2
 
-        title_surf = self.font.render("Jeu de course 2D", True, COLOR_ACCENT)
+        title_surf = self.title_font.render(
+            "Jeu de course 2D",
+            True,
+            COLOR_ACCENT
+        )
 
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
+        self.screen.blit(
+            title_surf,
+            title_surf.get_rect(center=(cx, 160))
+        )
 
-        options = [("JOUER (Enter)", GameState.TRACK_SELECTION), ("QUITTER (Escape)", None)]
+        options = [
+            ("JOUER (Enter)", GameState.TRACK_SELECTION),
+            ("QUITTER (Escape)", None)
+        ]
 
         for i, (label, _) in enumerate(options):
 
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
+            y = 320 + i * 180
 
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+            # Position du bouton
+            rect = self.menu_button_image.get_rect(
+                center=(cx, y)
+            )
 
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=8)
+            # Image de fond
+            self.screen.blit(
+                self.menu_button_image,
+                rect
+            )
 
-            text_surf = self.font.render(label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
+            # Texte au-dessus de l'image
+            text_surf = self.font.render(
+                label,
+                True,
+                (0, 0, 0)
+            )
 
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+            self.screen.blit(
+                text_surf,
+                text_surf.get_rect(center=rect.center)
+            )
 
     def _draw_racing(self, model: GameModel) -> None:
         """
@@ -271,7 +334,7 @@ class GameView:
 
             pygame.draw.rect(self.screen, color, rect, border_radius=3)
 
-            text = pygame.font.SysFont("Arial", 10, bold=True).render(str(block.player_id), True, (255, 255, 255))
+            text = pygame.font.Font(FONT, 10).render(str(block.player_id), True, (255, 255, 255))
 
             self.screen.blit(text, text.get_rect(center=rect.center))
 
@@ -306,7 +369,7 @@ class GameView:
 
             pygame.draw.polygon(self.screen, (255, 210, 0), points)
 
-            text = pygame.font.SysFont("Arial", 10, bold=True).render(str(checkpoint.checkpoint_id), True, (30, 30, 30))
+            text = pygame.font.Font(FONT, 10).render(str(checkpoint.checkpoint_id), True, (30, 30, 30))
 
             self.screen.blit(text, text.get_rect(center=(pole_x + flag_width // 2, pole_top + flag_height // 2)))
 
@@ -320,14 +383,10 @@ class GameView:
             center_x = block.col * TILE_SIZE + TILE_SIZE // 2
             center_y = block.row * TILE_SIZE + TILE_SIZE // 2
 
-            rect = pygame.Rect(center_x - size // 2, center_y - size // 2, size, size)
+            # Affichage des blocs d'objets avec une image spéciale pour les blocs spéciaux
+            panel_rect = self.special_block_image.get_rect(center=(center_x, center_y))
+            self.screen.blit(self.special_block_image,panel_rect)
 
-            pygame.draw.rect(self.screen, (255, 170, 0), rect, border_radius=3)
-            pygame.draw.rect(self.screen, (255, 230, 80), rect, 1, border_radius=3)
-
-            text = pygame.font.SysFont("Arial", 14, bold=True).render("?", True, (255, 255, 255))
-
-            self.screen.blit(text, text.get_rect(center=rect.center))
 
     def _draw_placed_items(self, model: GameModel) -> None:
         """Affiche les objets poses sur le circuit en petite taille."""
@@ -474,7 +533,7 @@ class GameView:
             else:
                 checkpoint_label = f"Prochain : CP {next_checkpoint.checkpoint_id}"
 
-            cp_text = self.small_font.render(checkpoint_label,True,COLOR_ACCENT)
+            cp_text = self.small_font.render(checkpoint_label,True,(0,0,0))
 
             self.screen.blit(cp_text, (x + 10, y + 14))
 
@@ -482,7 +541,7 @@ class GameView:
             message = model.player_messages.get(player_id, "")
 
             if message:
-                message_text = self.small_font.render(message,True, (120, 255, 150))
+                message_text = self.medium_font.render(message,True, (0,0,0))
                 # Le message n'est pas affiché dans ce petit panneau
                 # pour éviter de cacher le circuit.
 
@@ -517,8 +576,8 @@ class GameView:
         )
 
         # Titre
-        title = pygame.font.SysFont(
-            "Arial", 58, bold=True
+        title = pygame.font.Font(
+            FONT, 58
         ).render("VICTOIRE !", True, COLOR_ACCENT)
 
         self.screen.blit(
@@ -527,8 +586,8 @@ class GameView:
         )
 
         # Nom du gagnant
-        player = pygame.font.SysFont(
-            "Arial", 42, bold=True
+        player = pygame.font.Font(
+            FONT, 42
         ).render(f"JOUEUR {player_id}", True, (255, 255, 255))
 
         self.screen.blit(
@@ -622,11 +681,7 @@ class GameView:
 
         cx = WINDOW_WIDTH // 2
 
-        title = self.title_font.render(
-            "Choisissez votre voiture",
-            True,
-            COLOR_ACCENT
-        )
+        title = self.title_font.render("Choisissez votre voiture",True,COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 55)))
 
         # Valeurs de reference pour normaliser les barres
@@ -634,53 +689,35 @@ class GameView:
         max_hdl = max(s.handling for s in CAR_SPECS)
         min_drag = min(s.drag for s in CAR_SPECS)
 
-        controls = {
-            1: f"{model.player_names[1]}  (fleches gauche/droite)",
-            2: f"{model.player_names[2]}  (Q / D)"
+        panel_centers = {
+            1: 3* WINDOW_WIDTH // 4,
+            2: WINDOW_WIDTH // 4
         }
-
-        panel_w, panel_h = 440, 540
 
         for player_id in (1, 2):
 
             index = model.car_choices[player_id]
             spec = CAR_SPECS[index]
 
-            x = 60 if player_id == 1 else WINDOW_WIDTH - 60 - panel_w
-            panel = pygame.Rect(x, 100, panel_w, panel_h)
+            # Affichage des panneaux de selection des voitures pour chaque joueur
+            panel_rect = self.car_selection_image.get_rect(center=(panel_centers[player_id], 400))
+            self.screen.blit(self.car_selection_image,panel_rect)
 
-            pygame.draw.rect(
-                self.screen, COLOR_PANEL, panel, border_radius=12
-            )
-            pygame.draw.rect(
-                self.screen, COLOR_ACCENT, panel, 2, border_radius=12
-            )
+            player_name = self.font.render(f"Joueur {player_id}", True, COLOR_ACCENT)
+            keys = self.small_font.render("(Flèches gauche/droite)" if player_id == 1 else "(Q / D)",True, COLOR_ACCENT)
 
-            header = self.font.render(
-                controls[player_id], True, COLOR_ACCENT
-            )
-            self.screen.blit(
-                header, header.get_rect(center=(panel.centerx, panel.y + 35))
-            )
+            self.screen.blit(player_name,player_name.get_rect(center=(panel_rect.centerx, panel_rect.centery - 220)))
+            self.screen.blit(keys,keys.get_rect(center=(panel_rect.centerx, panel_rect.centery - 190)))
 
             preview = self._get_car_preview(spec)
-            self.screen.blit(
-                preview, preview.get_rect(center=(panel.centerx, panel.y + 160))
-            )
+            self.screen.blit(preview, preview.get_rect(center=(panel_rect.centerx, panel_rect.centery - 85)))
 
-            name = self.title_font.render(
-                f"<  {spec.name}  >", True, COLOR_TEXT
-            )
-            self.screen.blit(
-                name, name.get_rect(center=(panel.centerx, panel.y + 290))
-            )
+            # Affichage du nom de la voiture et du compteur de selection
+            name = self.font.render(f"<  {spec.name}  >", True, COLOR_TEXT)
+            self.screen.blit(name, name.get_rect(center=(panel_rect.centerx, panel_rect.centery + 45)))
 
-            counter = self.small_font.render(
-                f"{index + 1} / {len(CAR_SPECS)}", True, COLOR_TEXT
-            )
-            self.screen.blit(
-                counter, counter.get_rect(center=(panel.centerx, panel.y + 325))
-            )
+            counter = self.small_font.render(f"{index + 1} / {len(CAR_SPECS)}", True, COLOR_TEXT)
+            self.screen.blit(counter, counter.get_rect(center=(panel_rect.centerx, panel_rect.centery )))
 
             stats = [
                 ("Acceleration", spec.acceleration / max_acc),
@@ -689,31 +726,58 @@ class GameView:
             ]
 
             for i, (label, ratio) in enumerate(stats):
-                self._draw_stat_bar(
-                    label, ratio, panel.x + 40, panel.y + 370 + i * 40
-                )
+                self._draw_stat_bar(label, ratio, panel_rect.centerx-180, panel_rect.centery + 120 + i * 40)
 
             speed = self.small_font.render(
                 f"Vitesse max approx. : {spec.top_speed():.1f}",
                 True,
                 COLOR_TEXT
             )
-            self.screen.blit(speed, (panel.x + 40, panel.y + 495))
+            self.screen.blit(speed, (panel_rect.centerx + 40, panel_rect.centery + 495))
 
         hint = self.small_font.render(
             "Entree : lancer la course   |   Echap : retour",
             True,
             COLOR_TEXT
         )
-        self.screen.blit(
-            hint, hint.get_rect(center=(cx, self.screen.get_height() - 40))
-        )
+        self.screen.blit(hint, hint.get_rect(center=(cx, self.screen.get_height() - 40)))
+
 
     def _draw_track_selection(self, model: GameModel) -> None:
-        """Affiche les circuits dans une grille de cinq colonnes et quatre rangees."""
+        """Affiche les circuits avec un aperçu du circuit sélectionné."""
+
         cx = WINDOW_WIDTH // 2
         screen_height = self.screen.get_height()
 
+        # APERCU DU CIRCUIT SELECTIONNE
+
+        if model.tracks:
+            selected_track = model.tracks[model.selected_track]
+            circuit = selected_track["circuit"]
+            background_path = circuit.background_path
+
+            if background_path:
+                if background_path not in self.track_preview_images:
+                    full_path = self.project_dir / background_path
+
+                    try:
+                        image = pygame.image.load(str(full_path)).convert_alpha()
+
+                        image = pygame.transform.smoothscale(image,self.screen.get_size())
+
+                        self.track_preview_images[background_path] = image
+
+                    except (pygame.error, FileNotFoundError) as error:
+                        print(f"Erreur aperçu circuit : {error}")
+
+                if background_path in self.track_preview_images:
+                    self.screen.blit(self.track_preview_images[background_path],(0, 0))
+
+                    overlay = pygame.Surface(self.screen.get_size(),pygame.SRCALPHA)
+                    overlay.fill((0, 0, 0, 145))
+                    self.screen.blit(overlay, (0, 0))
+
+        # TITRE
         title = self.title_font.render("Choisissez votre circuit", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 48)))
 
@@ -722,73 +786,101 @@ class GameView:
             self.screen.blit(text, text.get_rect(center=(cx, 200)))
             return
 
-        columns = 5
-        card_width = 184
-        card_height = 76
-        horizontal_gap = 10
-        vertical_gap = 10
-        total_width = columns * card_width + (columns - 1) * horizontal_gap
-        start_x = (WINDOW_WIDTH - total_width) // 2
-        start_y = 91
+        # CARTES DES CIRCUITS
+        card_width = 495
+        card_height = 371
+        vertical_gap = -250
+
+        menu_path = self.project_dir / "view/menu/menu_options.png"
+
+
+
+        if not hasattr(self, "track_card_img"):
+            circuit_menu = pygame.image.load(str(menu_path)).convert_alpha()
+            self.track_card_img = pygame.transform.smoothscale(circuit_menu, (card_width, card_height))
+            self.track_card_selected_img = self.track_card_img
+
+
+        # Positionnement vertical des cartes
+        start_x = (WINDOW_WIDTH - card_width) // 2
+        start_y = 1
 
         for i, track_data in enumerate(model.tracks):
-            row = i // columns
-            column = i % columns
-            x = start_x + column * (card_width + horizontal_gap)
-            y = start_y + row * (card_height + vertical_gap)
-            rect = pygame.Rect(x, y, card_width, card_height)
+            y = start_y + i * (card_height + vertical_gap)
+            rect = pygame.Rect(start_x, y, card_width, card_height)
             selected = i == model.selected_track
+            background = (self.track_card_selected_img if selected else self.track_card_img)
+            self.screen.blit(background, rect)
 
-            background = (70, 70, 100) if selected else COLOR_PANEL
-            border = COLOR_ACCENT if selected else COLOR_PANEL_BORDER
-            text_color = COLOR_ACCENT if selected else COLOR_TEXT
-
-            pygame.draw.rect(self.screen, background, rect, border_radius=9)
-            pygame.draw.rect(self.screen, border, rect, 3 if selected else 2, border_radius=9)
-
+            # NOM DU CIRCUIT
             name = track_data["name"]
-            if len(name) > 19:
-                name = name[:17] + ".."
-            name_surface = self.small_font.render(name, True, text_color)
-            self.screen.blit(name_surface, name_surface.get_rect(center=(rect.centerx, y + 25)))
+            name_surface = self.medium_font.render(name,True,COLOR_ACCENT if selected else COLOR_TEXT)
+            name_rect = name_surface.get_rect(center=(rect.centerx, rect.centery))
+            self.screen.blit(name_surface, name_rect)
 
-            detail = f"Niveau {track_data.get('level', '?')} - {track_data.get('difficulty', '')}"
-            if len(detail) > 25:
-                detail = detail[:23] + ".."
-            detail_surface = pygame.font.SysFont("Arial", 13).render(detail, True, COLOR_TEXT)
-            self.screen.blit(detail_surface, detail_surface.get_rect(center=(rect.centerx, y + 54)))
+            # INFORMATIONS DU CIRCUIT
+            """
+            detail = (f"Niveau {track_data.get('level', '?')} - "f"{track_data.get('difficulty', '')}")
 
-        # Panneau des commandes conserve en bas de l'ecran.
+            detail_surface = self.small_font.render(detail, True, COLOR_TEXT)
+
+            detail_rect = detail_surface.get_rect(center=(rect.centerx, rect.centery + 25))
+
+            self.screen.blit(detail_surface, detail_rect)
+            
+            """
+            
+
+        # PANNEAU DES COMMANDES
         panel_height = 205
         panel_y = screen_height - panel_height - 10
+
         panel = pygame.Rect(15, panel_y, WINDOW_WIDTH - 30, panel_height)
+
         pygame.draw.rect(self.screen, COLOR_PANEL, panel, border_radius=10)
-        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, panel, 2, border_radius=10)
+
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, panel, 2,border_radius=10)
 
         controls_title = self.font.render("COMMANDES DES JOUEURS", True, COLOR_ACCENT)
-        self.screen.blit(controls_title, controls_title.get_rect(center=(cx, panel_y + 19)))
+
+        self.screen.blit(controls_title,controls_title.get_rect(center=(cx, panel_y + 19)))
 
         player1_controls = [
-            "JOUEUR 1", "Fleche haut : accelerer", "Fleche bas : reculer",
-            "Fleches gauche/droite : tourner", "Ctrl droit : freiner", "M : utiliser un objet",
-            "Backspace : débloquer", "Shift droit : déraper"
+            "JOUEUR 1",
+            "Fleche haut : accelerer",
+            "Fleche bas : reculer",
+            "Fleches gauche/droite : tourner",
+            "Ctrl droit : freiner",
+            "M : utiliser un objet",
+            "Backspace : débloquer",
+            "Shift droit : déraper"
         ]
+
         player2_controls = [
-            "JOUEUR 2", "Z : accelerer", "S : reculer", "Q / D : tourner",
-            "Ctrl gauche : freiner", "F : utiliser un objet", "R : débloquer",
+            "JOUEUR 2",
+            "Z : accelerer",
+            "S : reculer",
+            "Q / D : tourner",
+            "Ctrl gauche : freiner",
+            "F : utiliser un objet",
+            "R : débloquer",
             "Shift gauche : déraper"
         ]
 
-        # Les commandes sont espacees de 19 pixels pour rester lisibles.
         for player_index, controls in enumerate([player1_controls, player2_controls]):
             x = WINDOW_WIDTH // 2 * player_index + 25
+
             for j, instruction in enumerate(controls):
                 color = COLOR_ACCENT if j == 0 else COLOR_TEXT
+
                 text = self.small_font.render(instruction, True, color)
+
                 self.screen.blit(text, (x, panel_y + 40 + j * 19))
 
-        footer = self.small_font.render("Fleches : choisir | Entree : jouer | Echap : retour", True, COLOR_ACCENT)
-        self.screen.blit(footer, footer.get_rect(center=(cx, panel_y - 12)))
+        # PIED DE PAGE
+        footer = self.small_font.render("Fleches : choisir | Entree : jouer | Echap : retour",True,COLOR_ACCENT)
+
+        self.screen.blit(footer,footer.get_rect(center=(cx, panel_y - 12)))
 
     
     def _draw_name_entry(self, model: GameModel) -> None:
@@ -803,48 +895,65 @@ class GameView:
             surface = self.small_font.render(line, True, COLOR_TEXT)
             self.screen.blit(surface, surface.get_rect(center=(cx, 205 + i * 34)))
 
-        for player_id, y in ((1, 350), (2, 455)):
+        for player_id, y in ((1, 300), (2, 500)):
             active = model.active_name_player == player_id
-            rect = pygame.Rect(cx - 260, y, 520, 68)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=10)
-            pygame.draw.rect(self.screen, COLOR_ACCENT if active else COLOR_PANEL_BORDER,
-                             rect, 3 if active else 2, border_radius=10)
+    
+            # Affichage des panneaux de selection des voitures pour chaque joueur
+            panel_rect = self.name_player_image.get_rect(center=(cx, y+20))
+            self.screen.blit(self.name_player_image,panel_rect)
+            
             label = f"JOUEUR {player_id} : {model.player_names[player_id]}"
             if active:
                 label += "_"
             text = self.font.render(label, True, COLOR_TEXT)
-            self.screen.blit(text, text.get_rect(center=rect.center))
+            self.screen.blit(text, text.get_rect(center=panel_rect.center))
 
         footer = self.small_font.render("Entree apres le nom du joueur 2 : continuer vers le choix des voitures", True, COLOR_ACCENT)
         self.screen.blit(footer, footer.get_rect(center=(cx, 620)))
 
+
     def _draw_session_result(self, model: GameModel) -> None:
-        """Affiche le classement cumule de toute la session avant fermeture."""
+        """Affiche le classement cumulé de toute la session."""
+
         self._draw_result_background()
-        panel = pygame.Rect(WINDOW_WIDTH // 2 - 360, 175, 720, 420)
-        pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=20)
-        pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 4, border_radius=20)
 
-        title = pygame.font.SysFont("Arial", 46, bold=True).render("SCORE FINAL DE LA SESSION", True, COLOR_ACCENT)
-        self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 235)))
+        # Affichage du PNG
+        panel_rect = self.session_result_image.get_rect(center=(WINDOW_WIDTH // 2, 385))
+        self.screen.blit(self.session_result_image,panel_rect)
 
+        # Centre du panneau
+        cx = panel_rect.centerx
+        cy = panel_rect.centery
+
+        # TITRE
+        title = pygame.font.Font(FONT, 30).render("SCORE FINAL DE LA SESSION",True,COLOR_ACCENT)
+        self.screen.blit(title,title.get_rect(center=(cx, cy - 150)))
+
+        # SCORES DES JOUEURS
         p1 = f"{model.player_names[1]} : {model.total_scores[1]} victoire(s)"
         p2 = f"{model.player_names[2]} : {model.total_scores[2]} victoire(s)"
-        for text, y in ((p1, 335), (p2, 405)):
-            surface = self.font.render(text, True, COLOR_TEXT)
-            self.screen.blit(surface, surface.get_rect(center=(WINDOW_WIDTH // 2, y)))
 
+        for text, y in ((p1, cy - 50), (p2, cy + 20)):
+            surface = self.font.render(text,True,COLOR_TEXT)
+            self.screen.blit(surface,surface.get_rect(center=(cx, y)))
+
+        # VAINQUEUR
         if model.total_scores[1] > model.total_scores[2]:
             result = f"VAINQUEUR : {model.player_names[1]}"
+
         elif model.total_scores[2] > model.total_scores[1]:
             result = f"VAINQUEUR : {model.player_names[2]}"
+
         else:
             result = "EGALITE !"
-        winner = pygame.font.SysFont("Arial", 38, bold=True).render(result, True, COLOR_ACCENT)
-        self.screen.blit(winner, winner.get_rect(center=(WINDOW_WIDTH // 2, 495)))
 
-        instruction = self.small_font.render("Appuyez sur Echap ou Entree pour fermer le jeu", True, COLOR_TEXT)
-        self.screen.blit(instruction, instruction.get_rect(center=(WINDOW_WIDTH // 2, 550)))
+        winner = pygame.font.Font(FONT, 38).render(result,True,COLOR_ACCENT)
+        self.screen.blit(winner,winner.get_rect(center=(cx, cy + 100)))
+
+        # INSTRUCTION
+        instruction = self.small_font.render("Appuyez sur Echap ou Entree pour fermer le jeu",True,COLOR_TEXT)
+        self.screen.blit(instruction,instruction.get_rect(center=(cx, cy + 160)))
+
 
     def _draw_round_result(self, model: GameModel) -> None:
         """Affiche le vainqueur de la manche sur un ecran central."""
@@ -854,8 +963,8 @@ class GameView:
         pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=20)
         pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 4, border_radius=20)
 
-        title = pygame.font.SysFont("Arial", 48, bold=True).render(f"JOUEUR {winner} REMPORTE LE TOUR {model.round_number}", True, COLOR_ACCENT)
-        score = pygame.font.SysFont("Arial", 38, bold=True).render(f"{model.round_scores[1]} - {model.round_scores[2]}", True, COLOR_TEXT)
+        title = pygame.font.Font(FONT, 48).render(f"JOUEUR {winner} REMPORTE LE TOUR {model.round_number}", True, COLOR_ACCENT)
+        score = pygame.font.Font(FONT, 38).render(f"{model.round_scores[1]} - {model.round_scores[2]}", True, COLOR_TEXT)
         wait = self.font.render("Prochain tour dans quelques secondes...", True, COLOR_TEXT)
         self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 315)))
         self.screen.blit(score, score.get_rect(center=(WINDOW_WIDTH // 2, 395)))
@@ -868,8 +977,8 @@ class GameView:
         pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=20)
         pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 4, border_radius=20)
 
-        title = pygame.font.SysFont("Arial", 58, bold=True).render("VICTOIRE FINALE !", True, COLOR_ACCENT)
-        winner = pygame.font.SysFont("Arial", 54, bold=True).render(f"JOUEUR {model.match_winner}", True, COLOR_TEXT)
+        title = pygame.font.Font(FONT, 58).render("VICTOIRE FINALE !", True, COLOR_ACCENT)
+        winner = pygame.font.Font(FONT, 54).render(f"JOUEUR {model.match_winner}", True, COLOR_TEXT)
         score = self.font.render(f"Score final : {model.round_scores[1]} - {model.round_scores[2]}", True, COLOR_TEXT)
         instruction = self.small_font.render("Entree : rejouer | Echap : retour au menu", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(WINDOW_WIDTH // 2, 300)))
@@ -989,7 +1098,7 @@ class GameView:
         self.screen.blit(overlay, (0, 0))
 
         # Texte central
-        font = pygame.font.SysFont("Arial", 110, bold=True)
+        font = pygame.font.Font(FONT, 110)
         text = font.render(message, True, COLOR_ACCENT)
 
         rect = text.get_rect(
