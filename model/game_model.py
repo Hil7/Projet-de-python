@@ -217,11 +217,12 @@ class GameModel:
         self.round_scores[player_id] += 1
         self.total_scores[player_id] += 1
 
+    
     def advance_after_round_result(self) -> None:
         """Passe a la manche suivante ou terminer le match."""
         if self.round_number == 1:
             self.round_number = 2
-            self.start_order = [2, 1]
+            self.start_order = [1, 2]
 
             self._initialize_round()
             self.state = GameState.RACING
@@ -230,7 +231,7 @@ class GameModel:
         if self.round_number == 2:
             if self.round_scores[1] == self.round_scores[2]:
                 self.round_number = 3
-                self.start_order = random.choice(([1, 2], [2, 1]))
+                self.start_order = [1, 2]
 
                 self._initialize_round()
                 self.state = GameState.RACING
@@ -242,6 +243,7 @@ class GameModel:
             self.match_winner = 2
 
         self.state = GameState.FINISHED
+
 
     def respawn_car(self, player_id: int) -> None:
         """Replace la voiture sur une position praticable."""

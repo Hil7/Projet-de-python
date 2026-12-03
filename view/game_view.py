@@ -401,7 +401,7 @@ class GameView:
     def _draw_transparent_panel(self,rect: pygame.Rect,border_color,alpha: int = 155,border_width: int = 2,radius: int = 8) -> None:
         """Dessine un panneau semi-transparent qui laisse voir le terrain."""
         panel = pygame.Surface((rect.width, rect.height), pygame.SRCALPHA)
-        pygame.draw.rect(panel, (*COLOR_PANEL[:3], alpha), panel.get_rect(), border_radius=radius)
+        pygame.draw.rect(panel, (255, 255, 255, alpha), panel.get_rect(), border_radius=radius)
         pygame.draw.rect(
             panel, (*border_color[:3], 220), panel.get_rect(),
             border_width, border_radius=radius
@@ -422,7 +422,7 @@ class GameView:
             rect = pygame.Rect(x, 10, panel_width, panel_height)
 
             color = (50, 120, 255) if player_id == 1 else (180, 55, 55)
-            self._draw_transparent_panel(rect, color, alpha=145)
+            self._draw_transparent_panel(rect, color, alpha=120)
 
             player_label = self.small_font.render(model.player_names[player_id], True, COLOR_TEXT)
             self.screen.blit(player_label, (rect.x + 8, rect.y + 5))

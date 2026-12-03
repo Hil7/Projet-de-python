@@ -69,9 +69,8 @@ Le dérapage est généré automatiquement lorsque la voiture prend un virage à
 
 ### Règles des manches
 
+- **Deux manches** : les joueurs commencent sur leurs positions de départ.
 - **Validation d'un tour** : chaque joueur doit franchir tous les checkpoints (drapeaux jaunes) dans l'ordre, puis traverser la ligne d'arrivée.
-- **Première manche** : les joueurs commencent sur leurs positions de départ habituelles.
-- **Deuxième manche** : les positions de départ des deux joueurs sont inversées.
 - **Troisième manche** : si chaque joueur remporte une manche (score de 1-1), une troisième manche décisive est lancée avec une attribution aléatoire des positions de départ.
 - **Victoire du match** : le premier joueur à remporter deux manches gagne le match.
 
