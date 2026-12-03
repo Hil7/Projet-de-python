@@ -301,6 +301,8 @@ Les hitboxes des voitures et leurs zones de collision sont affichées en vert.
 - Mise en place du compte à rebours avant le départ (3, 2, 1, GO).
 - Gestion de l'orientation des voitures au départ.
 - Gestion des collisions entre les voitures.
+- Gestion de l'affichage des vainqueurs
+- Amélioration des checkpoints et de la lignes d'arrivée
 
 ---
 
