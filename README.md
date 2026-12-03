@@ -37,7 +37,7 @@ Les noms et les scores cumulés sont conservés pendant la session. Le dérapage
 | Se débloquer | Retour arrière | R |
 | Afficher/masquer les hitboxes | F3 | F3 |
 
-**Échap** permet de revenir à l écran précédent ou au menu selon l écran affiché.
+**Échap** permet de revenir à l'écran précédent ou au menu selon l'écran affiché.
 
 ## Règles des manches
 
@@ -114,7 +114,7 @@ Pour générer une image quadrillée, modifiez si nécessaire les chemins dans l
 python grille.py
 ```
 
-L image générée est enregistrée dans `grille_map/`.
+L'image générée est enregistrée dans `grille_map/`.
 
 ## Objets disponibles
 
@@ -151,6 +151,6 @@ Pendant une course, appuyez sur **F3** pour afficher ou masquer les hitboxes des
 
 ## Contributrices
 
-- Hillary Rangasamy
-- Janna Bekari
-- Vanessa Wang
+- BEKARI Janna
+- RANGASAMY Hillary
+- WANG Vanessa
