@@ -23,7 +23,7 @@ class CarSpec:
 
 CAR_SPECS = [
     CarSpec("Berline noire", "cars/car_01.png", 1.0, 3.0, 0.0100),
-    CarSpec("Police", "cars/car_02.png", 0.9, 3.6, 0.0100),
+    CarSpec("Police", "cars/car_02.png", 1, 3.6, 0.0100),
     CarSpec("Urus Rouge", "cars/car_04.png", 1.3, 2.6, 0.0115),
     CarSpec("Mustang jaune", "cars/car_22.png", 1.1, 2.4, 0.0095),
     CarSpec("Supercar bleue", "cars/car_28.png", 1.5, 2.2, 0.0110),
