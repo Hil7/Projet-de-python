@@ -551,7 +551,7 @@ class GameView:
             next_checkpoint = coordinator.get_next_checkpoint(player_id)
 
             if next_checkpoint is None:
-                checkpoint_label = "Tous les points de contrôle validés"
+                checkpoint_label = "Tous les pts validés"
             else:
                 checkpoint_label = f"CheckPoint : {next_checkpoint.checkpoint_id}"
 

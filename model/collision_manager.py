@@ -10,7 +10,7 @@ class CollisionManager:
     """Détecte les collisions entre les voitures et les cases mur X."""
 
     # Petite marge retiree autour du sprite pour eviter les collisions, plus la valeur est grand, plus le hitbox est petite
-    CAR_HITBOX_MARGIN = 10
+    CAR_HITBOX_MARGIN = 14
 
     def __init__(self, tile_size: int = TILE_SIZE):
         """Mémorise la taille des cases utilisées pour les collisions.

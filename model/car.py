@@ -122,18 +122,27 @@ class Car:
         self.speed = max(self.speed - acceleration, -2.0)
 
     def turn_left(self) -> None:
-        """
-        Fait tourner la voiture vers la gauche.
-        """
-        if self.speed != 0:
-            self._steer(-self.spec.handling)
+        """Fait tourner la voiture vers la gauche si elle est en mouvement."""
+        if self._can_steer():
+            self._steer(-self._steering_angle())
 
     def turn_right(self) -> None:
-        """
-        Fait tourner la voiture vers la droite.
-        """
-        if self.speed != 0:
-            self._steer(self.spec.handling)
+        """Fait tourner la voiture vers la droite si elle est en mouvement."""
+        if self._can_steer():
+            self._steer(self._steering_angle())
+
+    def _can_steer(self) -> bool:
+        """Empêche de braquer à l'arrêt ou pendant une immobilisation forcée."""
+        if self.stopped_timer > 0:
+            return False
+        return math.hypot(self.speed, self.lateral_speed) > 0.15
+
+    def _steering_angle(self) -> float:
+        """Calcule un braquage progressif selon la vitesse et la maniabilité."""
+        current_speed = math.hypot(self.speed, self.lateral_speed)
+        speed_factor = min(1.0, current_speed / 5.0)
+        handling_factor = self.spec.handling / 3.6
+        return min(5.0, 5.0 * handling_factor) * speed_factor
 
     def _steer(self, delta_deg: float) -> None:
         """

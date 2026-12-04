@@ -608,7 +608,7 @@ class GameModel:
                 self.update_checkpoint_position(player_id, block_type, result)
 
                 if result == "checkpoint_validated":
-                    self.show_player_message(player_id, f"Point de contrôle {block.checkpoint_id} validé !")
+                    self.show_player_message(player_id, f"Point {block.checkpoint_id} validé!")
 
                 elif result == "lap_completed":
                     laps = self.race_coordinator.get_laps(player_id)
