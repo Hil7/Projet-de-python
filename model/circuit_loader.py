@@ -33,7 +33,15 @@ TERRAIN_CLASSES = {
 
 
 def create_terrain(code: str):
-    """Crée un terrain à partir de son code dans le fichier JSON."""
+    """Crée un terrain à partir de son code dans le fichier JSON.
+       
+    Args: code(str): Code du terrain dans le fichier JSON.
+
+    Sortie: tuple[Terrain, str]: Instance de la classe de terrain correspondante et chemin de l'image associée
+
+    Raise; ValueError: Si le code de terrain est inconnu ou si la classe Python correspondante n'est pas définie.
+    
+    """
     if code not in TILE_MAPPING:
         raise ValueError(f"Code de terrain inconnu : {code}")
 
@@ -46,7 +54,12 @@ def create_terrain(code: str):
 
 
 def create_grid(json_grid: list):
-    """Transforme la grille JSON en grille d'objets RoadTile."""
+    """Transforme la grille JSON en grille d'objets RoadTile.
+    
+    Args: json_grid(list): Grille du circuit sous forme de liste de listes de codes de terrain.
+    
+    Sortie: list[list[RoadTile]]: Grille du circuit sous forme de liste de listes d'objets RoadTile.
+    """
     if not isinstance(json_grid, list) or not json_grid:
         raise ValueError("La grille du circuit doit être une liste non vide.")
     if not all(isinstance(row, list) for row in json_grid):
@@ -69,7 +82,12 @@ def create_grid(json_grid: list):
 
 
 def create_blocks(blocks_data: dict):
-    """Crée les blocs de départ, checkpoints, arrivée et objets du circuit."""
+    """Crée les blocs de départ, checkpoints, arrivée et objets du circuit.
+    
+    Args: blocks_data(dict): Dictionnaire contenant les données des blocs du circuit.
+
+    Sortie: dict: Dictionnaire contenant les listes de blocs de départ, checkpoints, arrivée et objets.
+    """
     blocks_data = blocks_data or {}
     starting_blocks = [
         StartingBlock(col=data["col"], row=data["row"], player_id=data["player"], angle=data.get("angle", 0))
@@ -97,7 +115,17 @@ def create_blocks(blocks_data: dict):
 
 
 def load_circuit(json_path: Path) -> dict:
-    """Charge un fichier JSON et construit le circuit correspondant."""
+    """Charge un fichier JSON et construit le circuit correspondant.
+    
+    Args: json_path(Path): Chemin vers le fichier JSON du circuit
+
+    Sortie: dict: Dictionnaire contenant les informations du circuit et l'objet Circuit
+
+    Raises: ValueError: Si le fichier JSON est mal formé ou si les données sont invalides
+            KeyError: Si une information obligatoire est absente du JSON
+            json.JSONDecodeError: Si le fichier JSON ne contient pas un JSON valide
+            OSError: Si le fichier JSON ne peut pas être ouvert
+    """
     json_path = Path(json_path)
     with open(json_path, "r", encoding="utf-8") as file:
         data = json.load(file)
@@ -124,7 +152,10 @@ def load_circuit(json_path: Path) -> dict:
 
 
 def load_all_circuits() -> list:
-    """Charge tous les fichiers JSON présents dans le dossier circuit/."""
+    """Charge tous les fichiers JSON présents dans le dossier circuit/.
+    
+    Sorite: list: Liste de dictionnaires contenant les informations et les objets Circuit pour chaque circuit chargé.
+    """
     circuits = []
     for json_path in sorted(CIRCUIT_DIR.glob("*.json")):
         try:

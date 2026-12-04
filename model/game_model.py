@@ -24,7 +24,8 @@ class GameModel:
     """
 
     def __init__(self):
-        """Initialise les données, les circuits et les états des deux joueurs."""
+        """Initialise les données, les circuits et les états des deux joueurs.
+        """
         self.state: str = GameState.MENU
         self.countdown_start = 0
 
@@ -77,14 +78,22 @@ class GameModel:
         self.player_message_timers = {1: 0, 2: 0}
 
     def change_track(self, direction: int) -> None:
-        """Déplacement dans la sélection des circuits."""
+        """Déplacement dans la sélection des circuits.
+        
+        Args: direction(int): 1 pour avancer, -1 pour reculer dans la liste des circuits.
+        """
         if not self.tracks:
             return
 
         self.selected_track = (self.selected_track + direction) % len(self.tracks)
 
     def move_track(self, column_delta: int, row_delta: int) -> None:
-        """Deplace la sélection dans une grille de cinq colonnes."""
+        """Deplace la sélection dans une grille de cinq colonnes.
+        
+        Args: column_delta(int): Déplacement horizontal dans la grille.
+              row_delta(int): Déplacement vertical dans la grille.
+
+        """
         if not self.tracks:
             return
 
@@ -104,14 +113,20 @@ class GameModel:
         self.selected_track = new_index
 
     def change_car(self, player_id: int, direction: int) -> None:
-        """Change la voiture choisie par un joueur."""
+        """Change la voiture choisie par un joueur.
+        
+        Args: player_id(int): Identifiant du joueur (1 ou 2)
+              direction(int): 1 pour avancer, -1 pour reculer dans la liste des voitures
+        """
         if player_id not in self.car_choices:
             return
 
         self.car_choices[player_id] = (self.car_choices[player_id] + direction) % len(CAR_SPECS)
 
     def load_circuit(self) -> None:
-        """Prépare un match et charge une copie neuve du circuit."""
+        """Prépare un match et charge une copie neuve du circuit.
+        
+        """
         if not self.tracks:
             print("Aucun circuit disponible.")
             return
@@ -157,7 +172,11 @@ class GameModel:
         self.spawn_car(self.start_order)
 
     def spawn_car(self, start_order=None) -> None:
-        """Cree les voitures selon l'ordre des blocs de depart."""
+        """Cree les voitures selon l'ordre des blocs de depart.
+        
+        Args: start_order(list): Liste des identifiants de blocs de départ pour les joueurs 1 et 2.
+
+        """
         if self.circuit is None:
             return
 
@@ -207,7 +226,10 @@ class GameModel:
             self.last_checkpoint_positions[player_id] = (car.x, car.y)
 
     def register_round_winner(self, player_id: int) -> None:
-        """Enregistre le vainqueur de la manche une seule fois."""
+        """Enregistre le vainqueur de la manche une seule fois.
+        
+        Args: player_id(int): Identifiant du joueur qui a gagne la manche.
+        """
         if self.round_winner is not None:
             return
 
@@ -221,7 +243,9 @@ class GameModel:
     
     
     def advance_after_round_result(self) -> None:
-        """Passe a la manche suivante ou terminer le match."""
+        """Passe a la manche suivante ou terminer le match.
+        
+        """
         if self.round_number == 1:
             self.round_number = 2
             self.start_order = [2, 1]
@@ -248,7 +272,11 @@ class GameModel:
 
 
     def respawn_car(self, player_id: int) -> None:
-        """Replace la voiture sur une position praticable."""
+        """Replace la voiture sur une position praticable.
+        
+        Args: player_id(int): Identifiant du joueur dont la voiture doit être replacée.
+
+        """
         if self.circuit is None:
             return
 
@@ -303,7 +331,11 @@ class GameModel:
 
     @staticmethod
     def _reset_car_after_recovery(car) -> None:
-        """Réinitialise la vitesse et les effets de mouvement après une récupération."""
+        """Réinitialise la vitesse et les effets de mouvement après une récupération.
+        
+        Args: car(Car): Voiture à réinitialiser après une récupération.
+
+        """
         car.speed = 0.0
         car.stopped_timer = 0
         car.angle = car.angle % 360
@@ -311,12 +343,20 @@ class GameModel:
         car.lateral_speed = 0.0
 
     def show_player_message(self, player_id: int, message: str, duration: int = 180) -> None:
-        """Affiche temporairement un message dans le panneau du joueur concerné."""
+        """Affiche temporairement un message dans le panneau du joueur concerné.
+        
+        Args: player_id(int): Identifiant du joueur (1 ou 2)
+              message(str): Message à afficher
+              duration(int): Durée d'affichage du message en frames
+        """
         self.player_messages[player_id] = message
         self.player_message_timers[player_id] = duration
 
     def detect_block_passage(self, player_id: int):
-        """Détecte les blocs traverses par une voiture."""
+        """Détecte les blocs traverses par une voiture.
+        
+        Args: player_id(int): Identifiant du joueur dont on veut détecter le passage sur les blocs.
+        """
         if self.circuit is None:
             return None
 
@@ -350,7 +390,10 @@ class GameModel:
         return None
 
     def check_void(self, player_id: int) -> None:
-        """Vérifie si la silhouette de la voiture touche une case vide."""
+        """Vérifie si la silhouette de la voiture touche une case vide.
+        
+        Arg: player_id(int): Identifiant du joueur dont on veut vérifier la position par rapport aux cases vides.
+        """
         if self.circuit is None:
             return
 
@@ -379,7 +422,13 @@ class GameModel:
                     return
 
     def update_checkpoint_position(self, player_id: int, block_type: str, result: str) -> None:
-        """Met à jour la position du dernier checkpoint validé."""
+        """Met à jour la position du dernier checkpoint validé.
+        
+        Args: player_id(int): Identifiant du joueur dont on veut mettre à jour la position du checkpoint.
+              block_type(str): Type de bloc traversé (ex: "checkpoint")
+                result(str): Résultat de la validation du checkpoint (ex: "checkpoint_validated")
+        
+        """
         if block_type != "checkpoint":
             return
 
@@ -394,7 +443,11 @@ class GameModel:
         self.last_checkpoint_positions[player_id] = (car.x, car.y)
 
     def use_item(self, player_id: int = 1) -> bool:
-        """Utilise l'objet tenu par un joueur."""
+        """Utilise l'objet tenu par un joueur.
+        
+        Args: player_id(int): Identifiant du joueur qui utilise l'objet (1 ou 2)
+
+        """
         if player_id not in self.held_items:
             return False
 
@@ -487,7 +540,9 @@ class GameModel:
                     print("Explosion !")
 
     def update(self) -> None:
-        """Met à jour les donnees du jeu pendant la course."""
+        """Met à jour les donnees du jeu pendant la course.
+        
+        """
         if self.state != GameState.RACING:
             return
 

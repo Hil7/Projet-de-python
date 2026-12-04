@@ -13,15 +13,28 @@ class CollisionManager:
     CAR_HITBOX_MARGIN = 10
 
     def __init__(self, tile_size: int = TILE_SIZE):
-        """Mémorise la taille des cases utilisées pour les collisions."""
+        """Mémorise la taille des cases utilisées pour les collisions.
+        
+        Args: tile_size(int): Taille des cases du circuit en pixels (TILE_SIZE par défaut)
+        """
         self.tile_size = tile_size
 
     def _car_sprite_and_rect(self, car):
-        """Retourne le sprite orienté de la voiture et son rectangle."""
+        """Retourne le sprite orienté de la voiture et son rectangle.
+        
+        Args: car(Car): Voiture dont on veut récuperer les informations graphiques
+
+        Sortie: tuple[pygame.Surface, pygame.Rect]: Sprite orienté de la voiture et son rectangle.
+        """
         return car.get_rotated_sprite()
 
     def _car_collision_mask(self, car_sprite):
-        """Construit une hitbox legerement resserree a partir de l'alpha du sprite."""
+        """Construit une hitbox legerement resserree a partir de l'alpha du sprite.
+        
+        Args: car_sprite(pygame.Surface): Sprite orienté de la voiture
+
+        Sortie: pygame.mask.Mask: Masque de collision de la voiture.
+        """
         source_mask = pygame.mask.from_surface(car_sprite)
         width, height = source_mask.get_size()
         margin = self.CAR_HITBOX_MARGIN
@@ -35,7 +48,15 @@ class CollisionManager:
         return mask
 
     def _collides_with_walls(self, car_rect, car_mask, circuit):
-        """Teste uniquement les cases X, avec la silhouette reduite de la voiture."""
+        """Teste uniquement les cases X, avec la silhouette reduite de la voiture.
+        
+        Args: car_rect(pygame.Rect): Rectangle de la voiture.
+              car_mask(pygame.mask.Mask): Masque de collision de la voiture.
+              circuit(Circuit): Circuit dans lequel on teste les collisions.
+
+        Sortie: bool: True si la voiture touche un mur, False sinon.
+        
+        """
         rows = getattr(circuit, "grid", [])
         if not rows:
             return False
@@ -62,14 +83,26 @@ class CollisionManager:
         return False
 
     def collides(self, car, circuit) -> bool:
-        """Indique si la hitbox resserree de la voiture touche une case X."""
+        """Indique si la hitbox resserree de la voiture touche une case X.
+        
+        Arg: car(Car): Voiture dont on veut tester les collisions
+             circuit(Circuit): Circuit dans lequel on teste les collisions
+        
+        Sortie: bool: True si la voiture touche un mur, False sinon.
+        """
         car_sprite, car_rect = self._car_sprite_and_rect(car)
         car_mask = self._car_collision_mask(car_sprite)
 
         return self._collides_with_walls(car_rect, car_mask, circuit)
 
     def move_car(self, car, circuit) -> bool:
-        """Gère les collisions en permettant de glisser le long des murs."""
+        """Gère les collisions en permettant de glisser le long des murs.
+        
+        Args: car(Car): Voiture dont on veut tester les collisions
+              circuit(Circuit): Circuit dans lequel on teste les collisions
+
+        Sortie: bool: True si la voiture touche un mur, False sinon.
+        """
 
         old_x, old_y = car.x, car.y
 

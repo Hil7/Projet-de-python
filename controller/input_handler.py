@@ -37,7 +37,12 @@ class InputHandler:
         self.mapping2 = MAPPING_JOUEUR2
 
     def get_inputs(self) -> tuple:
-        """Retourne les commandes des deux joueurs."""
+        """Récupère l'état actuel des touches et détermine les actions demandées
+           par chachun des deux joueurs.
+
+           Sortie: tuple[dict,dict]: Deux dictionnaires contenant les actions
+                   de chaque joueur
+        """
 
         keys = pygame.key.get_pressed()
 

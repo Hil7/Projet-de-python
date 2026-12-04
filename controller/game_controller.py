@@ -30,7 +30,11 @@ class GameController:
         self.round_result_duration = 3000
 
     def run(self) -> None:
-        """Exécute la boucle principale du jeu."""
+        """Exécute la boucle principale du jeu.
+           
+           Traite les événements, actualise le modèle et affiche la vue
+           à chaque image.
+        """
 
         while self.running:
             self.handle_events()
@@ -60,7 +64,9 @@ class GameController:
 
     def handle_keydown(self, key: int) -> None:
         """
-        Traite les touches selon l état actuel du jeu.
+        Traite les touches selon l'état actuel du jeu.
+
+        Args: key(int): Code de la touche presée
         """
 
         state = self.model.state
@@ -96,6 +102,8 @@ class GameController:
     def handle_menu_key(self, key: int) -> None:
         """
         Gère les commandes du menu principal.
+
+        Args: key(int): Code de la touche presée
         """
 
         if key == pygame.K_RETURN:
@@ -107,6 +115,8 @@ class GameController:
     def handle_track_selection_key(self, key: int) -> None:
         """
         Gère les commandes de sélection du circuit.
+
+        Args: key(int): Code de la touche presée
         """
 
         if key == pygame.K_LEFT:
@@ -134,7 +144,10 @@ class GameController:
             self.model.state = GameState.MENU
 
     def handle_name_entry_key(self, key: int) -> None:
-        """Permet aux deux joueurs de saisir leur nom avant le choix des voitures."""
+        """Permet aux deux joueurs de saisir leur nom avant le choix des voitures.
+
+           Args: key(int): Code de la touche presée
+        """
         if key == pygame.K_BACKSPACE:
             player_id = self.model.active_name_player
             self.model.player_names[player_id] = self.model.player_names[player_id][:-1]
@@ -155,7 +168,10 @@ class GameController:
             self.model.state = GameState.TRACK_SELECTION
 
     def _add_name_text(self, text: str) -> None:
-        """Ajoute le texte saisi au nom du joueur actif."""
+        """Ajoute le texte saisi au nom du joueur actif.
+
+           Args: text(str): Texte reçu depuis l'événement TEXTINPUT de Pygame
+        """
         player_id = self.model.active_name_player
         current = self.model.player_names[player_id]
         if len(current) < 14:
@@ -168,6 +184,8 @@ class GameController:
         Gère le choix des voitures.
         Joueur 1 : flèches.
         Joueur 2 : Q / D.
+
+        Args: key(int): Code de la touche presée
         """
 
         if key == pygame.K_LEFT:
@@ -193,6 +211,8 @@ class GameController:
     def handle_racing_key(self, key: int) -> None:
         """
         Gère les commandes ponctuelles pendant la course.
+
+        Args: key(int): Code de la touche presée
         """
 
         if key == pygame.K_ESCAPE:
@@ -260,6 +280,8 @@ class GameController:
     def _show_round_result(self, player_id: int) -> None:
         """
         Arrete la course et lance l'affichage du resultat de manche.
+
+        Args: player_id(int): Identifiant du joueur gagnant (1 ou 2)
         """
 
         self.model.register_round_winner(player_id)
@@ -267,7 +289,13 @@ class GameController:
         self.round_result_started = pygame.time.get_ticks()
 
     def apply_input(self, car, player_input, circuit=None) -> None:
-        """Applique les commandes en tenant compte du terrain courant."""
+        """Applique les commandes en tenant compte du terrain courant.
+        
+           Args : car(Car): Voiture sur laquelle appliquer les commandes
+                  player_input(dict): Dictionnaire contenant les actions du joueur
+                  circuit(Circuit): Circuit utilisé pour determiner le terrain sous la voiture (peut etre None)
+        
+        """
         terrain = circuit.get_terrain_at_pixel(car.x, car.y) if circuit is not None else None
 
         if player_input.get("freinage", False):
@@ -292,5 +320,6 @@ class GameController:
     def quit(self) -> None:
         """
         Ferme le jeu.
+        Arrête la boucle principale du jeu
         """
         self.running = False

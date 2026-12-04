@@ -10,6 +10,18 @@ class PlacedItem:
     """
 
     def __init__(self,item_type,x,y,timer=0,radius=100,owner_id=None,safe_timer=0,target_player_id=None):
+        """
+        Initialise un objet déposé sur la piste à une position donnée.
+
+        Args: item_type(str): Type de l'objet déposé (banane, bombe,...)
+                x(float): Position horizontale de l'objet 
+                y(float): Position verticale de l'objet
+                timer(int): Durée de vie de l'objet (0 par défaut)
+                radius(int): Rayon d'effet de l'objet (100 par défaut)
+                owner_id(int): Identifiant du joueur qui a déposé l'objet
+                safe_timer(int): Durée de protection après le dépôt de l'objet
+                target_player_id(int): Identifiant du joueur ciblé par l'objet
+        """
         self.item_type = item_type
         self.x = x
         self.y = y
@@ -25,12 +37,22 @@ class Item:
     """
 
     def __init__(self, item_type):
+        """
+        Initialise un objet utilisable par le joueur.
+        
+        Args: item_type(str): Type de l'objet (champignon, banane, bombe, etoile, carapace_bleue)
+        """
         self.item_type = item_type
 
     def activate(self, game_model, player_id=1):
         """
         Active l'effet correspondant a l'objet
         pour le joueur demande.
+
+        Args: game_model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+              player_id(int): Identifiant du joueur qui utilise l'objet (1 ou 2)
+
+        Sortie: bool: True si l'objet a été activé avec succès, False sinon
         """
 
         cars = game_model.cars

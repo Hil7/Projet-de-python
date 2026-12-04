@@ -25,7 +25,11 @@ class GameView:
     """
 
     def __init__(self, screen: pygame.Surface):
-        """Prépare les polices et les caches d images de l interface."""
+        """Prépare les polices et les caches d images de l interface.
+        
+        Args: screen(pygame.Surface): Surface sur laquelle le jeu sera dessiné.
+        
+        """
         self.screen = screen
         self.font = pygame.font.Font(str(FONT), 18)
         self.title_font = pygame.font.Font(str(FONT), 36)
@@ -110,6 +114,9 @@ class GameView:
     def _get_tile_image(self, tile) -> pygame.Surface:
         """
         Charge et retourne l'image graphique d'une case.
+
+        Args: tile(RoadTile): Instance de la classe RoadTile représentant la case du circuit.
+        Sortie: pygame.Surface: Surface contenant l'image de la case.
         """
 
         image_path = tile.get_image_path()
@@ -136,7 +143,10 @@ class GameView:
         return self.terrain_images[cache_key]
 
     def draw(self, model: GameModel) -> None:
-        """Dessine l écran correspondant à l état courant de la partie."""
+        """Dessine l écran correspondant à l état courant de la partie.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        """
         self.screen.fill(COLOR_BG)
 
         if model.state == GameState.MENU:
@@ -172,6 +182,8 @@ class GameView:
     def _draw_menu(self, model: GameModel) -> None:
         """
         Dessine le menu principal avec les boutons personnalisés.
+
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
         """
 
         cx = WINDOW_WIDTH // 2
@@ -222,6 +234,8 @@ class GameView:
     def _draw_racing(self, model: GameModel) -> None:
         """
         Dessine le circuit, les blocs, les objets et les deux voitures.
+
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
         """
 
         if model.circuit is None:
@@ -305,14 +319,21 @@ class GameView:
         self._draw_active_effects(model)
 
     def _draw_collision_debug(self, model: GameModel) -> None:
-        """Dessine en vert les hitboxes des voitures pour verifier les collisions X."""
+        """Dessine en vert les hitboxes des voitures pour verifier les collisions X.
+        
+        Affiche uniquement les voitures, pas les murs ni les objets.
+        """
         for car in model.cars:
             _, rect = car.get_rotated_sprite()
             pygame.draw.rect(self.screen, (40, 255, 80), rect.inflate(-8, -8), 2)
 
     
     def _draw_starting_blocks(self, model: GameModel) -> None:
-        """Affiche les positions de départ des joueurs."""
+        """Affiche les positions de départ des joueurs.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        
+        """
 
         size = self.marker_size
 
@@ -336,7 +357,11 @@ class GameView:
 
     
     def _draw_checkpoints(self, model: GameModel) -> None:
-        """Affiche les checkpoints visibles sous forme de cases jaunes numérotées."""
+        """Affiche les checkpoints visibles sous forme de cases jaunes numérotées.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        
+        """
         coordinator = model.race_coordinator
 
         for checkpoint in model.circuit.checkpoints:
@@ -356,7 +381,11 @@ class GameView:
 
 
     def _draw_item_blocks(self, model: GameModel) -> None:
-        """Affiche les blocs d'objets avec leur texture dédiée."""
+        """Affiche les blocs d'objets avec leur texture dédiée.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+    
+        """
         for block in getattr(model.circuit, "item_blocks", []):
             center = (
                 block.col * TILE_SIZE + TILE_SIZE // 2,
@@ -366,7 +395,11 @@ class GameView:
             self.screen.blit(self.special_block_image, rect)
 
     def _draw_placed_items(self, model: GameModel) -> None:
-        """Affiche les objets poses sur le circuit en petite taille."""
+        """Affiche les objets poses sur le circuit en petite taille.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        
+        """
 
         # Les objets au sol sont plus grands que les blocs d'inventaire
         # pour etre reperables pendant la conduite.
@@ -407,7 +440,16 @@ class GameView:
                 pygame.draw.circle(self.screen, (70, 170, 255), rect.center, size // 2 + 4, 2)
 
     def _draw_transparent_panel(self,rect: pygame.Rect,border_color,alpha: int = 155,border_width: int = 2,radius: int = 8) -> None:
-        """Dessine un panneau semi-transparent qui laisse voir le terrain."""
+        """Dessine un panneau semi-transparent qui laisse voir le terrain.
+        
+        Args: rect(pygame.Rect): Rectangle définissant la position et la taille du panneau.
+              border_color(tuple): Couleur du contour du panneau.
+              alpha(int): Niveau de transparence du panneau (0 à 255).
+              border_width(int): Largeur du contour du panneau.
+              radius(int): Rayon des coins arrondis du panneau.
+
+        
+        """
         panel = pygame.Surface((rect.width, rect.height), pygame.SRCALPHA)
         pygame.draw.rect(panel, (255, 255, 255, alpha), panel.get_rect(), border_radius=radius)
         pygame.draw.rect(
@@ -417,7 +459,11 @@ class GameView:
         self.screen.blit(panel, rect.topleft)
 
     def _draw_item_hud(self, model: GameModel) -> None:
-        """Affiche l'objet et la touche d'utilisation de chaque joueur."""
+        """Affiche l'objet et la touche d'utilisation de chaque joueur.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        
+        """
 
         held_items = model.held_items
 
@@ -457,7 +503,11 @@ class GameView:
             self.screen.blit(recovery, (rect.x + 8, rect.y + 83))
 
     def _draw_finish_line(self, model: GameModel) -> None:
-        """Affiche les cases de la ligne d'arrivée."""
+        """Affiche les cases de la ligne d'arrivée.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        
+        """
 
         for finish in model.circuit.finish_line:
 
@@ -474,7 +524,11 @@ class GameView:
                         pygame.draw.rect(self.screen, (0, 0, 0), (x + col * square_size, y + row * square_size, square_size, square_size))
 
     def _draw_player_progress(self, model: GameModel) -> None:
-        """Affiche le prochain point de contrôle de chaque joueur."""
+        """Affiche le prochain point de contrôle de chaque joueur.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        
+        """
         coordinator = model.race_coordinator
         if coordinator is None:
             return
@@ -511,7 +565,11 @@ class GameView:
                 self.screen.blit(message_surface, (x + 10, y + 27))
 
     def _get_car_preview(self, spec: CarSpec) -> pygame.Surface:
-        """Charge une fois l aperçu agrandi d un modèle de voiture."""
+        """Charge une fois l aperçu agrandi d un modèle de voiture.
+        
+        Arg: spec(CarSpec): Spécification de la voiture pour laquelle l'aperçu est demandé.
+        Sortie: pygame.Surface: Surface contenant l'image de prévisualisation de la voiture.
+        """
         if spec.image_path not in self.car_previews:
             image_path = Path(spec.image_path)
             if not image_path.is_absolute():
@@ -523,7 +581,16 @@ class GameView:
         return self.car_previews[spec.image_path]
 
     def _draw_stat_bar(self, label: str, ratio: float, x: int, y: int, width: int = 200) -> None:
-        """Dessine une barre de caractéristique normalisée entre 0 et 1."""
+        """Dessine une barre de caractéristique normalisée entre 0 et 1.
+        
+        Args: label(str): Nom de la caractéristique.
+              ratio(float): Valeur normalisée de la caractéristique (0 à 1).
+              x(int): Position horizontale de la barre.
+              y(int): Position verticale de la barre.
+              width(int): Largeur de la barre.
+
+        
+        """
         text = self.small_font.render(label, True, COLOR_TEXT)
         self.screen.blit(text, (x, y))
 
@@ -535,7 +602,11 @@ class GameView:
 
     
     def _draw_car_selection(self, model: GameModel) -> None:
-        """Affiche les voitures et leurs caractéristiques pour chaque joueur."""
+        """Affiche les voitures et leurs caractéristiques pour chaque joueur.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+
+        """
         cx = WINDOW_WIDTH // 2
         title = self.title_font.render("Choisissez votre voiture", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 55)))
@@ -604,7 +675,10 @@ class GameView:
 
 
     def _draw_track_selection(self, model: GameModel) -> None:
-        """Affiche les circuits avec un aperçu du circuit sélectionné."""
+        """Affiche les circuits avec un aperçu du circuit sélectionné.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        """
 
         cx = WINDOW_WIDTH // 2
         screen_height = self.screen.get_height()
@@ -730,7 +804,10 @@ class GameView:
         self.screen.blit(footer, footer.get_rect(center=(cx, panel_y + 164)))
 
     def _draw_name_entry(self, model: GameModel) -> None:
-        """Affiche la saisie des noms des deux joueurs."""
+        """Affiche la saisie des noms des deux joueurs.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        """
         cx = WINDOW_WIDTH // 2
         title = self.title_font.render("Saisissez vos noms", True, COLOR_ACCENT)
         self.screen.blit(title, title.get_rect(center=(cx, 125)))
@@ -757,7 +834,10 @@ class GameView:
 
 
     def _draw_session_result(self, model: GameModel) -> None:
-        """Affiche le classement cumulé de toute la session avant fermeture."""
+        """Affiche le classement cumulé de toute la session avant fermeture.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        """
         self._draw_result_background()
         panel_rect = self.session_result_image.get_rect(
             center=(WINDOW_WIDTH // 2, self.screen.get_height() // 2)
@@ -791,7 +871,10 @@ class GameView:
         self.screen.blit(instruction, instruction.get_rect(center=(cx, cy + 160)))
 
     def _draw_round_result(self, model: GameModel) -> None:
-        """Affiche le vainqueur de la manche sur un écran central."""
+        """Affiche le vainqueur de la manche sur un écran central.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        """
         self._draw_result_background()
         winner = model.round_winner
         panel = pygame.Rect(WINDOW_WIDTH // 2 - 330, 230, 660, 300)
@@ -814,7 +897,10 @@ class GameView:
         self.screen.blit(wait, wait.get_rect(center=(WINDOW_WIDTH // 2, 465)))
 
     def _draw_final_result(self, model: GameModel) -> None:
-        """Affiche le gagnant définitif du match."""
+        """Affiche le gagnant définitif du match.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
+        """
         self._draw_result_background()
         panel = pygame.Rect(WINDOW_WIDTH // 2 - 300, 220, 600, 320)
         pygame.draw.rect(self.screen, (25, 35, 55), panel, border_radius=20)
@@ -836,6 +922,8 @@ class GameView:
         self.screen.blit(instruction, instruction.get_rect(center=(WINDOW_WIDTH // 2, 505)))
 
     def _draw_result_background(self) -> None:
+        """
+        Dessine un fond semi-transparent pour les écrans de résultats."""
         overlay = pygame.Surface((WINDOW_WIDTH, self.screen.get_height()), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 220))
         self.screen.blit(overlay, (0, 0))
@@ -844,6 +932,8 @@ class GameView:
         """
         Affiche les effets actifs des deux joueurs
         avec leur durée restante.
+
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu.
         """
 
         for player_id, car in enumerate(model.cars, start=1):
@@ -877,7 +967,9 @@ class GameView:
                 y += 75
 
     def _draw_countdown(self, model: GameModel) -> None:
-        """Affiche le compte à rebours avant le début de la course."""
+        """Affiche le compte à rebours avant le début de la course.
+        
+        Args: model(GameModel): Instance du modèle de jeu contenant l'état actuel du jeu."""
 
         elapsed = pygame.time.get_ticks() - model.countdown_start
 

@@ -10,6 +10,15 @@ class Circuit:
     """Grille de terrain et blocs spéciaux composant un circuit."""
 
     def __init__(self, grid: list[list[RoadTile]], blocks=None, void_color=(0, 0, 0), background_path=None):
+        """
+        Initialise un circuit à partir de sa grille et de ses blocs spéciaux
+
+        Args: grid(list[list[RoadTile]]): Grille du circuit sous forme de liste de listes d'objets RoadTile
+              blocks(dict): Dictionnaire contenant les listes de blocs de départ, checkpoints, arrivée et objets (None par défaut)
+              void_color(tuple): Couleur RGB des cases vides (Noir par défaut)
+              background_path(str): Chemin vers l'image de fond du circuit (None par défaut)
+
+        """
         self.grid = grid
 
         # Dimensions de la grille
@@ -37,12 +46,22 @@ class Circuit:
         """
         Vérifie si une position (col, row) se trouve
         dans les limites de la grille.
+
+        Args: col(int): Indice de la colonne à vérifier.
+              row(int): Indice de la ligne à vérifier.
+
+        Sortie: bool: True si la position est à l'intérieur de la grille, False sinon.
         """
         return 0 <= row < self.rows and 0 <= col < self.cols
 
     def get_tile(self, col: int, row: int) -> Optional[RoadTile]:
         """
         Récupère une case a partir de ses coordonnees.
+
+        Args: col(int): Indice de la colonne de la case.
+              row(int): Indice de la ligne de la case.  
+              
+        Sortie: Optional[RoadTile]: La case correspondante ou None si la position est en dehors de la grille.
         """
         if self.is_inside(col, row):
             return self.grid[row][col]
@@ -52,6 +71,11 @@ class Circuit:
     def get_tile_at_pixel(self, px: float, py: float) -> Optional[RoadTile]:
         """
         Retrouve une case du circuit a partir d'une position en pixels.
+
+        Args: px(float): Position en pixels sur l'axe horizontal.
+              py(float): Position en pixels sur l'axe vertical.
+
+        Sortie: Optional[RoadTile]: La case correspondante ou None si la position est en dehors de la grille.
         """
         col = int(px // TILE_SIZE)
         row = int(py // TILE_SIZE)
@@ -64,6 +88,11 @@ class Circuit:
 
         Retourne Void si la position est en dehors du circuit
         ou si la case correspond a un terrain Void.
+
+        Args: px(float): Position en pixels sur l'axe horizontal.
+              py(float): Position en pixels sur l'axe vertical.
+
+        Sortie: Terrain: Instance de la classe de terrain correspondante.
         """
         tile = self.get_tile_at_pixel(px, py)
 

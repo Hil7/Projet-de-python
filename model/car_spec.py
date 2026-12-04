@@ -11,6 +11,16 @@ class CarSpec:
     - name/image_path : design, purement esthetique.
     """
     def __init__(self, name: str, image_path: str, acceleration: float, handling: float, drag: float):
+        """
+        Initialise les caractéristiques d'un modèle de voiture
+
+        Args: name(str): Nom du modèle de voiture.
+              image_path(str): Chemin vers l'image représentant le modèle de voiture.
+              acceleration(float): Multiplicateur d'accélération'
+              handling(float): Angle de rotation par image, en degrés
+              drag(float): Coefficient de résistance à l'air
+
+        """
         self.name: str = name
         self.image_path: str = image_path
         self.acceleration: float = acceleration
@@ -18,7 +28,11 @@ class CarSpec:
         self.drag: float = drag
 
     def top_speed(self) -> float:
-        """Vitesse maximale approximative (acceleration / frottements)."""
+        """Vitesse maximale approximative (acceleration / frottements)
+        
+           Sortie: float: Vitesse maximale approximative de la voiture (CAR_ACCELERATION * acceleration / drag)
+        
+        """
         return CAR_ACCELERATION * self.acceleration / self.drag
 
 CAR_SPECS = [

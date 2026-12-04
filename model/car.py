@@ -28,6 +28,17 @@ class Car:
     """
 
     def __init__(self, start_col: int, start_row: int, spec: CarSpec):
+        """
+        Initialise la voiture à une position donnée sur la grille.
+
+        Args: start_col(int): Indice de la colonne de départ de la voiture.
+              start_row(int): Indice de la ligne de départ de la voiture.
+              spec(CarSpec): Caractéristiques du modèle de voiture choisi.
+
+        """
+
+
+
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
 
@@ -64,7 +75,13 @@ class Car:
         self.sprite = self.build_sprite()
 
     def accelerate(self, terrain=None) -> None:
-        """Accelere en tenant compte de la traction du terrain."""
+        """Accelere en tenant compte de la traction du terrain.
+        
+        Args: terrain(Terrain): Instance du terrain sur lequel la voiture se trouve,
+              ou None si la voiture est hors piste.
+        
+        
+        """
         if self.stopped_timer > 0:
             return
 
@@ -78,7 +95,9 @@ class Car:
         self.speed = min(self.speed + acceleration, self.max_speed)
 
     def freinage(self, terrain=None) -> None:
-        """Freine sans inverser le sens de déplacement."""
+        """Freine sans inverser le sens de déplacement.
+        
+           Args: terrain(Terrain): Instance du terrain sur lequel la voiture se trouve,"""
         if self.stopped_timer > 0:
             self.speed = 0.0
             return
@@ -91,7 +110,11 @@ class Car:
             self.speed = min(0.0, self.speed + brake)
 
     def reculer(self, terrain=None) -> None:
-        """Fait reculer la voiture en tenant compte de la traction."""
+        """Fait reculer la voiture en tenant compte de la traction.
+        
+           Args: terrain(Terrain): Instance du terrain sur lequel la voiture se trouve,
+                 ou None si la voiture est hors piste.
+        """
         if self.stopped_timer > 0:
             return
         traction = getattr(terrain, "traction", 1.0) if terrain is not None else 1.0
@@ -138,6 +161,8 @@ class Car:
         """
         Angle de derapage en degres : ecart entre la direction du capot
         et la direction reelle du déplacement (0 = la voiture roule droit).
+
+        Sortie: float: Angle de derapage en degres (positif = la voiture glisse vers sa droite, 0.0 lorsque la voiture est immobile)
         """
         if self.speed == 0 and self.lateral_speed == 0:
             return 0.0
@@ -150,6 +175,7 @@ class Car:
 
         Le parametre peut etre un objet Terrain (avec grip et friction)
         ou directement une valeur numerique d'adhérence.
+
         """
         if isinstance(terrain, (int, float)):
             grip = float(terrain)
@@ -207,6 +233,8 @@ class Car:
     def build_sprite(self) -> pygame.Surface:
         """
         Charge et redimensionne l'image de la voiture.
+
+        Sortie: pygame.Surface: Image de la voiture redimensionné.
         """
 
         image_path = self.spec.image_path
@@ -225,6 +253,8 @@ class Car:
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
         """
         Prépare le sprite de la voiture pour son affichage.
+
+        Sorite: tuple[pygame.Surface, pygame.Rect]: Image de la voiture tournée et son rectangle de collision.
         """
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
@@ -234,6 +264,10 @@ class Car:
     def activate_boost(self, power, duration, source="boost"):
         """
         Active un bonus d'accélération temporaire.
+
+        Args: power(float): Puissance du boost (ajoutée à l'accélération de base).
+              duration(int): Durée du boost en frames.
+              source(str): Origine du boost (champignon, etoile, etc.)
         """
         self.boost_power = power
         self.boost_timer = duration
@@ -254,12 +288,18 @@ class Car:
     def activate_star(self, duration):
         """
         Active l'invulnerabilite temporaire.
+
+        Args: duration(int): Durée de l'invulnerabilité en frames.
         """
         self.invulnerable_timer = duration
 
     def apply_slow(self, duration):
         """
         Ralentit la voiture temporairement.
+
+        Args: duration(int): Durée du ralentissement en frames.
+
+        Sortie: bool: True si le ralentissement a été appliqué, False si la voiture est invulnérable.
         """
         if self.invulnerable_timer > 0:
             return False
@@ -271,7 +311,11 @@ class Car:
 
     def apply_stop(self, duration):
         """
-        Arrete la voiture temporairement.
+        Arrête la voiture temporairement.
+
+        Args: duration(int): Durée de l'immobilisation en frames.
+
+        Sortie: bool: True si l'arrêt a été appliqué, False si la voiture est invulnérable.
         """
         if self.invulnerable_timer > 0:
             return False
@@ -304,6 +348,8 @@ class Car:
     def get_active_effects(self):
         """
         Retourne les effets actifs et leur durée restante.
+
+        Sortie: list[dict]: Liste des effets actifs avec leur nom, durée restante, durée totale et image associée.
         """
         effects = []
 
