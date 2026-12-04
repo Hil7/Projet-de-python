@@ -4,7 +4,7 @@ import pygame
 from pathlib import Path
 
 from constants import (
-    WINDOW_WIDTH, TILE_SIZE, CAR_WIDTH, CAR_HEIGHT,
+    WINDOW_HEIGHT, WINDOW_WIDTH, TILE_SIZE, CAR_WIDTH, CAR_HEIGHT,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT,
     COLOR_PANEL, COLOR_PANEL_BORDER,
     GameState
